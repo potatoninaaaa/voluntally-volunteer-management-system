@@ -2,25 +2,36 @@ package controller;
 
 import interfaces.Login;
 import interfaces.Volunteers;
+import model.ClientModel;
 import view.VolunteerRegisterView;
 
 import javax.swing.*;
-import java.rmi.registry.LocateRegistry;
-import java.rmi.registry.Registry;
 
 public class VolunteerRegisterController {
-    private Login loginStub;
     private final VolunteerRegisterView view;
+    private final ClientModel clientModel;
 
-    public VolunteerRegisterController() {
+    public VolunteerRegisterController(String serverIP) {
         view = new VolunteerRegisterView();
+        clientModel = new ClientModel();
+
+        // Ensure serverIP is valid before attempting to connect
+        if (serverIP == null || serverIP.isEmpty()) {
+            JOptionPane.showMessageDialog(view, "Server IP is invalid.", "Connection Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
+        // Try to connect to the server using the provided IP
+        boolean connected = clientModel.connectToServer(serverIP);
+        if (!connected) {
+            JOptionPane.showMessageDialog(view, "Cannot connect to server at IP: " + serverIP, "Connection Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
 
         view.joinButton.addActionListener(e -> {
             try {
-                Registry registry = LocateRegistry.getRegistry("localhost", 1099);
-                Volunteers stub = (Volunteers) registry.lookup("voluntally");
-
-                loginStub = (Login) registry.lookup("Login");
+                Volunteers stub = clientModel.getVolunteersStub();
+                Login loginStub = clientModel.getLoginStub();
 
                 // Collect input
                 String name = view.nameField.getText().trim();
@@ -44,7 +55,7 @@ public class VolunteerRegisterController {
                 if (isRegistered) {
                     JOptionPane.showMessageDialog(view, "Registration successful! You can now login.");
                     view.dispose();
-                    new LoginController(loginStub);  // Redirect to login
+                    new LoginController(clientModel, serverIP);  // Redirect to login
                 } else {
                     JOptionPane.showMessageDialog(view, "Registration failed. Name might already be used.");
                 }
@@ -59,7 +70,7 @@ public class VolunteerRegisterController {
 
         view.alreadyVolunteerButton.addActionListener(e -> {
             view.dispose();
-            new LoginController(loginStub);
+            new LoginController(clientModel, serverIP);
         });
     }
 }

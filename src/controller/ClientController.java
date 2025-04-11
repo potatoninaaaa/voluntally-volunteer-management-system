@@ -4,6 +4,8 @@ import interfaces.Login;
 import model.ClientModel;
 import view.ClientView;
 
+import javax.swing.*;
+
 public class ClientController {
     private ClientModel clientModel;
     private ClientView clientView;
@@ -24,14 +26,29 @@ public class ClientController {
             return;
         }
 
-        if (clientModel.connectToServer(ip)){
-            clientView.updateStatus("Connected!");
-            clientView.dispose();
+        clientView.updateStatus("Connecting...");
 
-            Login loginStub = clientModel.getLoginStub();
-            new LoginController(loginStub);
-        } else {
-            clientView.updateStatus("Connection failed.");
-        }
+        new Thread(() -> {
+            boolean success = clientModel.connectToServer(ip);
+
+            if (success) {
+                javax.swing.SwingUtilities.invokeLater(() -> {
+                    clientView.updateStatus("Connected!");
+                    clientView.setVisible(false);
+
+                    new LoginController(clientModel, ip);
+                });
+            } else {
+                javax.swing.SwingUtilities.invokeLater(() -> {
+                    clientView.updateStatus("Connection failed.");
+                    JOptionPane.showMessageDialog(
+                            clientView,
+                            "Failed to connect to the server at " + ip + ".\nPlease check the IP address and try again.",
+                            "Connection Error",
+                            JOptionPane.ERROR_MESSAGE
+                    );
+                });
+            }
+        }).start();
     }
 }

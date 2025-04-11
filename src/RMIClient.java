@@ -1,7 +1,7 @@
 import controller.ClientController;
 import model.ClientModel;
 import view.ClientView;
-import javax.swing.*;
+import javax.swing.SwingUtilities;
 
 public class RMIClient {
     public static void main(String[] args) {

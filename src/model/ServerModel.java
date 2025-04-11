@@ -1,19 +1,24 @@
 package model;
 
 import java.net.InetAddress;
-import java.rmi.Remote;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
-
-import adminDraftNotFinal.AdminImpl;
 import interfaces.Volunteers;
 import interfaces.Login;
 
 public class ServerModel {
+    private static ServerModel instance;
     private Registry registry;
     private String ipAddress;
+
+    public static ServerModel getInstance() {
+        if (instance == null) {
+            instance = new ServerModel();
+        }
+        return instance;
+    }
 
     public void startServer() throws RemoteException {
         try {

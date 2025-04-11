@@ -10,14 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class VolunteersImpl extends UnicastRemoteObject implements Volunteers {
-//    private final String dbHost;
-
-//    public implementations.model.VolunteersImpl(String dbHost) throws RemoteException{
-//        this.dbHost = dbHost;
-//    }
-
     public VolunteersImpl() throws RemoteException{}
-
 
     //pang test lang i2 dont mind
     @Override

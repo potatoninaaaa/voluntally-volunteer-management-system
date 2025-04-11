@@ -1,7 +1,7 @@
 import controller.ServerController;
 import model.ServerModel;
 import view.ServerView;
-import javax.swing.*;
+import javax.swing.SwingUtilities;
 
 public class RMIServer {
     public static void main(String[] args) {
