@@ -9,8 +9,8 @@ import java.sql.ResultSet;
 import adminDraftNotFinal.MySQLConnection;
 import interfaces.Login;
 
-public class LoginModel extends UnicastRemoteObject implements Login {
-    public LoginModel() throws RemoteException {}
+public class LoginImpl extends UnicastRemoteObject implements Login {
+    public LoginImpl() throws RemoteException {}
 
     public boolean authenticate(String volunteerID, String password) throws RemoteException {
         try(Connection connection = MySQLConnection.getConnection()) {
