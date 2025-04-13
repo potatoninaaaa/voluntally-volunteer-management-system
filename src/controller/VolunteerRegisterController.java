@@ -1,6 +1,6 @@
 package controller;
 
-import interfaces.Login;
+import interfaces.VolunteerLogin;
 import interfaces.Volunteers;
 import model.ClientModel;
 import view.VolunteerRegisterView;
@@ -31,7 +31,7 @@ public class VolunteerRegisterController {
         view.joinButton.addActionListener(e -> {
             try {
                 Volunteers stub = clientModel.getVolunteersStub();
-                Login loginStub = clientModel.getLoginStub();
+                VolunteerLogin loginStub = clientModel.getLoginStub();
 
                 // Collect input
                 String name = view.nameField.getText().trim();
@@ -55,7 +55,7 @@ public class VolunteerRegisterController {
                 if (isRegistered) {
                     JOptionPane.showMessageDialog(view, "Registration successful! You can now login.");
                     view.dispose();
-                    new LoginController(clientModel, serverIP);  // Redirect to login
+                    new VolunteerLoginController(clientModel, serverIP);  // Redirect to login
                 } else {
                     JOptionPane.showMessageDialog(view, "Registration failed. Name might already be used.");
                 }
@@ -70,7 +70,7 @@ public class VolunteerRegisterController {
 
         view.alreadyVolunteerButton.addActionListener(e -> {
             view.dispose();
-            new LoginController(clientModel, serverIP);
+            new VolunteerLoginController(clientModel, serverIP);
         });
     }
 }

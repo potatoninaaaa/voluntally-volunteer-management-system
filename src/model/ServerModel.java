@@ -6,7 +6,7 @@ import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
 import interfaces.Volunteers;
-import interfaces.Login;
+import interfaces.VolunteerLogin;
 
 public class ServerModel {
     private static ServerModel instance;
@@ -26,7 +26,7 @@ public class ServerModel {
             System.setProperty("java.rmi.server.hostname", ipAddress);
 
             Volunteers volunteerStub = new VolunteersImpl();
-            Login loginStub = new LoginImpl();
+            VolunteerLogin loginStub = new VolunteerLoginImpl();
 
             registry = LocateRegistry.createRegistry(1099);
             registry.rebind("voluntally", volunteerStub);

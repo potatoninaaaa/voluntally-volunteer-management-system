@@ -5,12 +5,12 @@ import java.awt.*;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 
-public class LoginView extends JFrame {
+public class VolunteerLoginView extends JFrame {
     public JTextField emailField;
     public JPasswordField passwordField;
     public JButton loginButton, registerButton;
 
-    public LoginView() {
+    public VolunteerLoginView() {
         setTitle("VolunTally - Login");
         setSize(900, 550);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
@@ -48,21 +48,21 @@ public class LoginView extends JFrame {
         add(registerButton);
 
         // Login Title
-        JLabel loginTitle = new JLabel("Welcome to VolunTally System!");
+        JLabel loginTitle = new JLabel("Login to your Volunteer Account!");
         loginTitle.setFont(new Font("SansSerif", Font.BOLD, 20));
         loginTitle.setForeground(new Color(47, 97, 57));
         loginTitle.setBounds(500, 100, 350, 30);
         add(loginTitle);
 
         // Email Field with Placeholder
-        emailField = new JTextField("ID");
+        emailField = new JTextField("Email");
         emailField.setForeground(Color.GRAY);
         emailField.setBounds(500, 160, 300, 30);
         add(emailField);
 
         emailField.addFocusListener(new FocusAdapter() {
             public void focusGained(FocusEvent e) {
-                if (emailField.getText().equals("ID")) {
+                if (emailField.getText().equals("Email")) {
                     emailField.setText("");
                     emailField.setForeground(Color.BLACK);
                 }
@@ -71,7 +71,7 @@ public class LoginView extends JFrame {
             public void focusLost(FocusEvent e) {
                 if (emailField.getText().isEmpty()) {
                     emailField.setForeground(Color.GRAY);
-                    emailField.setText("ID");
+                    emailField.setText("Email");
                 }
             }
         });

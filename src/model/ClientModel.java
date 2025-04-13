@@ -1,19 +1,19 @@
 package model;
 
-import interfaces.Login;
+import interfaces.VolunteerLogin;
 import interfaces.Volunteers;
 
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 
 public class ClientModel {
-    private Login login;
+    private VolunteerLogin login;
     private Volunteers volunteers;
 
     public boolean connectToServer(String ip) {
         try{
             Registry registry = LocateRegistry.getRegistry(ip, 1099);
-            login = (Login) registry.lookup("Login");
+            login = (VolunteerLogin) registry.lookup("Login");
             volunteers = (Volunteers) registry.lookup("voluntally");
             System.out.println("sumakses na sa server " + ip);
             return true;
@@ -23,7 +23,7 @@ public class ClientModel {
         }
     }
 
-    public Login getLoginStub() {
+    public VolunteerLogin getLoginStub() {
         return login;
     }
 

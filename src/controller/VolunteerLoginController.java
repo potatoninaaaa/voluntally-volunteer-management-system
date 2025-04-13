@@ -1,22 +1,27 @@
 package controller;
 
-import interfaces.Login;
+import interfaces.VolunteerLogin;
 import model.ClientModel;
-import model.ServerModel;
-import view.LoginView;
+import view.VolunteerLoginView;
 
 import javax.swing.*;
 
-public class LoginController {
-    private Login loginModel;
+public class VolunteerLoginController {
+    private VolunteerLogin loginModel;
     private ClientModel clientModel;
-    private LoginView view;
+    private VolunteerLoginView view;
     private String serverIP;
 
-    public LoginController(ClientModel clientModel, String serverIP) {
+    public VolunteerLoginController(ClientModel clientModel, String serverIP) {
         this.clientModel = clientModel;
         this.serverIP = serverIP;
-        this.view = new LoginView();
+        this.view = new VolunteerLoginView();
+
+        if (clientModel.connectToServer(serverIP)) {
+            this.loginModel = clientModel.getLoginStub();
+        } else {
+            JOptionPane.showMessageDialog(null, "ayaw sumakses sa server nnmn:<< : " + serverIP);
+        }
 
         view.loginButton.addActionListener(e -> {
             String email = view.emailField.getText();

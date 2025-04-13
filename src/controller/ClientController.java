@@ -1,7 +1,7 @@
 package controller;
 
-import interfaces.Login;
 import model.ClientModel;
+import model.RoleSelectionModel;
 import view.ClientView;
 
 import javax.swing.*;
@@ -36,7 +36,8 @@ public class ClientController {
                     clientView.updateStatus("Connected!");
                     clientView.setVisible(false);
 
-                    new LoginController(clientModel, ip);
+                    //new LoginController(clientModel, ip);
+                    new RoleSelectionController(clientModel, ip);
                 });
             } else {
                 javax.swing.SwingUtilities.invokeLater(() -> {
