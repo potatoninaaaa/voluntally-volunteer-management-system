@@ -31,7 +31,6 @@ public class VolunteerRegisterController {
         view.joinButton.addActionListener(e -> {
             try {
                 Volunteers stub = clientModel.getVolunteersStub();
-                VolunteerLogin loginStub = clientModel.getLoginStub();
 
                 // Collect input
                 String name = view.nameField.getText().trim();

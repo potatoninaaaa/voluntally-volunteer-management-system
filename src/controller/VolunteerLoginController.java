@@ -2,6 +2,7 @@ package controller;
 
 import interfaces.VolunteerLogin;
 import model.ClientModel;
+import view.VolunteerDashboardView;
 import view.VolunteerLoginView;
 
 import javax.swing.*;
@@ -30,7 +31,8 @@ public class VolunteerLoginController {
             try {
                 if (loginModel.authenticate(email, password)) {
                     JOptionPane.showMessageDialog(null, "Login successful!");
-                    //insert new volunteer ui here : to do
+                    view.dispose();
+                    new VolunteerDashboardController(clientModel, serverIP);
                 } else {
                     JOptionPane.showMessageDialog(null, "Invalid credentials.");
                 }
@@ -42,7 +44,7 @@ public class VolunteerLoginController {
 
         view.registerButton.addActionListener(e -> {
             view.dispose();
-            new VolunteerRegisterController(serverIP);  // Pass IP correctly
+            new VolunteerRegisterController(serverIP);
         });
     }
 }

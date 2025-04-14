@@ -70,5 +70,50 @@ public class VolunteersImpl extends UnicastRemoteObject implements Volunteers {
         }
     }
 
+    @Override
+    public List<Services> getAllServices() throws RemoteException {
+        List<Services> listOfServices = new ArrayList<>();
+        String query = "SELECT s.serviceID, s.serviceName,   c.categoryName, s.location, s.startDate, s.startTime, s.endDate, s.endTime, s.serviceStatus FROM SERVICES s JOIN CATEGORY c ON s.categoryID = c.categoryID";
 
+        try(Connection conn = MySQLConnection.getConnection();
+            PreparedStatement statement = conn.prepareStatement(query);
+            ResultSet rs = statement.executeQuery()) {
+
+            while (rs.next()) {
+                Services services = new Services(
+                rs.getInt("serviceID"),
+                rs.getString("serviceName"),
+                rs.getString("categoryName"),
+                rs.getString("location"),
+                rs.getString("startDate"),
+                rs.getString("startTime"),
+                rs.getString("endDate"),
+                rs.getString("endTime"),
+                rs.getString("serviceStatus"));
+
+                listOfServices.add(services);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return listOfServices;
+    }
+
+    @Override
+    public List<Beneficiary> getAllBeneficiaries(int serviceID) throws RemoteException {
+        List<Beneficiary> listOfBeneficiaries = new ArrayList<>();
+        String query = "SELECT beneficiaryName, type FROM BENEFICIARY WHERE serviceID = ?";
+        try (Connection connection = MySQLConnection.getConnection();
+            PreparedStatement statement = connection.prepareStatement(query)) {
+
+            statement.setInt(1, serviceID);
+            ResultSet rs = statement.executeQuery();
+            while (rs.next()) {
+                listOfBeneficiaries.add(new Beneficiary(rs.getString("beneficiaryName"), rs.getString("type")));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return listOfBeneficiaries;
+    }
 }
