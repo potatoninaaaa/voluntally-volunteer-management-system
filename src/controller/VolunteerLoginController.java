@@ -30,7 +30,7 @@ public class VolunteerLoginController {
 
             try {
                 if (loginModel.authenticate(email, password)) {
-                    JOptionPane.showMessageDialog(null, "Login successful!");
+//                    JOptionPane.showMessageDialog(null, "Login successful!");
                     view.dispose();
                     new VolunteerDashboardController(clientModel, serverIP);
                 } else {
@@ -46,5 +46,11 @@ public class VolunteerLoginController {
             view.dispose();
             new VolunteerRegisterController(serverIP);
         });
+
+        view.backButton.addActionListener(e -> {
+            view.dispose();
+            new RoleSelectionController(clientModel, serverIP);
+        });
+
     }
 }

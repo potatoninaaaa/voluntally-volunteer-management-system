@@ -4,11 +4,14 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
 public class VolunteerLoginView extends JFrame {
     public JTextField emailField;
     public JPasswordField passwordField;
-    public JButton loginButton, registerButton;
+    public JButton loginButton, registerButton, backButton;
+    public JToggleButton togglePasswordButton;
 
     public VolunteerLoginView() {
         setTitle("VolunTally - Login");
@@ -76,13 +79,21 @@ public class VolunteerLoginView extends JFrame {
             }
         });
 
-        // Password Field with Placeholder
+        // Load and scale icons
+        ImageIcon rawShow = new ImageIcon(getClass().getResource("/view/show.png"));
+        ImageIcon rawHide = new ImageIcon(getClass().getResource("/view/hide.png"));
+
+        ImageIcon showIcon = new ImageIcon(rawShow.getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH));
+        ImageIcon hideIcon = new ImageIcon(rawHide.getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH));
+
+// Password Field
         passwordField = new JPasswordField("Password");
-        passwordField.setEchoChar((char) 0);
+        passwordField.setEchoChar((char) 0); // No masking initially because of placeholder
         passwordField.setForeground(Color.GRAY);
         passwordField.setBounds(500, 210, 300, 30);
         add(passwordField);
 
+// Focus behavior (placeholder logic)
         passwordField.addFocusListener(new FocusAdapter() {
             public void focusGained(FocusEvent e) {
                 if (String.valueOf(passwordField.getPassword()).equals("Password")) {
@@ -101,15 +112,38 @@ public class VolunteerLoginView extends JFrame {
             }
         });
 
-        // Terms label
-        JLabel terms = new JLabel("<html><center>By signing up and completing your registration as a volunteer, you<br>" +
-                "acknowledge and agree to abide by our Terms of adminDraftNotFinal.Service and Privacy Policy.</center></html>");
+// Eye button (temporary show password while holding)
+        JButton togglePasswordButton = new JButton(hideIcon);
+        togglePasswordButton.setBounds(800, 210, 30, 30);
+        togglePasswordButton.setBorderPainted(false);
+        togglePasswordButton.setContentAreaFilled(false);
+        togglePasswordButton.setFocusPainted(false);
+
+        togglePasswordButton.addMouseListener(new MouseAdapter() {
+            public void mousePressed(MouseEvent e) {
+                if (!String.valueOf(passwordField.getPassword()).equals("Password")) {
+                    passwordField.setEchoChar((char) 0); // Show text
+                    togglePasswordButton.setIcon(showIcon);
+                }
+            }
+
+            public void mouseReleased(MouseEvent e) {
+                if (!String.valueOf(passwordField.getPassword()).equals("Password")) {
+                    passwordField.setEchoChar('•'); // Re-mask
+                    togglePasswordButton.setIcon(hideIcon);
+                }
+            }
+        });
+
+        add(togglePasswordButton);
+
+
+        JLabel terms = new JLabel("<html><div style='text-align: center;'>By signing up and completing your registration as a volunteer,<br>you acknowledge that you have read, understood, and agree to comply with our Terms of Service and Privacy Policy.</div></html>");
         terms.setFont(new Font("SansSerif", Font.PLAIN, 10));
         terms.setForeground(new Color(100, 100, 100));
-        terms.setBounds(500, 260, 350, 40);
+        terms.setBounds(500, 260, 300, 40); // Match Login button width
         add(terms);
 
-        // Login Button
         loginButton = new JButton("Login");
         loginButton.setBounds(500, 310, 300, 35);
         loginButton.setBackground(new Color(78, 121, 88));
@@ -117,6 +151,14 @@ public class VolunteerLoginView extends JFrame {
         loginButton.setFont(new Font("SansSerif", Font.BOLD, 16));
         loginButton.setFocusPainted(false);
         add(loginButton);
+
+        backButton = new JButton("Back");
+        backButton.setBounds(500, 360, 300, 35);
+        backButton.setBackground(new Color(78, 121, 88));
+        backButton.setForeground(Color.WHITE);
+        backButton.setFont(new Font("SansSerif", Font.BOLD, 16));
+        backButton.setFocusPainted(false);
+        add(backButton);
 
         setVisible(true);
     }
