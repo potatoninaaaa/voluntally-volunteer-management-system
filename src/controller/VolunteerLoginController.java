@@ -2,6 +2,7 @@ package controller;
 
 import interfaces.VolunteerLogin;
 import model.ClientModel;
+import model.Volunteer;
 import view.VolunteerDashboardView;
 import view.VolunteerLoginView;
 
@@ -25,11 +26,19 @@ public class VolunteerLoginController {
         }
 
         view.loginButton.addActionListener(e -> {
-            String email = view.emailField.getText();
+            String contactInfo = view.emailField.getText().trim();
+            if (contactInfo.equals("Email") || contactInfo.isEmpty()) {
+                JOptionPane.showMessageDialog(view, "Please enter your email.");
+                return;
+            }
             String password = new String(view.passwordField.getPassword());
+            if (contactInfo.equals("Password") || password.isEmpty()) {
+                JOptionPane.showMessageDialog(view, "Please enter your password.");
+                return;
+            }
 
             try {
-                if (loginModel.authenticate(email, password)) {
+                if (loginModel.authenticate(contactInfo, password)) {
 //                    JOptionPane.showMessageDialog(null, "Login successful!");
                     view.dispose();
                     new VolunteerDashboardController(clientModel, serverIP);
@@ -38,6 +47,7 @@ public class VolunteerLoginController {
                 }
             } catch (Exception ex) {
                 ex.printStackTrace();
+                view.dispose();
                 JOptionPane.showMessageDialog(null, "Error connecting to server.");
             }
         });
@@ -51,6 +61,5 @@ public class VolunteerLoginController {
             view.dispose();
             new RoleSelectionController(clientModel, serverIP);
         });
-
     }
 }

@@ -2,9 +2,7 @@ package model;
 
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
+import java.sql.*;
 
 import adminDraftNotFinal.MySQLConnection;
 import interfaces.VolunteerLogin;
@@ -26,6 +24,34 @@ public class VolunteerLoginImpl extends UnicastRemoteObject implements Volunteer
             e.printStackTrace();
             return false;
         }
+    }
 
+    @Override
+    public Volunteer getVolunteerByEmail(String email) throws RemoteException {
+        Volunteer volunteer = null;
+        try (Connection conn = MySQLConnection.getConnection()) {
+            String sql = "SELECT * FROM volunteer WHERE contactInfo = ?";
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setString(1, email);
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                volunteer = new Volunteer(
+                        rs.getInt("volunteerID"),
+                        rs.getString("volunteerName"),
+                        rs.getString("contactInfo"),
+                        rs.getInt("age"),
+                        rs.getString("gender"),
+                        rs.getString("address"),
+                        rs.getString("password")
+                );
+            }
+            rs.close();
+            stmt.close();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return volunteer;
     }
 }

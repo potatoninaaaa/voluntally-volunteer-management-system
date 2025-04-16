@@ -86,14 +86,12 @@ public class VolunteerLoginView extends JFrame {
         ImageIcon showIcon = new ImageIcon(rawShow.getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH));
         ImageIcon hideIcon = new ImageIcon(rawHide.getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH));
 
-// Password Field
         passwordField = new JPasswordField("Password");
         passwordField.setEchoChar((char) 0); // No masking initially because of placeholder
         passwordField.setForeground(Color.GRAY);
         passwordField.setBounds(500, 210, 300, 30);
         add(passwordField);
 
-// Focus behavior (placeholder logic)
         passwordField.addFocusListener(new FocusAdapter() {
             public void focusGained(FocusEvent e) {
                 if (String.valueOf(passwordField.getPassword()).equals("Password")) {
@@ -112,7 +110,6 @@ public class VolunteerLoginView extends JFrame {
             }
         });
 
-// Eye button (temporary show password while holding)
         JButton togglePasswordButton = new JButton(hideIcon);
         togglePasswordButton.setBounds(800, 210, 30, 30);
         togglePasswordButton.setBorderPainted(false);
@@ -154,12 +151,14 @@ public class VolunteerLoginView extends JFrame {
 
         backButton = new JButton("Back");
         backButton.setBounds(500, 360, 300, 35);
-        backButton.setBackground(new Color(78, 121, 88));
-        backButton.setForeground(Color.WHITE);
-        backButton.setFont(new Font("SansSerif", Font.BOLD, 16));
+        backButton.setBackground(Color.WHITE);
+        backButton.setForeground(new Color(47, 97, 57));
+        backButton.setFont(new Font("SansSerif", Font.PLAIN, 16));
+        backButton.setBorder(BorderFactory.createLineBorder(new Color(47, 97, 57)));
         backButton.setFocusPainted(false);
         add(backButton);
 
         setVisible(true);
     }
+
 }

@@ -80,6 +80,7 @@ public class VolunteerDashboardView extends JFrame {
         sortLabel.setFont(new Font("SansSerif", Font.PLAIN, 13));
         sortPanel.add(sortLabel);
         add(sortPanel, BorderLayout.SOUTH);
+        //to implmnt sort properly
         JComboBox<String> sortCombo = new JComboBox<>(new String[]{"All", "Health", "Education", "Environment"});
         sortPanel.add(sortCombo);
 
@@ -161,7 +162,7 @@ public class VolunteerDashboardView extends JFrame {
             volunteerBtn.addActionListener(e -> {
                 try {
                     List<Beneficiary> beneficiariesList = servicesOpportunities.getAllBeneficiaries(service.getServiceID());
-                    new VolunteerServicesOpportunitiesView(this, service, beneficiariesList).setVisible(true);
+                    new VolunteerServicesView(this, service, beneficiariesList).setVisible(true);
                 } catch (RemoteException ex) {
                     ex.printStackTrace();
                 }

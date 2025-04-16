@@ -7,9 +7,9 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.List;
 
-public class VolunteerServicesOpportunitiesView extends JDialog {
+public class VolunteerServicesView extends JDialog {
 
-    public VolunteerServicesOpportunitiesView(JFrame parent, Services service, List<Beneficiary> beneficiaries) {
+    public VolunteerServicesView(JFrame parent, Services service, List<Beneficiary> beneficiaries) {
         super(parent, "Service Details", true);
         setSize(950, 620);
         setLocationRelativeTo(parent);

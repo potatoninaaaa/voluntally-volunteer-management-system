@@ -13,6 +13,7 @@ public class RoleSelectionController {
     private RoleSelectionView roleView;
     private ClientModel clientModel;
     private String serverIP;
+    private String email;
 
     public RoleSelectionController (ClientModel clientModel, String serverIP){
         this.roleModel = new RoleSelectionModel();

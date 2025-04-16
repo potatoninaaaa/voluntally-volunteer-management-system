@@ -51,7 +51,7 @@ public class VolunteerRegisterView extends JFrame {
         add(nameField);
 
         contactField = new JTextField();
-        contactField.setBorder(BorderFactory.createTitledBorder("Email or Contact Info"));
+        contactField.setBorder(BorderFactory.createTitledBorder("Email"));
         contactField.setBounds(500, 155, 300, 45);
         add(contactField);
 

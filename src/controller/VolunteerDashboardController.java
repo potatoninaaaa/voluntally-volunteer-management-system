@@ -4,6 +4,7 @@ import interfaces.Volunteers;
 import model.ClientModel;
 import model.VolunteersImpl;
 import view.VolunteerDashboardView;
+
 import javax.swing.*;
 import java.rmi.RemoteException;
 
@@ -13,7 +14,8 @@ public class VolunteerDashboardController {
     private VolunteerDashboardView volunteerDashboardView;
     private VolunteersImpl servicesOpportunities;
     private ClientModel clientModel;
-    String serverIP;
+    private String serverIP;
+    private String email;
 
     public VolunteerDashboardController(ClientModel clientModel, String serverIP) throws RemoteException {
         this.volunteerDashboardView = new VolunteerDashboardView();
@@ -39,16 +41,31 @@ public class VolunteerDashboardController {
     }
 
     private void handleLogout() {
-        JOptionPane.showMessageDialog(volunteerDashboardView, "Logging out...");
-        volunteerDashboardView.dispose();
-        new VolunteerLoginController(clientModel, serverIP);
+        int choice = JOptionPane.showConfirmDialog(
+                volunteerDashboardView,
+                "Are you sure you want to log out?",
+                "Confirm Logout",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE
+        );
+
+        if (choice == JOptionPane.YES_OPTION) {
+            volunteerDashboardView.dispose();
+            new VolunteerLoginController(clientModel, serverIP);
+        }
     }
 
     private void handleManage() {
-        JOptionPane.showMessageDialog(volunteerDashboardView, "Manage button clicked.");
+        ManageVolunteerController manageController = new ManageVolunteerController(clientModel, serverIP);
+        manageController.setEmail(this.email);
+        manageController.initialize();
     }
 
     private void handleServices() {
         JOptionPane.showMessageDialog(volunteerDashboardView, "You're already on Services.");
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 }

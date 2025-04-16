@@ -33,6 +33,7 @@ public class VolunteersImpl extends UnicastRemoteObject implements Volunteers {
         return volunteers;
     }
 
+    //services nav bar
     @Override
     public boolean registerVolunteer(String name, String contactInfo, int age, String gender, String address, String password) throws RemoteException {
         try (Connection con = MySQLConnection.getConnection()) {
@@ -115,5 +116,85 @@ public class VolunteersImpl extends UnicastRemoteObject implements Volunteers {
             e.printStackTrace();
         }
         return listOfBeneficiaries;
+    }
+
+
+    //manage nav bar
+    @Override
+    public Volunteer getVolunteerByID(int volunteerID) throws RemoteException {
+        try (Connection connection = MySQLConnection.getConnection()) {
+            String query = "SELECT * FROM VOLUNTEER WHERE volunteerID = ?";
+            PreparedStatement statement = connection.prepareStatement(query);
+            statement.setInt(1, volunteerID);
+
+            ResultSet rs = statement.executeQuery();
+
+            if (rs.next()) {
+                return new Volunteer(
+                        rs.getInt("volunteerID"),
+                        rs.getString("volunteerName"),
+                        rs.getString("contactInfo"),
+                        rs.getInt("age"),
+                        rs.getString("gender"),
+                        rs.getString("address"),
+                        rs.getString("password"));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return null;
+    }
+
+    @Override
+    public boolean updateVolunteer(Volunteer volunteer) throws RemoteException {
+        try (Connection connection = MySQLConnection.getConnection()) {
+            String query = "UPDATE VOLUNTEER SET contactInfo = ?, age = ?, gender = ?, address = ?, password = ? WHERE volunteerID = ? ";
+            PreparedStatement statement = connection.prepareStatement(query);
+            statement.setString(1, volunteer.getContactInfo());
+            statement.setInt(2, volunteer.getAge());
+            statement.setString(3, volunteer.getGender());
+            statement.setString(4, volunteer.getAddress());
+            statement.setString(5, volunteer.getPassword());
+            statement.setInt(6, volunteer.getVolunteerID());
+
+            return statement.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    @Override
+    public boolean canDeleteVolunteer(int volunteerID) throws RemoteException {
+        try(Connection connection = MySQLConnection.getConnection()) {
+            String query =  "SELECT * FROM VOLASSIGNMENT va " +
+                            "JOIN SERVICES s ON va.serviceID = s.serviceID " +
+                            "WHERE va.volunteerID = ? AND s.serviceStatus != 'Completed' ";
+
+            PreparedStatement statement = connection.prepareStatement(query);
+            statement.setInt(1, volunteerID);
+
+            ResultSet rs = statement.executeQuery();
+
+            return !rs.next(); //return true
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    @Override
+    public boolean deleteVolunteer(int volunteerID) throws RemoteException {
+        if (!canDeleteVolunteer(volunteerID)) return false;
+
+        try(Connection connection = MySQLConnection.getConnection()) {
+            String query = "DELETE FROM VOLUNTEER WHERE volunteerID = ?";
+            PreparedStatement statement = connection.prepareStatement(query);
+            statement.setInt(1, volunteerID);
+            return statement.executeUpdate() > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
     }
 }
