@@ -5,11 +5,11 @@ import model.Volunteer;
 import javax.swing.*;
 import java.awt.*;
 
-public class ManageVolunteerView extends JFrame {
+public class VolunteerManageView extends JFrame {
     private JTextField txtAge, txtGender, txtEmail, txtAddress, txtPassword;
     private JButton btnSaveChanges, btnDeleteAccount, btnServices, btnManage, btnLogout;
 
-    public ManageVolunteerView(Volunteer volunteer) {
+    public VolunteerManageView(Volunteer volunteer) {
         setTitle("VolunTally");
         setSize(900, 600);
         setLocationRelativeTo(null);
@@ -62,7 +62,9 @@ public class ManageVolunteerView extends JFrame {
 
         // Profile image
         JLabel profilePic = new JLabel();
-        profilePic.setIcon(new ImageIcon("profile_placeholder.png")); // Replace with actual image path
+        ImageIcon originalIcon = new ImageIcon(getClass().getResource("/view/profile_placeholder.png"));
+        Image image = originalIcon.getImage().getScaledInstance(100, 100, Image.SCALE_SMOOTH);
+        profilePic.setIcon(new ImageIcon(image));
         profilePic.setPreferredSize(new Dimension(100, 100));
         profilePic.setBorder(BorderFactory.createLineBorder(new Color(87, 120, 82), 2));
         gbc.gridx = 0;
@@ -170,5 +172,17 @@ public class ManageVolunteerView extends JFrame {
 
     public String getPassword() {
         return txtPassword.getText();
+    }
+
+    public JButton getBtnServices() {
+        return btnServices;
+    }
+
+    public JButton getBtnManage() {
+        return btnManage;
+    }
+
+    public JButton getBtnLogout() {
+        return btnLogout;
     }
 }

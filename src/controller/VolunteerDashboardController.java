@@ -56,8 +56,9 @@ public class VolunteerDashboardController {
     }
 
     private void handleManage() {
-        ManageVolunteerController manageController = new ManageVolunteerController(clientModel, serverIP);
-        manageController.setEmail(this.email);
+        volunteerDashboardView.dispose();
+        VolunteerManageController manageController = new VolunteerManageController(clientModel, serverIP);
+        manageController.setEmail(email);
         manageController.initialize();
     }
 
