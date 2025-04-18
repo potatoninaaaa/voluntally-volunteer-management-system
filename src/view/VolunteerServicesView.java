@@ -8,52 +8,58 @@ import java.awt.*;
 import java.util.List;
 
 public class VolunteerServicesView extends JDialog {
-
+    JButton btnServices, btnManage, btnLogout;
     public VolunteerServicesView(JFrame parent, Services service, List<Beneficiary> beneficiaries) {
         super(parent, "Service Details", true);
-        setSize(950, 620);
+        setSize(700, 500);
         setLocationRelativeTo(parent);
         setLayout(new BorderLayout());
 
         JPanel header = new JPanel(new BorderLayout());
-        header.setBackground(new Color(79, 107, 72));
-        header.setBorder(BorderFactory.createEmptyBorder(10, 30, 10, 30));
+        header.setBackground(new Color(87, 120, 82));
+        header.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
 
-        JLabel logo = new JLabel("Volun");
-        logo.setFont(new Font("SansSerif", Font.BOLD, 28));
-        logo.setForeground(Color.WHITE);
+        JPanel branding = new JPanel();
+        branding.setBackground(new Color(87, 120, 82));
+        branding.setLayout(new BoxLayout(branding, BoxLayout.Y_AXIS));
 
-        JLabel logoTail = new JLabel("Tally");
-        logoTail.setFont(new Font("SansSerif", Font.BOLD, 28));
-        logoTail.setForeground(new Color(255, 204, 0));
+        JLabel voluntallyTitle = new JLabel("<html><span style='color:white;'>Volun</span><span style='color:#FFD700;'>Tally</span></html>");
+        voluntallyTitle.setFont(new Font("SansSerif", Font.BOLD, 24));
+        voluntallyTitle.setForeground(new Color(255, 215, 0));
 
-        JLabel tagline = new JLabel("Every hand counts");
-        tagline.setForeground(Color.WHITE);
-        tagline.setFont(new Font("SansSerif", Font.ITALIC, 13));
+        JLabel slogan = new JLabel("Every hand counts");
+        slogan.setFont(new Font("SansSerif", Font.PLAIN, 12));
+        slogan.setForeground(Color.WHITE);
 
-        JPanel logoPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
-        logoPanel.setBackground(new Color(79, 107, 72));
-        logoPanel.add(logo);
-        logoPanel.add(logoTail);
+        branding.add(voluntallyTitle);
+        branding.add(slogan);
+        header.add(branding, BorderLayout.WEST);
 
-        JPanel leftHeader = new JPanel();
-        leftHeader.setLayout(new BoxLayout(leftHeader, BoxLayout.Y_AXIS));
-        leftHeader.setBackground(new Color(79, 107, 72));
-        leftHeader.add(logoPanel);
-        leftHeader.add(tagline);
 
-        JPanel navPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 20, 10));
-        navPanel.setBackground(new Color(79, 107, 72));
-        String[] navItems = {"Services", "Manage", "Logout"};
-        for (String item : navItems) {
-            JLabel label = new JLabel(item);
-            label.setForeground(item.equals("Services") ? new Color(255, 204, 0) : Color.WHITE);
-            label.setFont(new Font("SansSerif", Font.BOLD, 16));
-            navPanel.add(label);
+        // Navigation buttons (right side)
+        JPanel navButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 20, 0));
+        navButtons.setBackground(new Color(87, 120, 82));
+
+         btnServices = new JButton("Services");
+         btnManage = new JButton("Manage");
+         btnLogout = new JButton("Logout");
+
+        // Shared button style
+        for (JButton btn : new JButton[]{btnServices, btnManage, btnLogout}) {
+            btn.setFocusPainted(false);
+            btn.setContentAreaFilled(false);
+            btn.setBorderPainted(false);
+            btn.setFont(new Font("SansSerif", Font.BOLD, 14));
+            btn.setForeground(Color.WHITE);
         }
 
-        header.add(leftHeader, BorderLayout.WEST);
-        header.add(navPanel, BorderLayout.EAST);
+        btnServices.setForeground(new Color(255, 215, 0));
+
+        navButtons.add(btnServices);
+        navButtons.add(btnManage);
+        navButtons.add(btnLogout);
+
+        header.add(navButtons, BorderLayout.EAST);
         add(header, BorderLayout.NORTH);
 
         // Body
@@ -62,16 +68,27 @@ public class VolunteerServicesView extends JDialog {
 
         // Image
         JLabel imageLabel = new JLabel();
-        imageLabel.setIcon(new ImageIcon(getClass().getResource("/view/hand_logo.png")));
+        ImageIcon originalIcon = new ImageIcon(getClass().getResource("/view/images/hand_logo.png"));
+        Image image = originalIcon.getImage().getScaledInstance(260, 260, Image.SCALE_SMOOTH);
+        imageLabel.setIcon(new ImageIcon(image));
         imageLabel.setHorizontalAlignment(SwingConstants.CENTER);
-        imageLabel.setPreferredSize(new Dimension(450, 450));
+        imageLabel.setPreferredSize(new Dimension(260, 260));
         body.add(imageLabel, BorderLayout.WEST);
 
-        // Service Details Panel
-        JPanel details = new JPanel();
+        JPanel details = new JPanel(new GridBagLayout());
         details.setBackground(new Color(207, 232, 207));
-        details.setLayout(new BoxLayout(details, BoxLayout.Y_AXIS));
-        details.setBorder(BorderFactory.createEmptyBorder(30, 30, 30, 30));
+        details.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(207, 232, 207)),  // you can remove or change this color
+                BorderFactory.createEmptyBorder(20, 20, 20, 20)             // balanced padding
+        ));
+
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridx = 0;
+        gbc.anchor = GridBagConstraints.WEST;
+        gbc.insets = new Insets(5, 0, 5, 0); // spacing between components
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 1;
+
 
         JLabel title = new JLabel(service.getServiceName());
         title.setFont(new Font("SansSerif", Font.BOLD, 22));
@@ -98,6 +115,8 @@ public class VolunteerServicesView extends JDialog {
         beneficiaryList.append("</html>");
         JLabel beneficiariesLabel = new JLabel(beneficiaryList.toString());
 
+
+        //TO IMPLEMENT PROPERLY!!!!!
         JLabel duration = new JLabel("Service Duration: 14 days");
         JLabel volunteers = new JLabel("Volunteers: 3 persons");
 
@@ -124,30 +143,45 @@ public class VolunteerServicesView extends JDialog {
             }
         });
 
-        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 0));
         buttonPanel.setBackground(new Color(207, 232, 207));
         buttonPanel.add(backButton);
         buttonPanel.add(volunteerButton);
 
-        // Add all components to details panel
-        details.add(title);
-        details.add(Box.createVerticalStrut(10));
-        details.add(id);
-        details.add(category);
-        details.add(location);
-        details.add(Box.createVerticalStrut(10));
-        details.add(datePanel);
-        details.add(Box.createVerticalStrut(10));
-        details.add(beneficiariesLabel);
-        details.add(Box.createVerticalStrut(10));
-        details.add(duration);
-        details.add(volunteers);
-        details.add(Box.createVerticalStrut(10));
-        details.add(agreeBox);
-        details.add(Box.createVerticalStrut(15));
-        details.add(buttonPanel);
+        gbc.gridy = 0;
+        details.add(title, gbc);
 
-        body.add(details, BorderLayout.CENTER);
+        gbc.gridy++;
+        details.add(id, gbc);
+
+        gbc.gridy++;
+        details.add(category, gbc);
+
+        gbc.gridy++;
+        details.add(location, gbc);
+
+        gbc.gridy++;
+        details.add(datePanel, gbc);
+
+        gbc.gridy++;
+        details.add(beneficiariesLabel, gbc);
+
+        gbc.gridy++;
+        details.add(duration, gbc);
+
+        gbc.gridy++;
+        details.add(volunteers, gbc);
+
+        gbc.gridy++;
+        details.add(agreeBox, gbc);
+
+        gbc.gridy++;
+        details.add(buttonPanel, gbc);
+
+        JScrollPane scrollPane = new JScrollPane(details);
+        scrollPane.setBorder(null);
+        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
+        body.add(scrollPane, BorderLayout.CENTER);
         add(body, BorderLayout.CENTER);
     }
 }

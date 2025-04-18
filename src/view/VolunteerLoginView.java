@@ -22,7 +22,7 @@ public class VolunteerLoginView extends JFrame {
         getContentPane().setBackground(Color.WHITE);
 
         // Logo
-        ImageIcon icon = new ImageIcon(getClass().getResource("/view/hand_logo.png"));
+        ImageIcon icon = new ImageIcon(getClass().getResource("/view/images/hand_logo.png"));
         Image scaledImage = icon.getImage().getScaledInstance(200, 200, Image.SCALE_SMOOTH);
         JLabel logo = new JLabel(new ImageIcon(scaledImage));
         logo.setBounds(80, 180, 200, 200);
@@ -80,8 +80,8 @@ public class VolunteerLoginView extends JFrame {
         });
 
         // Load and scale icons
-        ImageIcon rawShow = new ImageIcon(getClass().getResource("/view/show.png"));
-        ImageIcon rawHide = new ImageIcon(getClass().getResource("/view/hide.png"));
+        ImageIcon rawShow = new ImageIcon(getClass().getResource("/view/images/show.png"));
+        ImageIcon rawHide = new ImageIcon(getClass().getResource("/view/images/hide.png"));
 
         ImageIcon showIcon = new ImageIcon(rawShow.getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH));
         ImageIcon hideIcon = new ImageIcon(rawHide.getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH));

@@ -62,7 +62,7 @@ public class VolunteerManageView extends JFrame {
 
         // Profile image
         JLabel profilePic = new JLabel();
-        ImageIcon originalIcon = new ImageIcon(getClass().getResource("/view/profile_placeholder.png"));
+        ImageIcon originalIcon = new ImageIcon(getClass().getResource("/view/images/profile_placeholder.png"));
         Image image = originalIcon.getImage().getScaledInstance(100, 100, Image.SCALE_SMOOTH);
         profilePic.setIcon(new ImageIcon(image));
         profilePic.setPreferredSize(new Dimension(100, 100));

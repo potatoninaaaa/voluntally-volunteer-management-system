@@ -17,7 +17,7 @@ public class VolunteerRegisterView extends JFrame {
         getContentPane().setBackground(Color.WHITE);
 
         // Logo
-        ImageIcon icon = new ImageIcon(getClass().getResource("/view/hand_logo.png"));
+        ImageIcon icon = new ImageIcon(getClass().getResource("/view/images/hand_logo.png"));
         Image scaledImage = icon.getImage().getScaledInstance(200, 200, Image.SCALE_SMOOTH);
         JLabel logo = new JLabel(new ImageIcon(scaledImage));
         logo.setBounds(80, 180, 200, 200);
