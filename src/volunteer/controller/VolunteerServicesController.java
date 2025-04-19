@@ -27,6 +27,16 @@ public class VolunteerServicesController {
         this.currentVolunteer = currentVolunteer;
 
         volunteerServicesView = new VolunteerServicesView(parent, service, beneficiaries);
+
+        int volunteerCount = 0;
+        try {
+            volunteerCount = volunteersStub.countVolunteersForService(service.getServiceID());
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        String labelText = "Volunteers: " + (volunteerCount == 0 ? "No volunteers have registered yet. Be the first to join." : volunteerCount + (volunteerCount == 1 ? " person" : " persons"));
+        volunteerServicesView.getVolunteerCountLabel().setText(labelText);
         initController();
         volunteerServicesView.setVisible(true);
     }

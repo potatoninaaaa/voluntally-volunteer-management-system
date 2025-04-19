@@ -3,6 +3,7 @@ package volunteer.model;
 import connection.MySQLConnection;
 import volunteer.interfaces.Volunteers;
 
+import javax.xml.transform.Result;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.sql.*;
@@ -153,7 +154,25 @@ public class VolunteersImpl extends UnicastRemoteObject implements Volunteers {
         }
     }
 
+    @Override
+    public int countVolunteersForService(int serviceID) throws RemoteException {
+        String query = "SELECT COUNT(*) FROM VOLASSIGNMENT WHERE serviceID = ?";
+        try (Connection connection = MySQLConnection.getConnection();
+            PreparedStatement statement = connection.prepareStatement(query)) {
 
+            statement.setInt(1, serviceID);
+
+            ResultSet rs = statement.executeQuery();
+            if (rs.next()) {
+                return rs.getInt(1);
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            throw new RemoteException("Error counting volunteers.");
+        }
+        return 0;
+    }
 
 
     //manage nav bar

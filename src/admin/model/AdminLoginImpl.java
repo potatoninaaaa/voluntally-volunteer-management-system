@@ -10,6 +10,6 @@ public class AdminLoginImpl extends UnicastRemoteObject implements AdminLogin {
 
     @Override
     public boolean login(String email, String password) throws RemoteException {
-        return email.equals("voluntally@admin.ph") && password.equals("123456789");
+        return email.equals("admin@voluntally.ph") && password.equals("123456789");
     }
 }

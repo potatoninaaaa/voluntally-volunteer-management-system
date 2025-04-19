@@ -5,11 +5,18 @@ import volunteer.model.Services;
 
 import javax.swing.*;
 import java.awt.*;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 public class VolunteerServicesView extends JDialog {
     public JButton btnServices, btnManage, btnLogout, volunteerButton, backButton;
     public JCheckBox agreeBox;
+    public JLabel volunteerCountLabel;
 
     public VolunteerServicesView(JFrame parent, Services service, List<Beneficiary> beneficiaries) {
         super(parent, "Service Details", true);
@@ -117,10 +124,10 @@ public class VolunteerServicesView extends JDialog {
         beneficiaryList.append("</html>");
         JLabel beneficiariesLabel = new JLabel(beneficiaryList.toString());
 
+        String duration = calculateFormattedDuration(service.getStartDate(), service.getEndDate(), service.getStartTime(), service.getEndTime());
+        JLabel durationLabel = new JLabel("Service Duration: " + duration);
 
-        //TO IMPLEMENT PROPERLY!!!!!
-        JLabel duration = new JLabel("Service Duration: 14 days");
-        JLabel volunteers = new JLabel("Volunteers: 3 persons");
+        volunteerCountLabel = new JLabel();
 
         agreeBox = new JCheckBox("By checking this box, you are agreeing to our terms of service.");
         agreeBox.setBackground(new Color(207, 232, 207));
@@ -133,17 +140,6 @@ public class VolunteerServicesView extends JDialog {
         volunteerButton = new JButton("I Volunteer!");
         volunteerButton.setBackground(new Color(255, 204, 0));
         volunteerButton.setForeground(Color.BLACK);
-
-        //backButton.addActionListener(e -> dispose());
-
-//        volunteerButton.addActionListener(e -> {
-//            if (!agreeBox.isSelected()) {
-//                JOptionPane.showMessageDialog(this, "Please agree to the terms of service.");
-//            } else {
-//                JOptionPane.showMessageDialog(this, "Thank you for volunteering!");
-//                dispose();
-//            }
-//        });
 
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 0));
         buttonPanel.setBackground(new Color(207, 232, 207));
@@ -169,10 +165,10 @@ public class VolunteerServicesView extends JDialog {
         details.add(beneficiariesLabel, gbc);
 
         gbc.gridy++;
-        details.add(duration, gbc);
+        details.add(durationLabel, gbc);
 
         gbc.gridy++;
-        details.add(volunteers, gbc);
+        details.add(volunteerCountLabel, gbc);
 
         gbc.gridy++;
         details.add(agreeBox, gbc);
@@ -187,6 +183,39 @@ public class VolunteerServicesView extends JDialog {
         add(body, BorderLayout.CENTER);
     }
 
+    public static String calculateFormattedDuration(String startDate, String endDate, String startTime, String endTime) {
+        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss"); // <- Updated here
+
+        LocalDate startD = LocalDate.parse(startDate, dateFormatter);
+        LocalDate endD = LocalDate.parse(endDate, dateFormatter);
+        LocalTime startT = LocalTime.parse(startTime, timeFormatter);
+        LocalTime endT = LocalTime.parse(endTime, timeFormatter);
+
+        LocalDateTime start = LocalDateTime.of(startD, startT);
+        LocalDateTime end = LocalDateTime.of(endD, endT);
+
+        Duration duration = Duration.between(start, end);
+        long days = duration.toDays();
+        duration = duration.minusDays(days);
+        long hours = duration.toHours();
+        duration = duration.minusHours(hours);
+        long minutes = duration.toMinutes();
+
+        StringBuilder sb = new StringBuilder();
+        if (days > 0) sb.append(days).append(" day").append(days > 1 ? "s" : "");
+        if (hours > 0) {
+            if (sb.length() > 0) sb.append(", ");
+            sb.append(hours).append(" hour").append(hours > 1 ? "s" : "");
+        }
+        if (minutes > 0) {
+            if (sb.length() > 0) sb.append(", ");
+            sb.append(minutes).append(" minute").append(minutes > 1 ? "s" : "");
+        }
+
+        return sb.length() > 0 ? sb.toString() : "Less than a minute";
+    }
+
     public JButton getVolunteerButton() {
         return volunteerButton;
     }
@@ -199,4 +228,5 @@ public class VolunteerServicesView extends JDialog {
         return agreeBox;
     }
 
+    public JLabel getVolunteerCountLabel() {return volunteerCountLabel;}
 }
