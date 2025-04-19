@@ -8,7 +8,9 @@ import java.awt.*;
 import java.util.List;
 
 public class VolunteerServicesView extends JDialog {
-    JButton btnServices, btnManage, btnLogout;
+    public JButton btnServices, btnManage, btnLogout, volunteerButton, backButton;
+    public JCheckBox agreeBox;
+
     public VolunteerServicesView(JFrame parent, Services service, List<Beneficiary> beneficiaries) {
         super(parent, "Service Details", true);
         setSize(700, 500);
@@ -120,28 +122,28 @@ public class VolunteerServicesView extends JDialog {
         JLabel duration = new JLabel("Service Duration: 14 days");
         JLabel volunteers = new JLabel("Volunteers: 3 persons");
 
-        JCheckBox agreeBox = new JCheckBox("By checking this box, you are agreeing to our terms of service.");
+        agreeBox = new JCheckBox("By checking this box, you are agreeing to our terms of service.");
         agreeBox.setBackground(new Color(207, 232, 207));
 
         // Buttons
-        JButton backButton = new JButton("Go Back");
+        backButton = new JButton("Go Back");
         backButton.setBackground(new Color(204, 0, 0));
         backButton.setForeground(Color.WHITE);
 
-        JButton volunteerButton = new JButton("I Volunteer!");
+        volunteerButton = new JButton("I Volunteer!");
         volunteerButton.setBackground(new Color(255, 204, 0));
         volunteerButton.setForeground(Color.BLACK);
 
-        backButton.addActionListener(e -> dispose());
+        //backButton.addActionListener(e -> dispose());
 
-        volunteerButton.addActionListener(e -> {
-            if (!agreeBox.isSelected()) {
-                JOptionPane.showMessageDialog(this, "Please agree to the terms of service.");
-            } else {
-                JOptionPane.showMessageDialog(this, "Thank you for volunteering!");
-                dispose();
-            }
-        });
+//        volunteerButton.addActionListener(e -> {
+//            if (!agreeBox.isSelected()) {
+//                JOptionPane.showMessageDialog(this, "Please agree to the terms of service.");
+//            } else {
+//                JOptionPane.showMessageDialog(this, "Thank you for volunteering!");
+//                dispose();
+//            }
+//        });
 
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 0));
         buttonPanel.setBackground(new Color(207, 232, 207));
@@ -184,4 +186,17 @@ public class VolunteerServicesView extends JDialog {
         body.add(scrollPane, BorderLayout.CENTER);
         add(body, BorderLayout.CENTER);
     }
+
+    public JButton getVolunteerButton() {
+        return volunteerButton;
+    }
+
+    public JButton getBackButton() {
+        return backButton;
+    }
+
+    public JCheckBox getAgreeCheckBox() {
+        return agreeBox;
+    }
+
 }

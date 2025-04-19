@@ -38,9 +38,11 @@ public class VolunteerLoginController {
             }
 
             try {
-                if (loginModel.authenticate(contactInfo, password)) {
+                Volunteer volunteer = loginModel.getVolunteerByEmail(contactInfo);
+                if (volunteer != null && loginModel.authenticate(contactInfo, password)) {
                     view.dispose();
                     VolunteerDashboardController dashboardController = new VolunteerDashboardController(clientModel, serverIP);
+                    dashboardController.setCurrentVolunteer(volunteer);
                     dashboardController.setEmail(contactInfo);
                 } else {
                     JOptionPane.showMessageDialog(null, "Invalid credentials.");

@@ -10,7 +10,7 @@ public class ServerView extends JFrame {
     public JButton stopBtn;
 
     public ServerView() {
-        setTitle("RMI Server");
+        setTitle("VolunTally Server");
         setSize(400, 200);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setLocationRelativeTo(null);

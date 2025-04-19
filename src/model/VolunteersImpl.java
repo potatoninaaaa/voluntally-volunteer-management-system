@@ -119,6 +119,43 @@ public class VolunteersImpl extends UnicastRemoteObject implements Volunteers {
     }
 
 
+    @Override
+    public boolean volunteerToService(int serviceId, int volunteerID) throws RemoteException {
+        String checkQuery = "SELECT 1 FROM VOLASSIGNMENT WHERE volunteerID = ? AND serviceID = ?";
+        String insertQuery = """
+        INSERT INTO VOLASSIGNMENT (volunteerID, serviceID, serviceStatus)
+        SELECT ?, serviceID, serviceStatus
+        FROM SERVICES
+        WHERE serviceID = ?;
+    """;
+
+        try (Connection conn = MySQLConnection.getConnection()) {
+            try (PreparedStatement checkStmt = conn.prepareStatement(checkQuery)) {
+                checkStmt.setInt(1, volunteerID);
+                checkStmt.setInt(2, serviceId);
+                ResultSet rs = checkStmt.executeQuery();
+
+                if (rs.next()) {
+                    System.out.println("Already assigned.");
+                    return false;
+                }
+            }
+            try (PreparedStatement insertStmt = conn.prepareStatement(insertQuery)) {
+                insertStmt.setInt(1, volunteerID);
+                insertStmt.setInt(2, serviceId);
+                int rowsInserted = insertStmt.executeUpdate();
+                return rowsInserted > 0;
+            }
+        } catch (Exception e) {
+            System.out.println("Error during volunteer-to-service assignment:");
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+
+
+
     //manage nav bar
     @Override
     public Volunteer getVolunteerByID(int volunteerID) throws RemoteException {

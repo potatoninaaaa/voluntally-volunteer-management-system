@@ -16,6 +16,7 @@ public interface Volunteers extends Remote {
     public boolean registerVolunteer(String name, String contactInfo, int age, String gender, String address, String password) throws RemoteException;
     public List<Services> getAllServices() throws RemoteException;
     public List<Beneficiary> getAllBeneficiaries(int serviceID) throws RemoteException;
+    public boolean volunteerToService(int serviceId, int volunteerID) throws RemoteException;
 
     //manage nav bar
     Volunteer getVolunteerByID(int volunteerID) throws RemoteException;

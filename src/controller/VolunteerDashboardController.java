@@ -2,6 +2,8 @@ package controller;
 
 import interfaces.Volunteers;
 import model.ClientModel;
+import model.Services;
+import model.Volunteer;
 import model.VolunteersImpl;
 import view.VolunteerDashboardView;
 
@@ -16,6 +18,8 @@ public class VolunteerDashboardController {
     private ClientModel clientModel;
     private String serverIP;
     private String email;
+    private int volunteerID;
+    private Volunteer currentVolunteer;
 
     public VolunteerDashboardController(ClientModel clientModel, String serverIP) throws RemoteException {
         this.volunteerDashboardView = new VolunteerDashboardView();
@@ -38,6 +42,32 @@ public class VolunteerDashboardController {
         volunteerDashboardView.getBtnLogout().addActionListener(e -> handleLogout());
         volunteerDashboardView.getBtnManage().addActionListener(e -> handleManage());
         volunteerDashboardView.getBtnServices().addActionListener(e -> handleServices());
+
+        try {
+            bindVolunteerButtons();
+        } catch (RemoteException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void bindVolunteerButtons() throws RemoteException {
+        var buttons = volunteerDashboardView.getVolunteerButtons();
+        var services = volunteerDashboardView.getServiceList();
+
+        for (int i = 0; i < buttons.size(); i++) {
+            JButton btn = buttons.get(i);
+            Services service = services.get(i);
+
+            btn.addActionListener(e -> {
+                try {
+                    var beneficiaries = servicesOpportunities.getAllBeneficiaries(service.getServiceID());
+                    new VolunteerServicesController(volunteerDashboardView, clientModel, serverIP, service, beneficiaries, currentVolunteer);
+                } catch (RemoteException ex) {
+                    ex.printStackTrace();
+                }
+            });
+        }
+
     }
 
     private void handleLogout() {
@@ -69,4 +99,14 @@ public class VolunteerDashboardController {
     public void setEmail(String email) {
         this.email = email;
     }
+
+    public void setVolunteerID(int volunteerID) {
+        this.volunteerID = volunteerID;
+    }
+
+    public void setCurrentVolunteer(Volunteer volunteer) {
+        this.currentVolunteer = volunteer;
+        //this.email = volunteer.getContactInfo();
+    }
+
 }

@@ -16,6 +16,7 @@ public class VolunteerDashboardView extends JFrame {
     private VolunteersImpl servicesOpportunities = new VolunteersImpl();
     private JButton btnServices, btnManage, btnLogout;
     private List<JButton> volunteerButtons = new ArrayList<>();
+    private List<Services> serviceList = new ArrayList<>();
 
     public VolunteerDashboardView() throws RemoteException {
         setTitle("VolunTally");
@@ -100,7 +101,11 @@ public class VolunteerDashboardView extends JFrame {
 
     private void displayServices() throws RemoteException {
         servicePanel.removeAll();
+        volunteerButtons.clear();
+        serviceList.clear();
+
         List<Services> services = servicesOpportunities.getAllServices();
+        serviceList.addAll(services);
 
         for (Services service : services) {
             JPanel card = new JPanel(new BorderLayout());
@@ -109,7 +114,6 @@ public class VolunteerDashboardView extends JFrame {
             card.setMaximumSize(new Dimension(800, 110));
             card.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-            // Left text area
             JPanel textArea = new JPanel();
             textArea.setLayout(new BoxLayout(textArea, BoxLayout.Y_AXIS));
             textArea.setBackground(new Color(161, 200, 143));
@@ -131,7 +135,6 @@ public class VolunteerDashboardView extends JFrame {
             textArea.add(location);
             textArea.add(beneficiaries);
 
-            // Volunteer button
             RoundedButton volunteerBtn = new RoundedButton("Volunteer");
             volunteerBtn.setBackground(new Color(255, 219, 77));
             volunteerBtn.setForeground(Color.BLACK);
@@ -159,14 +162,17 @@ public class VolunteerDashboardView extends JFrame {
                     volunteerBtn.repaint();
                 }
             });
-            volunteerBtn.addActionListener(e -> {
-                try {
-                    List<Beneficiary> beneficiariesList = servicesOpportunities.getAllBeneficiaries(service.getServiceID());
-                    new VolunteerServicesView(this, service, beneficiariesList).setVisible(true);
-                } catch (RemoteException ex) {
-                    ex.printStackTrace();
-                }
-            });
+
+            volunteerButtons.add(volunteerBtn);
+
+//            volunteerBtn.addActionListener(e -> {
+//                try {
+//                    List<Beneficiary> beneficiariesList = servicesOpportunities.getAllBeneficiaries(service.getServiceID());
+//                    new VolunteerServicesView(this, service, beneficiariesList).setVisible(true);
+//                } catch (RemoteException ex) {
+//                    ex.printStackTrace();
+//                }
+//            });
 
             card.add(textArea, BorderLayout.WEST);
             card.add(volunteerBtn, BorderLayout.EAST);
@@ -236,4 +242,11 @@ public class VolunteerDashboardView extends JFrame {
         return volunteerButtons;
     }
 
+    public List<Services> getServiceList() {
+        return serviceList;
+    }
+
+    public void reloadServices() throws RemoteException {
+        displayServices();
+    }
 }

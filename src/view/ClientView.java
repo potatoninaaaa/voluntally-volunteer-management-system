@@ -9,7 +9,7 @@ public class ClientView extends JFrame {
     public JLabel statusLabel;
 
     public ClientView() {
-        setTitle("Connect to RMI Server");
+        setTitle("Connect to VolunTally Server");
         setSize(400, 180);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
