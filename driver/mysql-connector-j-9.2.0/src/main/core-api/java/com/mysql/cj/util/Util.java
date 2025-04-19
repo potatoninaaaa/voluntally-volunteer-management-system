@@ -275,11 +275,11 @@ public class Util {
         }
     }
 
-    /** Cache for the JDBC interfaces already verified */
+    /** Cache for the JDBC admin.interfaces already verified */
     private static final ConcurrentMap<Class<?>, Boolean> isJdbcInterfaceCache = new ConcurrentHashMap<>();
 
     /**
-     * Recursively checks for interfaces on the given class to determine if it implements a java.sql, javax.sql or com.mysql.cj.jdbc interface.
+     * Recursively checks for admin.interfaces on the given class to determine if it implements a java.sql, javax.sql or com.mysql.cj.jdbc interface.
      *
      * @param clazz
      *            The class to investigate.
@@ -299,7 +299,7 @@ public class Util {
             } catch (Exception ex) {
                 /*
                  * We may experience a NPE from getPackage() returning null, or class-loading facilities.
-                 * This happens when this class is instrumented to implement runtime-generated interfaces.
+                 * This happens when this class is instrumented to implement runtime-generated admin.interfaces.
                  */
             }
         }
@@ -332,17 +332,17 @@ public class Util {
                 && (packageName.startsWith("java.sql") || packageName.startsWith("javax.sql") || packageName.startsWith("com.mysql.cj.jdbc"));
     }
 
-    /** Cache for the implemented interfaces searched. */
+    /** Cache for the implemented admin.interfaces searched. */
     private static final ConcurrentMap<Class<?>, Class<?>[]> implementedInterfacesCache = new ConcurrentHashMap<>();
 
     /**
-     * Retrieves a list with all interfaces implemented by the given class. If possible gets this information from a cache instead of navigating through the
+     * Retrieves a list with all admin.interfaces implemented by the given class. If possible gets this information from a cache instead of navigating through the
      * object hierarchy. Results are stored in a cache for future reference.
      *
      * @param clazz
      *            The class from which the interface list will be retrieved.
      * @return
-     *         An array with all the interfaces for the given class.
+     *         An array with all the admin.interfaces for the given class.
      */
     public static Class<?>[] getImplementedInterfaces(Class<?> clazz) {
         Class<?>[] implementedInterfaces = Util.implementedInterfacesCache.get(clazz);

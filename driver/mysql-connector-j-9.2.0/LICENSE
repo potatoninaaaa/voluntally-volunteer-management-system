@@ -173,7 +173,7 @@ above, provided that you also meet all of these conditions:
     announcement including an appropriate copyright notice and a
     notice that there is no warranty (or else, saying that you provide
     a warranty) and that users may redistribute the program under
-    these conditions, and telling the user how to view a copy of this
+    these conditions, and telling the user how to admin.view a copy of this
     License.  (Exception: if the Program itself is interactive but
     does not normally print such an announcement, your work based on
     the Program is not required to print an announcement.)
@@ -295,7 +295,7 @@ This section is intended to make thoroughly clear what is believed to
 be a consequence of the rest of this License.
 
   8. If the distribution and/or use of the Program is restricted in
-certain countries either by patents or by copyrighted interfaces, the
+certain countries either by patents or by copyrighted admin.interfaces, the
 original copyright holder who places the Program under this License
 may add an explicit geographical distribution limitation excluding
 those countries, so that distribution is permitted only in or among
@@ -483,7 +483,7 @@ Licenses for Third-Party Components
 
 c3p0 JDBC Library
 
-The MySQL Connector/J implements interfaces that are included in
+The MySQL Connector/J implements admin.interfaces that are included in
 c3p0, although no part of c3p0 is included or distributed with
 MySQL.
 
@@ -1256,7 +1256,7 @@ This section is intended to make thoroughly clear what is believed to
 be a consequence of the rest of this License.
 
   12. If the distribution and/or use of the Library is restricted in
-certain countries either by patents or by copyrighted interfaces, the
+certain countries either by patents or by copyrighted admin.interfaces, the
 original copyright holder who places the Library under this License
 may add an explicit geographical distribution limitation excluding
 those countries, so that distribution is permitted only in or among
@@ -1416,7 +1416,7 @@ editorial revisions, annotations, elaborations, or other modifications
 represent, as a whole, an original work of authorship. For the
 purposes of this License, Derivative Works shall not include works
 that remain separable from, or merely link (or bind by name) to the
-interfaces of, the Work and Derivative Works thereof.
+admin.interfaces of, the Work and Derivative Works thereof.
 
 "Contribution" shall mean any work of authorship, including the
 original version of the Work and any modifications or additions to
@@ -1619,4 +1619,4 @@ Written Offer for Source Code
        that included the binary that is the subject of your request, or
 
     b. in the case of code licensed under the GPL v3 for as long as Oracle
-       offers spare parts or customer support for that product model.
+       offers spare parts or customer support for that product admin.model.

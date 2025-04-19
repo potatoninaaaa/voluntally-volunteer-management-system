@@ -1,0 +1,37 @@
+package connection;
+
+import admin.interfaces.AdminLogin;
+import volunteer.interfaces.VolunteerLogin;
+import volunteer.interfaces.Volunteers;
+
+import java.rmi.registry.LocateRegistry;
+import java.rmi.registry.Registry;
+
+public class ClientModel {
+    private VolunteerLogin volunteerLogin;
+    private Volunteers volunteers;
+    private AdminLogin adminLogin;
+
+    public boolean connectToServer(String ip) {
+        try{
+            Registry registry = LocateRegistry.getRegistry(ip, 1099);
+            volunteerLogin = (VolunteerLogin) registry.lookup("volunteerLogin");
+            volunteers = (Volunteers) registry.lookup("volunteers");
+            adminLogin = (AdminLogin) registry.lookup("adminLogin");
+            System.out.println("sumakses na sa server " + ip);
+            return true;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    public VolunteerLogin getLoginStub() {
+        return volunteerLogin;
+    }
+    public Volunteers getVolunteersStub() {
+        return volunteers;
+    }
+
+    public AdminLogin getAdminLogin() {return adminLogin;}
+}

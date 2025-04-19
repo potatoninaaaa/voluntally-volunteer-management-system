@@ -524,7 +524,7 @@ Version 8.0.20
 
   - Fix for Bug#30805426, IN CASE OF ISAUTHMETHODSWITCHREQUESTPACKET , TOSERVERS > 1 ARE IGNORED.
 
-  - Fix for Bug#97714 (30570249), Contribution: Expose elapsed time for query interceptor to avoid hacky thread local model.
+  - Fix for Bug#97714 (30570249), Contribution: Expose elapsed time for query interceptor to avoid hacky thread local admin.model.
     Thanks to Matti Sillanpää and Johnathan Crawford for their contribution.
 
   - Fix for Bug#97724 (30570721), Contribution: Allow \'3.\' formatted numbers.
@@ -813,7 +813,7 @@ Version 8.0.11
 
   - Fix for BUG#27226293, JSONNUMBER.GETINTEGER() & NUMBERFORMATEXCEPTION.
 
-  - WL#10527, Clean up Protocol and Session interfaces.
+  - WL#10527, Clean up Protocol and Session admin.interfaces.
 
 Version 8.0.10
 
@@ -1063,7 +1063,7 @@ Version 6.0.6
 
   - Added client-side failover during XSession initialization for multi-router configuration.
 
-  - Removed Extension interface. All extension classes now implement their specific interfaces.
+  - Removed Extension interface. All extension classes now implement their specific admin.interfaces.
 
   - Fix for Bug#22988922, GETLENGTH() RETURNS -1 FOR LONGBLOB AND LONGTEXT FIELDS.
 
@@ -1588,7 +1588,7 @@ Version 6.0.6
   - Fix for Bug#42267, PreparedStatementWrapper doesn't have a toString() implementation
 
   - Fix for Bug#44451 (11753081), Added missing fields in methods getColumns(), getProcedureColumns(), getTables() and getUDTs().
-    Methods getClientInfoProperties() and getFunctions() were made available in all *DatabaseMetaDataUsingInfoSchema model.
+    Methods getClientInfoProperties() and getFunctions() were made available in all *DatabaseMetaDataUsingInfoSchema admin.model.
 
 05-06-13 - Version 5.1.25
 
@@ -1827,7 +1827,7 @@ Version 6.0.6
 
   - Fix for Bug#61203, noAccessToProcedureBodies does not work anymore.
 
-  - Fix for Bug#63811, pointless Socket.bind() when using ephemeral ports and interfaces, which limits scalability on some platforms.
+  - Fix for Bug#63811, pointless Socket.bind() when using ephemeral ports and admin.interfaces, which limits scalability on some platforms.
 
   - Connection.changeUser() would not check for closed connections, leading to NPEs when this method was called on a closed connection.
 
@@ -2232,7 +2232,7 @@ Version 6.0.6
 
     - Rev'd the statement interceptor interface to pass on some server flags, warning counts and errors. See
       the com.mysql.jdbc.StatementInteceptorsV2 interface for more details. The driver will create adaptors to
-      transparently convert older model to the newer interface at runtime.
+      transparently convert older admin.model to the newer interface at runtime.
 
     - Statement Interceptors are now enabled at connection instantiation, but
       can not return result sets (they will be ignored)  until the connection
@@ -2266,7 +2266,7 @@ Version 6.0.6
 09-16-09 - Version 5.1.9
 
     - The driver has been OSGi-ified. The bundle symbolic name is "com.mysql.jdbc", see META-INF/MANIFEST.MF to see
-      what interfaces we export.
+      what admin.interfaces we export.
 
     - Fixed BUG#45040, adding missing tags from SVN import to BZR branch for
       5.1.
@@ -2416,7 +2416,7 @@ Version 6.0.6
     - Fixed Bug #39426 - executeBatch passes most recent PreparedStatement params
       to StatementInterceptor
 
-    - Support use of INFORMATION_SCHEMA.PARAMETERS when "useInformationSchema" is set "true" and the view exists
+    - Support use of INFORMATION_SCHEMA.PARAMETERS when "useInformationSchema" is set "true" and the admin.view exists
       for DatabaseMetaData.getProcedureColumns() and getFunctionColumns().
 
     - When "logSlowQueries" is set to "true", and the driver has made a connection to a server that has suport
@@ -2671,7 +2671,7 @@ Version 6.0.6
     - Reverted a change to DatabaseMetadata.getColumns() from 5.0, where
       getColumns() would report NULL for COLUMN_SIZE for TIME, DATE, DATETIME
       and TIMESTAMP types. It now reports the column size, in the
-      DatabaseMetadata model that use "SHOW" commands, and the
+      DatabaseMetadata admin.model that use "SHOW" commands, and the
       INFORMATION_SCHEMA.
 
     - Fixed Bug#34762 - RowDataStatic does't always set the metadata in
@@ -2818,7 +2818,7 @@ Version 6.0.6
       the com.mysql.jdbc.Connection interface.
 
       For those looking further into the driver implementation, it is not
-      an API that is used for plugability of model inside our driver
+      an API that is used for plugability of admin.model inside our driver
       (which is why there are still references to ConnectionImpl throughout the
       code).
 
@@ -2926,7 +2926,7 @@ Version 6.0.6
 
 	  This functionality is only available when using Java-6 or newer.
 
-	- Added support for JDBC-4.0's SQLXML interfaces.
+	- Added support for JDBC-4.0's SQLXML admin.interfaces.
 
 	- Added support for JDBC-4.0's Wrapper interface.
 
@@ -3423,7 +3423,7 @@ nn-nn-07 - Version 5.0.9
 	  prepared statements.
 
 	- Fixed BUG#26326 - Connection property "socketFactory" wasn't exposed via
-	  correctly named mutator/accessor, causing data source model that
+	  correctly named mutator/accessor, causing data source admin.model that
 	  use JavaBean naming conventions to set properties to fail to set the property
 	  (and in the case of SJAS, fail silently when trying to set this parameter).
 
@@ -4127,7 +4127,7 @@ nn-nn-07 - Version 3.1.15
       thrown whenever a method that required a connection reference
       was called.
 
-    - Removed support for java.nio I/O. Too many model
+    - Removed support for java.nio I/O. Too many admin.model
       turned out to be buggy, and there was no performance difference
       since MySQL is a blocking protocol anyway.
 
@@ -4367,7 +4367,7 @@ nn-nn-07 - Version 3.1.15
 	  different databases confuse the driver when it tries to determine
 	  parameter counts/types.
 
-    - Added finalizers to ResultSet and Statement model to be JDBC
+    - Added finalizers to ResultSet and Statement admin.model to be JDBC
       spec-compliant, which requires that if not explicitly closed, these
       resources should be closed upon garbage collection.
 
@@ -4508,7 +4508,7 @@ nn-nn-07 - Version 3.1.15
       round-trips to the database server.
 
     - Added enableStreamingResults() to Statement for connection pool
-      model that check Statement.setFetchSize() for
+      admin.model that check Statement.setFetchSize() for
       specification-compliant values. Call Statement.setFetchSize(>=0)
       to disable the streaming results for that statement.
 
@@ -5944,8 +5944,8 @@ nn-nn-07 - Version 3.1.15
        references, driver should be entirely thread-safe now (please
        let me know if you have problems)
 
-     - DataSource model moved to org.gjt.mm.mysql.jdbc2.optional
-       package, and (initial) model of PooledConnectionDataSource
+     - DataSource admin.model moved to org.gjt.mm.mysql.jdbc2.optional
+       package, and (initial) admin.model of PooledConnectionDataSource
        and XADataSource are in place (thanks to Todd Wolff for the
        implementation and testing of PooledConnectionDataSource with
        IBM WebSphere 4).

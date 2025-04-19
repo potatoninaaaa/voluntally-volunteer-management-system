@@ -1,6 +1,6 @@
-import controller.ServerController;
-import model.ServerModel;
-import view.ServerView;
+import connection.ServerController;
+import connection.ServerModel;
+import connection.ServerView;
 import javax.swing.SwingUtilities;
 
 public class VolunTallyServer {

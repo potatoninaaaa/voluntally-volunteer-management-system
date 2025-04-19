@@ -49,7 +49,7 @@ public class UtilsTest extends BaseTestCase {
      */
     @Test
     public void testIsJdbcInterface() {
-        // Classes directly or indirectly implementing JDBC interfaces.
+        // Classes directly or indirectly implementing JDBC admin.interfaces.
         assertTrue(Util.isJdbcInterface(ClientPreparedStatement.class));
         assertTrue(Util.isJdbcInterface(StatementImpl.class));
         assertTrue(Util.isJdbcInterface(JdbcStatement.class));
@@ -58,7 +58,7 @@ public class UtilsTest extends BaseTestCase {
                 (proxy, method, args) -> null);
         assertTrue(Util.isJdbcInterface(s.getClass()));
 
-        // Classes not implementing JDBC interfaces.
+        // Classes not implementing JDBC admin.interfaces.
         assertFalse(Util.isJdbcInterface(Util.class));
         assertFalse(Util.isJdbcInterface(UtilsTest.class));
     }

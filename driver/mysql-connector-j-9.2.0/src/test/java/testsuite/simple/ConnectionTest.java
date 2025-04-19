@@ -955,7 +955,7 @@ public class ConnectionTest extends BaseTestCase {
      * threads.
      *
      * @throws Exception
-     *             if the test can't use at least one of the local machine's interfaces to make an outgoing connection to the server.
+     *             if the test can't use at least one of the local machine's admin.interfaces to make an outgoing connection to the server.
      */
     @Test
     public void testLocalSocketAddress() throws Exception {

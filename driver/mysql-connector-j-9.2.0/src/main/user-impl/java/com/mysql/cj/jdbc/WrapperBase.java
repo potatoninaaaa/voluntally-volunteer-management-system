@@ -99,7 +99,7 @@ abstract class WrapperBase {
         }
 
         /**
-         * Recursively checks for interfaces on the given object to determine
+         * Recursively checks for admin.interfaces on the given object to determine
          * if it implements a java.sql interface, and if so, proxies the
          * instance so that we can catch and fire SQL errors.
          *

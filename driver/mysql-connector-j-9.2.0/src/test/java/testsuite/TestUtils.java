@@ -65,7 +65,7 @@ public class TestUtils {
                 }
             }
         } catch (SocketException e) {
-            // Failed to get the network interfaces. Return an empty list.
+            // Failed to get the network admin.interfaces. Return an empty list.
         }
         return addresses;
     }
@@ -86,7 +86,7 @@ public class TestUtils {
                 System.out.println(address.getHostAddress());
             }
         } catch (UnknownHostException e) {
-            // Failed to get the network interfaces. Return an empty list.
+            // Failed to get the network admin.interfaces. Return an empty list.
         }
         return addresses;
     }

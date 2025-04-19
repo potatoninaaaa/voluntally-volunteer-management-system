@@ -869,7 +869,7 @@ public class PreparedStatementWrapper extends StatementWrapper implements Prepar
         String interfaceClassName = iface.getName();
 
         return interfaceClassName.equals("com.mysql.cj.jdbc.Statement") || interfaceClassName.equals("java.sql.Statement")
-                || interfaceClassName.equals("java.sql.Wrapper") || interfaceClassName.equals("java.sql.PreparedStatement"); // TODO check other interfaces
+                || interfaceClassName.equals("java.sql.Wrapper") || interfaceClassName.equals("java.sql.PreparedStatement"); // TODO check other admin.interfaces
     }
 
     @Override

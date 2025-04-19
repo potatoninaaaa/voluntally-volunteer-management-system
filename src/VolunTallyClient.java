@@ -1,6 +1,6 @@
-import controller.ClientController;
-import model.ClientModel;
-import view.ClientView;
+import connection.ClientController;
+import connection.ClientModel;
+import connection.ClientView;
 import javax.swing.SwingUtilities;
 
 public class VolunTallyClient {
