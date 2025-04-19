@@ -33,7 +33,7 @@ public class VolunteerDashboardController {
         } else {
             JOptionPane.showMessageDialog(null, "ayaw sumakses sa server nnmn:<< : " + serverIP);
         }
-
+        this.volunteerDashboardView.setController(this);
         initController();
 
     }
@@ -69,6 +69,17 @@ public class VolunteerDashboardController {
         }
 
     }
+
+    public void rebindVolunteerButtons() throws RemoteException {
+        var buttons = volunteerDashboardView.getVolunteerButtons();
+        for (JButton btn : buttons) {
+            for (var al : btn.getActionListeners()) {
+                btn.removeActionListener(al);
+            }
+        }
+        bindVolunteerButtons();
+    }
+
 
     private void handleLogout() {
         int choice = JOptionPane.showConfirmDialog(
@@ -106,7 +117,5 @@ public class VolunteerDashboardController {
 
     public void setCurrentVolunteer(Volunteer volunteer) {
         this.currentVolunteer = volunteer;
-        //this.email = volunteer.getContactInfo();
     }
-
 }

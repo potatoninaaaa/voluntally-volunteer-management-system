@@ -1,5 +1,5 @@
 package view;
-import model.Beneficiary;
+import controller.VolunteerDashboardController;
 import model.Services;
 import model.VolunteersImpl;
 
@@ -17,6 +17,8 @@ public class VolunteerDashboardView extends JFrame {
     private JButton btnServices, btnManage, btnLogout;
     private List<JButton> volunteerButtons = new ArrayList<>();
     private List<Services> serviceList = new ArrayList<>();
+    private JComboBox<String> sortCombo;
+    private VolunteerDashboardController controller;
 
     public VolunteerDashboardView() throws RemoteException {
         setTitle("VolunTally");
@@ -74,18 +76,44 @@ public class VolunteerDashboardView extends JFrame {
 
         add(navBar, BorderLayout.NORTH);
 
+        JPanel topPanel = new JPanel();
+        topPanel.setLayout(new BorderLayout());
+        topPanel.add(navBar, BorderLayout.NORTH);
+
         // Sort dropdown
-        JPanel sortPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        JPanel sortPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 20, 5));
         sortPanel.setBackground(Color.WHITE);
-        JLabel sortLabel = new JLabel("Sort per category ▼");
+        JLabel sortLabel = new JLabel("Sort by ");
         sortLabel.setFont(new Font("SansSerif", Font.PLAIN, 13));
         sortPanel.add(sortLabel);
         add(sortPanel, BorderLayout.SOUTH);
-        //to implmnt sort properly
-        JComboBox<String> sortCombo = new JComboBox<>(new String[]{"All", "Health", "Education", "Environment"});
+
+        sortCombo = new JComboBox<>(new String[]{"Ascending", "Descending"});
+        sortCombo.setFont(new Font("SansSerif", Font.PLAIN, 13));
         sortPanel.add(sortCombo);
 
-        // Main Service Panel
+        sortCombo.addActionListener(e -> {
+            String selected = (String) sortCombo.getSelectedItem();
+            if (selected != null) {
+                if (selected.equals("Ascending")) {
+                    serviceList.sort((s1, s2) -> s1.getServiceName().compareToIgnoreCase(s2.getServiceName()));
+                } else if (selected.equals("Descending")) {
+                    serviceList.sort((s1, s2) -> s2.getServiceName().compareToIgnoreCase(s1.getServiceName()));
+                }
+                try {
+                    displaySortedServices();
+                    if (controller != null) {
+                        controller.rebindVolunteerButtons();
+                    }
+                } catch (RemoteException ex) {
+                    ex.printStackTrace();
+                }
+            }
+        });
+
+        topPanel.add(sortPanel, BorderLayout.SOUTH);
+        add(topPanel, BorderLayout.NORTH);
+
         servicePanel = new JPanel();
         servicePanel.setLayout(new BoxLayout(servicePanel, BoxLayout.Y_AXIS));
         servicePanel.setBackground(Color.WHITE);
@@ -165,15 +193,6 @@ public class VolunteerDashboardView extends JFrame {
 
             volunteerButtons.add(volunteerBtn);
 
-//            volunteerBtn.addActionListener(e -> {
-//                try {
-//                    List<Beneficiary> beneficiariesList = servicesOpportunities.getAllBeneficiaries(service.getServiceID());
-//                    new VolunteerServicesView(this, service, beneficiariesList).setVisible(true);
-//                } catch (RemoteException ex) {
-//                    ex.printStackTrace();
-//                }
-//            });
-
             card.add(textArea, BorderLayout.WEST);
             card.add(volunteerBtn, BorderLayout.EAST);
 
@@ -246,7 +265,72 @@ public class VolunteerDashboardView extends JFrame {
         return serviceList;
     }
 
-    public void reloadServices() throws RemoteException {
-        displayServices();
+    public JComboBox<String> getSortCombo() {
+        return sortCombo;
     }
+
+    public void displaySortedServices() throws RemoteException {
+        servicePanel.removeAll();
+        volunteerButtons.clear();
+
+        for (Services service : serviceList) {
+            JPanel card = new JPanel(new BorderLayout());
+            card.setBackground(new Color(161, 200, 143));
+            card.setBorder(BorderFactory.createEmptyBorder(15, 20, 15, 20));
+            card.setMaximumSize(new Dimension(800, 110));
+            card.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+            JPanel textArea = new JPanel();
+            textArea.setLayout(new BoxLayout(textArea, BoxLayout.Y_AXIS));
+            textArea.setBackground(new Color(161, 200, 143));
+
+            JLabel name = new JLabel(service.getServiceName());
+            name.setFont(new Font("SansSerif", Font.BOLD, 16));
+
+            JLabel category = new JLabel("Category: " + service.getCategoryName());
+            JLabel location = new JLabel("Location: " + service.getLocation());
+            int beneficiaryCount = servicesOpportunities.getAllBeneficiaries(service.getServiceID()).size();
+            JLabel beneficiaries = new JLabel("Beneficiaries: " + beneficiaryCount);
+
+            for (JLabel label : new JLabel[]{category, location, beneficiaries}) {
+                label.setFont(new Font("SansSerif", Font.PLAIN, 13));
+            }
+
+            textArea.add(name);
+            textArea.add(category);
+            textArea.add(location);
+            textArea.add(beneficiaries);
+
+            RoundedButton volunteerBtn = new RoundedButton("Volunteer");
+            volunteerBtn.setBackground(new Color(255, 219, 77));
+            volunteerBtn.setForeground(Color.BLACK);
+            volunteerBtn.setFocusPainted(false);
+            volunteerBtn.setFont(new Font("SansSerif", Font.BOLD, 13));
+
+            volunteerBtn.addMouseListener(new java.awt.event.MouseAdapter() {
+                public void mouseEntered(java.awt.event.MouseEvent evt) {
+                    volunteerBtn.setForeground(new Color(255, 255, 200));
+                }
+
+                public void mouseExited(java.awt.event.MouseEvent evt) {
+                    volunteerBtn.setForeground(Color.BLACK);
+                }
+            });
+
+            volunteerButtons.add(volunteerBtn);
+
+            card.add(textArea, BorderLayout.WEST);
+            card.add(volunteerBtn, BorderLayout.EAST);
+
+            servicePanel.add(card);
+            servicePanel.add(Box.createVerticalStrut(15));
+        }
+        servicePanel.revalidate();
+        servicePanel.repaint();
+    }
+
+    public void setController(VolunteerDashboardController controller) {
+        this.controller = controller;
+    }
+
 }
