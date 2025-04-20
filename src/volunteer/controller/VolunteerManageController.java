@@ -96,11 +96,11 @@
             volunteerManageView.getBtnServices().addActionListener(e -> {
                 volunteerManageView.dispose();
                 try {
-                   VolunteerDashboardController dashboardController = new VolunteerDashboardController(clientModel, serverIP);
-                   dashboardController.setEmail(email);
-                   dashboardController.setCurrentVolunteer(currentVolunteer);
-                   dashboardController.setVolunteerID(currentVolunteer.getVolunteerID());
-                   //dashboardController.initialize();
+                    VolunteerDashboardController dashboardController = new VolunteerDashboardController(clientModel, serverIP);
+                    dashboardController.setEmail(email);
+                    dashboardController.setCurrentVolunteer(currentVolunteer);
+                    dashboardController.setVolunteerID(currentVolunteer.getVolunteerID());
+                    //dashboardController.initialize();
                 } catch (RemoteException ex) {
                     throw new RuntimeException(ex);
                 }
@@ -124,9 +124,20 @@
                     new VolunteerLoginController(clientModel, serverIP);
                 }
             });
+
+            volunteerManageView.getToggleButton().addActionListener(e -> {
+                if (volunteerManageView.getPasswordField().getEchoChar() == '\u2022') {
+                    volunteerManageView.getPasswordField().setEchoChar((char) 0); // Show password
+                    volunteerManageView.getToggleButton().setIcon(volunteerManageView.getHideIcon());
+                } else {
+                    volunteerManageView.getPasswordField().setEchoChar('\u2022'); // Hide password
+                    volunteerManageView.getToggleButton().setIcon(volunteerManageView.getShowIcon());
+                }
+            });
         }
 
         public void setEmail(String email) {
             this.email = email;
         }
     }
+

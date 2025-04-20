@@ -6,8 +6,10 @@ import javax.swing.*;
 import java.awt.*;
 
 public class VolunteerManageView extends JFrame {
-    private JTextField txtAge, txtGender, txtEmail, txtAddress, txtPassword;
-    private JButton btnSaveChanges, btnDeleteAccount, btnServices, btnManage, btnLogout;
+    private JTextField txtAge, txtGender, txtEmail, txtAddress;
+    private JButton btnSaveChanges, btnDeleteAccount, btnServices, btnManage, btnLogout, toggleButton;
+    private JPasswordField passwordField;
+    private ImageIcon rawShow, rawHide, showIcon, hideIcon;
 
     public VolunteerManageView(Volunteer volunteer) {
         setTitle("VolunTally");
@@ -95,7 +97,26 @@ public class VolunteerManageView extends JFrame {
         txtGender = new JTextField(volunteer.getGender(), 10);
         txtEmail = new JTextField(volunteer.getContactInfo(), 20);
         txtAddress = new JTextField(volunteer.getAddress(), 20);
-        txtPassword = new JTextField(volunteer.getPassword(), 20);
+
+        rawShow = new ImageIcon(getClass().getResource("/images/hide.png"));
+        rawHide = new ImageIcon(getClass().getResource("/images/show.png"));
+
+        showIcon = new ImageIcon(rawShow.getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH));
+        hideIcon = new ImageIcon(rawHide.getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH));
+
+        passwordField = new JPasswordField(volunteer.getPassword(), 20);
+        passwordField.setEchoChar('\u2022');
+
+        toggleButton = new JButton(showIcon);
+        toggleButton.setPreferredSize(new Dimension(30, 30));
+        toggleButton.setBorderPainted(false);
+        toggleButton.setFocusPainted(false);
+        toggleButton.setContentAreaFilled(false);
+
+        JPanel passwordPanel = new JPanel(new BorderLayout());
+        passwordPanel.setBackground(Color.WHITE);
+        passwordPanel.add(passwordField, BorderLayout.CENTER);
+        passwordPanel.add(toggleButton, BorderLayout.EAST);
 
         gbc.gridy = 1;
         gbc.gridx = 1;
@@ -113,7 +134,7 @@ public class VolunteerManageView extends JFrame {
         mainPanel.add(txtAddress, gbc);
 
         gbc.gridy = 4;
-        mainPanel.add(txtPassword, gbc);
+        mainPanel.add(passwordPanel, gbc);
 
         // Buttons
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
@@ -171,7 +192,7 @@ public class VolunteerManageView extends JFrame {
     }
 
     public String getPassword() {
-        return txtPassword.getText();
+        return passwordField.getText();
     }
 
     public JButton getBtnServices() {
@@ -184,5 +205,29 @@ public class VolunteerManageView extends JFrame {
 
     public JButton getBtnLogout() {
         return btnLogout;
+    }
+
+    public JButton getToggleButton() {
+        return toggleButton;
+    }
+
+    public JPasswordField getPasswordField() {
+        return passwordField;
+    }
+
+    public ImageIcon getRawShow() {
+        return rawShow;
+    }
+
+    public ImageIcon getRawHide() {
+        return rawHide;
+    }
+
+    public ImageIcon getShowIcon() {
+        return showIcon;
+    }
+
+    public ImageIcon getHideIcon() {
+        return hideIcon;
     }
 }
