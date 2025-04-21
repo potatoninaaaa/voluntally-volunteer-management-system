@@ -39,7 +39,7 @@ public class VolunteerDashboardController {
     }
 
     private void initController(){
-        volunteerDashboardView.getBtnLogout().addActionListener(e -> handleLogout());
+        volunteerDashboardView.getBtnProfile().addActionListener(e -> handleProfile());
         volunteerDashboardView.getBtnManage().addActionListener(e -> handleManage());
         volunteerDashboardView.getBtnServices().addActionListener(e -> handleServices());
 
@@ -81,8 +81,9 @@ public class VolunteerDashboardController {
     }
 
 
-    private void handleLogout() {
-        int choice = JOptionPane.showConfirmDialog(
+    //for log out
+    /*
+     int choice = JOptionPane.showConfirmDialog(
                 volunteerDashboardView,
                 "Are you sure you want to log out?",
                 "Confirm Logout",
@@ -94,13 +95,17 @@ public class VolunteerDashboardController {
             volunteerDashboardView.dispose();
             new VolunteerLoginController(clientModel, serverIP);
         }
+    */
+
+    private void handleProfile() {
+        volunteerDashboardView.dispose();
+        VolunteerProfileController manageController = new VolunteerProfileController(clientModel, serverIP);
+        manageController.setEmail(email);
+        manageController.initialize();
     }
 
     private void handleManage() {
-        volunteerDashboardView.dispose();
-        VolunteerManageController manageController = new VolunteerManageController(clientModel, serverIP);
-        manageController.setEmail(email);
-        manageController.initialize();
+        //TO DO
     }
 
     private void handleServices() {

@@ -4,14 +4,15 @@ import volunteer.model.Volunteer;
 
 import javax.swing.*;
 import java.awt.*;
+import java.rmi.RemoteException;
 
-public class VolunteerManageView extends JFrame {
+public class VolunteerProfileView extends JFrame {
     private JTextField txtAge, txtGender, txtEmail, txtAddress;
-    private JButton btnSaveChanges, btnDeleteAccount, btnServices, btnManage, btnLogout, toggleButton;
+    private JButton btnSaveChanges, btnDeleteAccount, btnServices, btnManage, btnProfile, toggleButton, bottomLogoutButton;
     private JPasswordField passwordField;
     private ImageIcon rawShow, rawHide, showIcon, hideIcon;
 
-    public VolunteerManageView(Volunteer volunteer) {
+    public VolunteerProfileView(Volunteer volunteer) {
         setTitle("VolunTally");
         setSize(900, 600);
         setLocationRelativeTo(null);
@@ -41,18 +42,18 @@ public class VolunteerManageView extends JFrame {
         navButtons.setBackground(new Color(87, 120, 82));
         btnServices = new JButton("Services");
         btnManage = new JButton("Manage");
-        btnLogout = new JButton("Logout");
-        for (JButton btn : new JButton[]{btnServices, btnManage, btnLogout}) {
+        btnProfile = new JButton("Profile");
+        for (JButton btn : new JButton[]{btnServices, btnManage, btnProfile}) {
             btn.setFocusPainted(false);
             btn.setContentAreaFilled(false);
             btn.setBorderPainted(false);
             btn.setFont(new Font("SansSerif", Font.BOLD, 14));
             btn.setForeground(Color.WHITE);
         }
-        btnManage.setForeground(new Color(255, 215, 0)); // highlight Manage
+        btnProfile.setForeground(new Color(255, 215, 0)); // highlight Manage
         navButtons.add(btnServices);
         navButtons.add(btnManage);
-        navButtons.add(btnLogout);
+        navButtons.add(btnProfile);
         navBar.add(navButtons, BorderLayout.EAST);
         add(navBar, BorderLayout.NORTH);
 
@@ -117,6 +118,19 @@ public class VolunteerManageView extends JFrame {
         passwordPanel.setBackground(Color.WHITE);
         passwordPanel.add(passwordField, BorderLayout.CENTER);
         passwordPanel.add(toggleButton, BorderLayout.EAST);
+
+        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 20, 10));
+        bottomPanel.setBackground(Color.WHITE);
+
+        bottomLogoutButton = new JButton("Logout");
+        bottomLogoutButton.setBackground(new Color(255, 215, 0));
+        bottomLogoutButton.setForeground(Color.BLACK);
+        bottomLogoutButton.setFocusPainted(false);
+        bottomLogoutButton.setFont(new Font("SansSerif", Font.BOLD, 14));
+        bottomLogoutButton.setPreferredSize(new Dimension(120, 40));
+
+        bottomPanel.add(bottomLogoutButton);
+        add(bottomPanel, BorderLayout.SOUTH);
 
         gbc.gridy = 1;
         gbc.gridx = 1;
@@ -203,8 +217,8 @@ public class VolunteerManageView extends JFrame {
         return btnManage;
     }
 
-    public JButton getBtnLogout() {
-        return btnLogout;
+    public JButton getBtnProfile() {
+        return btnProfile;
     }
 
     public JButton getToggleButton() {
@@ -215,19 +229,15 @@ public class VolunteerManageView extends JFrame {
         return passwordField;
     }
 
-    public ImageIcon getRawShow() {
-        return rawShow;
-    }
-
-    public ImageIcon getRawHide() {
-        return rawHide;
-    }
-
     public ImageIcon getShowIcon() {
         return showIcon;
     }
 
     public ImageIcon getHideIcon() {
         return hideIcon;
+    }
+
+    public JButton getBottomLogoutButton() {
+        return bottomLogoutButton;
     }
 }

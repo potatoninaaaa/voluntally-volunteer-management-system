@@ -4,22 +4,22 @@
     import volunteer.interfaces.Volunteers;
     import connection.ClientModel;
     import volunteer.model.Volunteer;
-    import volunteer.view.VolunteerManageView;
+    import volunteer.view.VolunteerProfileView;
 
     import javax.swing.*;
     import java.rmi.RemoteException;
 
-    public class VolunteerManageController {
+    public class VolunteerProfileController {
         private ClientModel clientModel;
         private VolunteerLogin loginModel;
         private String serverIP;
         private Volunteer currentVolunteer;
         private Volunteers volunteerModel;
-        private VolunteerManageView volunteerManageView;
+        private VolunteerProfileView volunteerProfileView;
         private String email;
         private int volunteerID;
 
-        public VolunteerManageController(ClientModel clientModel, String serverIP) {
+        public VolunteerProfileController(ClientModel clientModel, String serverIP) {
             this.clientModel = clientModel;
             this.serverIP = serverIP;
             this.loginModel = clientModel.getLoginStub();
@@ -35,7 +35,7 @@
                     return;
                 }
 
-                volunteerManageView = new VolunteerManageView(currentVolunteer);
+                volunteerProfileView = new VolunteerProfileView(currentVolunteer);
                 registerEventHandlers();
 
             } catch (Exception e) {
@@ -46,55 +46,55 @@
 
 
         private void registerEventHandlers() {
-            volunteerManageView.getBtnSaveChanges().addActionListener(e -> {
+            volunteerProfileView.getBtnSaveChanges().addActionListener(e -> {
                 try {
-                    currentVolunteer.setAge(Integer.parseInt(volunteerManageView.getAge()));
-                    currentVolunteer.setGender(volunteerManageView.getGender());
-                    currentVolunteer.setContactInfo(volunteerManageView.getEmail());
-                    currentVolunteer.setAddress(volunteerManageView.getAddress());
-                    currentVolunteer.setPassword(volunteerManageView.getPassword());
+                    currentVolunteer.setAge(Integer.parseInt(volunteerProfileView.getAge()));
+                    currentVolunteer.setGender(volunteerProfileView.getGender());
+                    currentVolunteer.setContactInfo(volunteerProfileView.getEmail());
+                    currentVolunteer.setAddress(volunteerProfileView.getAddress());
+                    currentVolunteer.setPassword(volunteerProfileView.getPassword());
 
                     boolean success = volunteerModel.updateVolunteer(currentVolunteer);
                     if (success) {
-                        JOptionPane.showMessageDialog(volunteerManageView, "Changes saved successfully.");
+                        JOptionPane.showMessageDialog(volunteerProfileView, "Changes saved successfully.");
                     } else {
-                        JOptionPane.showMessageDialog(volunteerManageView, "Failed to save changes.");
+                        JOptionPane.showMessageDialog(volunteerProfileView, "Failed to save changes.");
                     }
                 } catch (NumberFormatException ex) {
-                    JOptionPane.showMessageDialog(volunteerManageView, "Invalid age input.");
+                    JOptionPane.showMessageDialog(volunteerProfileView, "Invalid age input.");
                 } catch (Exception ex2) {
                     ex2.printStackTrace();
-                    JOptionPane.showMessageDialog(volunteerManageView, "Error updating data.");
+                    JOptionPane.showMessageDialog(volunteerProfileView, "Error updating data.");
                 }
             });
 
-            volunteerManageView.getBtnDeleteAccount().addActionListener(e -> {
-                int confirm = JOptionPane.showConfirmDialog(volunteerManageView, "Are you sure you want to delete your account?", "Confirm", JOptionPane.YES_NO_OPTION);
+            volunteerProfileView.getBtnDeleteAccount().addActionListener(e -> {
+                int confirm = JOptionPane.showConfirmDialog(volunteerProfileView, "Are you sure you want to delete your account?", "Confirm", JOptionPane.YES_NO_OPTION);
                 if (confirm == JOptionPane.YES_OPTION) {
                     try {
                         boolean canDelete = volunteerModel.canDeleteVolunteer(currentVolunteer.getVolunteerID());
                         if (!canDelete) {
-                            JOptionPane.showMessageDialog(volunteerManageView, "This account cannot be deleted.");
+                            JOptionPane.showMessageDialog(volunteerProfileView, "This account cannot be deleted.");
                             return;
                         }
 
                         boolean deleted = volunteerModel.deleteVolunteer(currentVolunteer.getVolunteerID());
                         if (deleted) {
-                            JOptionPane.showMessageDialog(volunteerManageView, "Account deleted successfully.");
-                            volunteerManageView.dispose();
+                            JOptionPane.showMessageDialog(volunteerProfileView, "Account deleted successfully.");
+                            volunteerProfileView.dispose();
                             new VolunteerLoginController(clientModel, serverIP);
                         } else {
-                            JOptionPane.showMessageDialog(volunteerManageView, "Failed to delete account.");
+                            JOptionPane.showMessageDialog(volunteerProfileView, "Failed to delete account.");
                         }
                     } catch (Exception ex) {
                         ex.printStackTrace();
-                        JOptionPane.showMessageDialog(volunteerManageView, "Error deleting account.");
+                        JOptionPane.showMessageDialog(volunteerProfileView, "Error deleting account.");
                     }
                 }
             });
 
-            volunteerManageView.getBtnServices().addActionListener(e -> {
-                volunteerManageView.dispose();
+            volunteerProfileView.getBtnServices().addActionListener(e -> {
+                volunteerProfileView.dispose();
                 try {
                     VolunteerDashboardController dashboardController = new VolunteerDashboardController(clientModel, serverIP);
                     dashboardController.setEmail(email);
@@ -106,13 +106,27 @@
                 }
             });
 
-            volunteerManageView.getBtnManage().addActionListener(e -> {
-                JOptionPane.showMessageDialog(volunteerManageView, "You're already on Manage.");
+            volunteerProfileView.getBtnManage().addActionListener(e -> {
+               //TO DO
             });
 
-            volunteerManageView.getBtnLogout().addActionListener(e -> {
+            volunteerProfileView.getBtnProfile().addActionListener(e -> {
+                JOptionPane.showMessageDialog(volunteerProfileView, "You're already on your Profile.");
+            });
+
+            volunteerProfileView.getToggleButton().addActionListener(e -> {
+                if (volunteerProfileView.getPasswordField().getEchoChar() == '\u2022') {
+                    volunteerProfileView.getPasswordField().setEchoChar((char) 0); // Show password
+                    volunteerProfileView.getToggleButton().setIcon(volunteerProfileView.getHideIcon());
+                } else {
+                    volunteerProfileView.getPasswordField().setEchoChar('\u2022'); // Hide password
+                    volunteerProfileView.getToggleButton().setIcon(volunteerProfileView.getShowIcon());
+                }
+            });
+
+            volunteerProfileView.getBottomLogoutButton().addActionListener( e -> {
                 int choice = JOptionPane.showConfirmDialog(
-                        volunteerManageView,
+                        volunteerProfileView,
                         "Are you sure you want to log out?",
                         "Confirm Logout",
                         JOptionPane.YES_NO_OPTION,
@@ -120,18 +134,8 @@
                 );
 
                 if (choice == JOptionPane.YES_OPTION) {
-                    volunteerManageView.dispose();
+                    volunteerProfileView.dispose();
                     new VolunteerLoginController(clientModel, serverIP);
-                }
-            });
-
-            volunteerManageView.getToggleButton().addActionListener(e -> {
-                if (volunteerManageView.getPasswordField().getEchoChar() == '\u2022') {
-                    volunteerManageView.getPasswordField().setEchoChar((char) 0); // Show password
-                    volunteerManageView.getToggleButton().setIcon(volunteerManageView.getHideIcon());
-                } else {
-                    volunteerManageView.getPasswordField().setEchoChar('\u2022'); // Hide password
-                    volunteerManageView.getToggleButton().setIcon(volunteerManageView.getShowIcon());
                 }
             });
         }

@@ -14,7 +14,7 @@ import java.util.List;
 public class VolunteerDashboardView extends JFrame {
     private JPanel servicePanel;
     private VolunteersImpl servicesOpportunities = new VolunteersImpl();
-    private JButton btnServices, btnManage, btnLogout;
+    private JButton btnServices, btnManage, btnProfile;
     private List<JButton> volunteerButtons = new ArrayList<>();
     private List<Services> serviceList = new ArrayList<>();
     private JComboBox<String> sortCombo;
@@ -52,10 +52,10 @@ public class VolunteerDashboardView extends JFrame {
 
         btnServices = new JButton("Services");
         btnManage = new JButton("Manage");
-        btnLogout = new JButton("Logout");
+        btnProfile = new JButton("Profile");
 
         // Shared button style
-        for (JButton btn : new JButton[]{btnServices, btnManage, btnLogout}) {
+        for (JButton btn : new JButton[]{btnServices, btnManage, btnProfile}) {
             btn.setFocusPainted(false);
             btn.setContentAreaFilled(false);
             btn.setBorderPainted(false);
@@ -67,7 +67,7 @@ public class VolunteerDashboardView extends JFrame {
 
         navButtons.add(btnServices);
         navButtons.add(btnManage);
-        navButtons.add(btnLogout);
+        navButtons.add(btnProfile);
         navBar.add(navButtons, BorderLayout.EAST);
 
         JPanel topToolsPanel = new JPanel(new BorderLayout());
@@ -283,8 +283,8 @@ public class VolunteerDashboardView extends JFrame {
         return btnManage;
     }
 
-    public JButton getBtnLogout() {
-        return btnLogout;
+    public JButton getBtnProfile() {
+        return btnProfile;
     }
 
     public List<JButton> getVolunteerButtons() {
