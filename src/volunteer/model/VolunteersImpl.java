@@ -8,6 +8,7 @@ import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class VolunteersImpl extends UnicastRemoteObject implements Volunteers {
@@ -253,4 +254,48 @@ public class VolunteersImpl extends UnicastRemoteObject implements Volunteers {
                 return false;
             }
         }
+
+    @Override
+    public List<ServiceCardData> getVolunteeredServicesByEmail(String email) throws RemoteException {
+        List<ServiceCardData> servicesList = new ArrayList<>();
+        String query = "SELECT s.serviceID, s.serviceName, c.categoryName, s.location, s.startDate, s.startTime, s.endDate, s.endTime, s.serviceStatus, " +
+                "GROUP_CONCAT(b.beneficiaryName) AS beneficiaries " +
+                "FROM SERVICES s " +
+                "JOIN CATEGORY c ON s.categoryID = c.categoryID " +
+                "JOIN VOLASSIGNMENT va ON s.serviceID = va.serviceID " +
+                "JOIN VOLUNTEER v ON va.volunteerID = v.volunteerID " +
+                "JOIN BENEFICIARY b ON s.serviceID = b.serviceID " + // Assuming there's a relationship with a BENEFICIARY table
+                "WHERE v.contactInfo = ? " +
+                "GROUP BY s.serviceID"; // Grouping by serviceID to handle multiple beneficiaries
+
+        try (Connection conn = MySQLConnection.getConnection();
+             PreparedStatement statement = conn.prepareStatement(query)) {
+
+            statement.setString(1, email);
+            ResultSet rs = statement.executeQuery();
+
+            while (rs.next()) {
+                String beneficiariesStr = rs.getString("beneficiaries");
+                List<String> beneficiaries = (beneficiariesStr != null) ? Arrays.asList(beneficiariesStr.split(",")) : new ArrayList<>();
+
+                ServiceCardData service = new ServiceCardData(
+                        rs.getInt("serviceID"),
+                        rs.getString("serviceName"),
+                        rs.getString("categoryName"),
+                        rs.getString("location"),
+                        rs.getString("startDate"),
+                        rs.getString("startTime"),
+                        rs.getString("endDate"),
+                        rs.getString("endTime"),
+                        rs.getString("serviceStatus"),
+                        beneficiaries
+                );
+                servicesList.add(service);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return servicesList;
+    }
+
 }

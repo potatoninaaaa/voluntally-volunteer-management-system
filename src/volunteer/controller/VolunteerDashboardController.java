@@ -40,7 +40,13 @@ public class VolunteerDashboardController {
 
     private void initController(){
         volunteerDashboardView.getBtnProfile().addActionListener(e -> handleProfile());
-        volunteerDashboardView.getBtnManage().addActionListener(e -> handleManage());
+        volunteerDashboardView.getBtnManage().addActionListener(e -> {
+            try {
+                handleManage();
+            } catch (RemoteException ex) {
+                throw new RuntimeException(ex);
+            }
+        });
         volunteerDashboardView.getBtnServices().addActionListener(e -> handleServices());
 
         try {
@@ -80,32 +86,18 @@ public class VolunteerDashboardController {
         bindVolunteerButtons();
     }
 
-
-    //for log out
-    /*
-     int choice = JOptionPane.showConfirmDialog(
-                volunteerDashboardView,
-                "Are you sure you want to log out?",
-                "Confirm Logout",
-                JOptionPane.YES_NO_OPTION,
-                JOptionPane.QUESTION_MESSAGE
-        );
-
-        if (choice == JOptionPane.YES_OPTION) {
-            volunteerDashboardView.dispose();
-            new VolunteerLoginController(clientModel, serverIP);
-        }
-    */
-
     private void handleProfile() {
         volunteerDashboardView.dispose();
-        VolunteerProfileController manageController = new VolunteerProfileController(clientModel, serverIP);
-        manageController.setEmail(email);
-        manageController.initialize();
+        VolunteerProfileController profileController = new VolunteerProfileController(clientModel, serverIP);
+        profileController.setEmail(email);
+        profileController.initialize();
     }
 
-    private void handleManage() {
-        //TO DO
+    private void handleManage() throws RemoteException {
+        volunteerDashboardView.dispose();
+        VolunteerManageController manageController = new VolunteerManageController(clientModel, serverIP);
+        manageController.setEmail(email);
+        manageController.initialize();
     }
 
     private void handleServices() {

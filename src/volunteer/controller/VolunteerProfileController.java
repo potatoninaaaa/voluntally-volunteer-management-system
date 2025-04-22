@@ -12,12 +12,10 @@
     public class VolunteerProfileController {
         private ClientModel clientModel;
         private VolunteerLogin loginModel;
-        private String serverIP;
+        private String serverIP, email;
         private Volunteer currentVolunteer;
         private Volunteers volunteerModel;
         private VolunteerProfileView volunteerProfileView;
-        private String email;
-        private int volunteerID;
 
         public VolunteerProfileController(ClientModel clientModel, String serverIP) {
             this.clientModel = clientModel;
@@ -107,7 +105,14 @@
             });
 
             volunteerProfileView.getBtnManage().addActionListener(e -> {
-               //TO DO
+                volunteerProfileView.dispose();
+                VolunteerManageController manageController = new VolunteerManageController(clientModel, serverIP);
+                manageController.setEmail(email);
+                try {
+                    manageController.initialize();
+                } catch (RemoteException ex) {
+                    throw new RuntimeException(ex);
+                }
             });
 
             volunteerProfileView.getBtnProfile().addActionListener(e -> {

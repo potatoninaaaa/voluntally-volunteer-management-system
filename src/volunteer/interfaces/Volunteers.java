@@ -1,6 +1,7 @@
 package volunteer.interfaces;
 
 import volunteer.model.Beneficiary;
+import volunteer.model.ServiceCardData;
 import volunteer.model.Services;
 import volunteer.model.Volunteer;
 
@@ -24,4 +25,6 @@ public interface Volunteers extends Remote {
     boolean updateVolunteer(Volunteer volunteer) throws RemoteException;
     boolean canDeleteVolunteer(int volunteerID) throws RemoteException;
     boolean deleteVolunteer(int volunteerID) throws RemoteException;
+    List<ServiceCardData> getVolunteeredServicesByEmail(String email) throws RemoteException;
+
 }
