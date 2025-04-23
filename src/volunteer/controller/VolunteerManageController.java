@@ -1,10 +1,13 @@
 package volunteer.controller;
 
 import connection.ClientModel;
+import volunteer.interfaces.VolunteerLogin;
 import volunteer.interfaces.Volunteers;
 import volunteer.model.ServiceCardData;
+import volunteer.model.Volunteer;
 import volunteer.view.VolunteerManageView;
 
+import javax.swing.*;
 import java.rmi.RemoteException;
 import java.util.List;
 
@@ -41,5 +44,35 @@ public class VolunteerManageController {
         manageView = new VolunteerManageView();
         manageView.setServiceCards(volunteeredServices);
         manageView.setVisible(true);
+
+        manageView.getProfileButton().addActionListener(e -> {
+            manageView.dispose();
+            VolunteerProfileController profileController = new VolunteerProfileController(clientModel, serverIP);
+            profileController.setEmail(email);
+            profileController.initialize();
+        });
+
+        manageView.getServicesButton().addActionListener(e -> {
+            manageView.dispose();
+            try {
+                VolunteerDashboardController dashboardController = new VolunteerDashboardController(clientModel, serverIP);
+                dashboardController.setEmail(email);
+
+                VolunteerLogin loginModel = clientModel.getLoginStub();
+                Volunteer currentVolunteer = loginModel.getVolunteerByEmail(email);
+
+                if (currentVolunteer != null) {
+                    dashboardController.setCurrentVolunteer(currentVolunteer);
+                    dashboardController.setVolunteerID(currentVolunteer.getVolunteerID());
+                    //dashboardController.initialize();
+                } else {
+                    JOptionPane.showMessageDialog(manageView, "Unable to fetch volunteer data.");
+                }
+            } catch (Exception ex) {
+                ex.printStackTrace();
+                JOptionPane.showMessageDialog(manageView, "Error while opening Dashboard.");
+            }
+        });
+
     }
 }

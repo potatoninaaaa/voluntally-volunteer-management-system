@@ -5,12 +5,8 @@ import java.awt.*;
 import java.util.List;
 import volunteer.model.ServiceCardData;
 
-import java.awt.event.ActionListener;
-
 public class VolunteerManageView extends JFrame {
     private JPanel serviceListPanel;
-
-    // Add references for buttons you want to make clickable
     private JButton servicesButton;
     private JButton profileButton;
 
@@ -99,12 +95,11 @@ public class VolunteerManageView extends JFrame {
         serviceListPanel.repaint();
     }
 
-    public void addServicesButtonListener(ActionListener listener) {
-        servicesButton.addActionListener(listener);
+    public JButton getProfileButton() {
+        return profileButton;
     }
 
-    public void addProfileButtonListener(ActionListener listener) {
-        profileButton.addActionListener(listener);
+    public JButton getServicesButton() {
+        return servicesButton;
     }
 }
-
