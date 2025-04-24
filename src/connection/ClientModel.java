@@ -18,7 +18,7 @@ public class ClientModel {
             volunteerLogin = (VolunteerLogin) registry.lookup("volunteerLogin");
             volunteers = (Volunteers) registry.lookup("volunteers");
             adminLogin = (AdminLogin) registry.lookup("adminLogin");
-            System.out.println("sumakses na sa server " + ip);
+            System.out.println("Server successfully connected." + ip);
             return true;
         } catch (Exception e) {
             e.printStackTrace();

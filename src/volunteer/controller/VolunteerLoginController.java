@@ -22,7 +22,7 @@ public class VolunteerLoginController {
         if (clientModel.connectToServer(serverIP)) {
             this.loginModel = clientModel.getLoginStub();
         } else {
-            JOptionPane.showMessageDialog(null, "ayaw sumakses sa server:<< : " + serverIP);
+            JOptionPane.showMessageDialog(null, "Server Failed: " + serverIP);
         }
 
         view.loginButton.addActionListener(e -> {

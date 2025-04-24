@@ -31,7 +31,7 @@ public class VolunteerDashboardController {
         if (clientModel.connectToServer(serverIP)) {
             volunteersImpl = clientModel.getVolunteersStub();
         } else {
-            JOptionPane.showMessageDialog(null, "ayaw sumakses sa server nnmn:<< : " + serverIP);
+            JOptionPane.showMessageDialog(null, "Server failed: " + serverIP);
         }
         this.volunteerDashboardView.setController(this);
         initController();

@@ -27,7 +27,7 @@
         public void initialize() {
             try {
                 currentVolunteer = loginModel.getVolunteerByEmail(email);
-                System.out.println("sumakses kay " + currentVolunteer.getVolunteerName()); //pang test to remove pag ok na
+                System.out.println("Loading profile of " + currentVolunteer.getVolunteerName()); //pang test to remove pag ok na
                 if (currentVolunteer == null) {
                     JOptionPane.showMessageDialog(null, "Volunteer not found.");
                     return;
@@ -41,7 +41,6 @@
                 JOptionPane.showMessageDialog(null, "Error loading volunteer data.");
             }
         }
-
 
         private void registerEventHandlers() {
             volunteerProfileView.getBtnSaveChanges().addActionListener(e -> {

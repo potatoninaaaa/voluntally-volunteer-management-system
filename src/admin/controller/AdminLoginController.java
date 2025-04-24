@@ -23,7 +23,7 @@ public class AdminLoginController {
         if (clientModel.connectToServer(serverIP)) {
             this.adminLogin = clientModel.getAdminLogin();
         } else {
-            JOptionPane.showMessageDialog(null, "ayaw sumakses sa server: " + serverIP);
+            JOptionPane.showMessageDialog(null, "Server connection failed: " + serverIP);
         }
 
         adminLoginView.loginButton.addActionListener(new ActionListener() {

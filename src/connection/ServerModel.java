@@ -39,10 +39,10 @@ public class ServerModel {
             registry.rebind("volunteers", volunteerStub);
             registry.rebind("volunteerLogin", loginStub);
             registry.rebind("adminLogin", adminLoginStub);
-            System.out.println("sumakses si server: " + ipAddress); //pangtest
+            System.out.println("Server successfully connected: " + ipAddress);
         } catch (Exception e) {
             e.printStackTrace();
-            throw new RemoteException("Ayaw sumakses ni server. bakit kaya", e);
+            throw new RemoteException("Failed to connect to server", e);
         }
     }
 
