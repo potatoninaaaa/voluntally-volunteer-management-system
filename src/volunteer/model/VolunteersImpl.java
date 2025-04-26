@@ -7,6 +7,7 @@ import javax.xml.transform.Result;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.sql.*;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -123,7 +124,19 @@ public class VolunteersImpl extends UnicastRemoteObject implements Volunteers {
 
     @Override
     public boolean volunteerToService(int serviceId, int volunteerID) throws RemoteException {
-        String checkQuery = "SELECT 1 FROM VOLASSIGNMENT WHERE volunteerID = ? AND serviceID = ?";
+        String checkExistingAssignment = """
+        SELECT s.startDate, s.endDate, s.startTime, s.endTime
+        FROM VOLASSIGNMENT va
+        JOIN SERVICES s ON va.serviceID = s.serviceID
+        WHERE va.volunteerID = ?
+    """;
+
+        String getNewServiceTime = """
+        SELECT startDate, endDate, startTime, endTime
+        FROM SERVICES
+        WHERE serviceID = ?
+    """;
+
         String insertQuery = """
         INSERT INTO VOLASSIGNMENT (volunteerID, serviceID, serviceStatus)
         SELECT ?, serviceID, serviceStatus
@@ -132,28 +145,57 @@ public class VolunteersImpl extends UnicastRemoteObject implements Volunteers {
     """;
 
         try (Connection conn = MySQLConnection.getConnection()) {
-            try (PreparedStatement checkStmt = conn.prepareStatement(checkQuery)) {
-                checkStmt.setInt(1, volunteerID);
-                checkStmt.setInt(2, serviceId);
-                ResultSet rs = checkStmt.executeQuery();
+            LocalDateTime newStart, newEnd;
+            try (PreparedStatement newServiceStmt = conn.prepareStatement(getNewServiceTime)) {
+                newServiceStmt.setInt(1, serviceId);
+                ResultSet newServiceRs = newServiceStmt.executeQuery();
+                if (!newServiceRs.next()) {
+                    throw new IllegalArgumentException("Service not found.");
+                }
+                newStart = LocalDateTime.of(
+                        newServiceRs.getDate("startDate").toLocalDate(),
+                        newServiceRs.getTime("startTime").toLocalTime()
+                );
+                newEnd = LocalDateTime.of(
+                        newServiceRs.getDate("endDate").toLocalDate(),
+                        newServiceRs.getTime("endTime").toLocalTime()
+                );
+            }
 
-                if (rs.next()) {
-                    System.out.println("Already assigned.");
-                    return false;
+            try (PreparedStatement existingStmt = conn.prepareStatement(checkExistingAssignment)) {
+                existingStmt.setInt(1, volunteerID);
+                ResultSet rs = existingStmt.executeQuery();
+
+                while (rs.next()) {
+                    LocalDateTime existingStart = LocalDateTime.of(
+                            rs.getDate("startDate").toLocalDate(),
+                            rs.getTime("startTime").toLocalTime()
+                    );
+                    LocalDateTime existingEnd = LocalDateTime.of(
+                            rs.getDate("endDate").toLocalDate(),
+                            rs.getTime("endTime").toLocalTime()
+                    );
+
+                    if (!(newEnd.isBefore(existingStart) || newStart.isAfter(existingEnd))) {
+                        throw new IllegalStateException("Volunteer already has a conflicting schedule.");
+                    }
                 }
             }
+
             try (PreparedStatement insertStmt = conn.prepareStatement(insertQuery)) {
                 insertStmt.setInt(1, volunteerID);
                 insertStmt.setInt(2, serviceId);
                 int rowsInserted = insertStmt.executeUpdate();
                 return rowsInserted > 0;
             }
+
         } catch (Exception e) {
-            System.out.println("Error during volunteer-to-service assignment:");
             e.printStackTrace();
-            return false;
+            throw new RemoteException("Error during volunteer-to-service assignment: " + e.getMessage(), e);
         }
     }
+
+
 
     @Override
     public int countVolunteersForService(int serviceID) throws RemoteException {
@@ -264,9 +306,9 @@ public class VolunteersImpl extends UnicastRemoteObject implements Volunteers {
                 "JOIN CATEGORY c ON s.categoryID = c.categoryID " +
                 "JOIN VOLASSIGNMENT va ON s.serviceID = va.serviceID " +
                 "JOIN VOLUNTEER v ON va.volunteerID = v.volunteerID " +
-                "JOIN BENEFICIARY b ON s.serviceID = b.serviceID " + // Assuming there's a relationship with a BENEFICIARY table
+                "JOIN BENEFICIARY b ON s.serviceID = b.serviceID " +
                 "WHERE v.contactInfo = ? " +
-                "GROUP BY s.serviceID"; // Grouping by serviceID to handle multiple beneficiaries
+                "GROUP BY s.serviceID";
 
         try (Connection conn = MySQLConnection.getConnection();
              PreparedStatement statement = conn.prepareStatement(query)) {

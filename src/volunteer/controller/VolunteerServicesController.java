@@ -10,6 +10,7 @@ import volunteer.view.VolunteerServicesView;
 import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.rmi.RemoteException;
 import java.util.List;
 
 public class VolunteerServicesController {
@@ -56,7 +57,10 @@ public class VolunteerServicesController {
         JCheckBox agreeCheckBox = volunteerServicesView.getAgreeCheckBox();
 
         if (agreeCheckBox != null && !agreeCheckBox.isSelected()) {
-            JOptionPane.showMessageDialog(volunteerServicesView, "Please agree to the terms of service.");
+            JOptionPane.showMessageDialog(volunteerServicesView,
+                    "You must agree to the terms of service before volunteering.",
+                    "Terms Not Accepted",
+                    JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -64,14 +68,42 @@ public class VolunteerServicesController {
             boolean success = volunteersStub.volunteerToService(service.getServiceID(), currentVolunteer.getVolunteerID());
 
             if (success) {
-                JOptionPane.showMessageDialog(volunteerServicesView, "Thank you for volunteering!");
+                JOptionPane.showMessageDialog(volunteerServicesView,
+                        "Thank you for volunteering! Your registration was successful.",
+                        "Success",
+                        JOptionPane.INFORMATION_MESSAGE);
                 volunteerServicesView.dispose();
             } else {
-                JOptionPane.showMessageDialog(volunteerServicesView, "You're already registered.");
+                JOptionPane.showMessageDialog(volunteerServicesView,
+                        "You have already registered for this service.",
+                        "Duplicate Registration",
+                        JOptionPane.WARNING_MESSAGE);
             }
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            JOptionPane.showMessageDialog(volunteerServicesView, "Failed to contact the server.");
+
+        } catch (IllegalStateException e) {
+            JOptionPane.showMessageDialog(volunteerServicesView,
+                    e.getMessage(),
+                    "Schedule Conflict",
+                    JOptionPane.WARNING_MESSAGE);
+
+        } catch (IllegalArgumentException e) {
+            JOptionPane.showMessageDialog(volunteerServicesView,
+                    e.getMessage(),
+                    "Invalid Service",
+                    JOptionPane.ERROR_MESSAGE);
+
+        } catch (RemoteException e) {
+            JOptionPane.showMessageDialog(volunteerServicesView,
+                    "A server error occurred while processing your request.\nPlease try again later.",
+                    "Server Error",
+                    JOptionPane.ERROR_MESSAGE);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(volunteerServicesView,
+                    "An unexpected error occurred.\n" + e.getMessage(),
+                    "Unexpected Error",
+                    JOptionPane.ERROR_MESSAGE);
         }
     }
 }
