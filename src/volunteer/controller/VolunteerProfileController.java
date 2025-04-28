@@ -45,8 +45,7 @@
         private void registerEventHandlers() {
             volunteerProfileView.getBtnSaveChanges().addActionListener(e -> {
                 try {
-
-                    //validation for the age input
+                    //age validation
                     int age = Integer.parseInt(volunteerProfileView.getAge());
                     if (age < 18) {
                         JOptionPane.showMessageDialog(volunteerProfileView, "Age must be 18 above.");
@@ -57,14 +56,30 @@
                         return;
                     }
 
-                    //validation for the gender input
+                    // gender validation
                     String gender = volunteerProfileView.getGender();
                     if (!gender.equals("Male") && !gender.equals("Female") && !gender.equals("Other")) {
                         JOptionPane.showMessageDialog(volunteerProfileView, "Invalid gender. Please enter Male, Female, or Other.");
                         return;
                     }
-                    currentVolunteer.setAge(Integer.parseInt(volunteerProfileView.getAge()));
-                    currentVolunteer.setGender(volunteerProfileView.getGender());
+
+                    // Compare new values with currentVolunteer
+                    boolean hasChanges = false;
+
+                    if (currentVolunteer.getAge() != age) hasChanges = true;
+                    if (!currentVolunteer.getGender().equals(gender)) hasChanges = true;
+                    if (!currentVolunteer.getContactInfo().equals(volunteerProfileView.getEmail())) hasChanges = true;
+                    if (!currentVolunteer.getAddress().equals(volunteerProfileView.getAddress())) hasChanges = true;
+                    if (!currentVolunteer.getPassword().equals(volunteerProfileView.getPassword())) hasChanges = true;
+
+                    if (!hasChanges) {
+                        JOptionPane.showMessageDialog(volunteerProfileView, "No changes detected.");
+                        return;
+                    }
+
+                    // If there are changes, update the currentVolunteer
+                    currentVolunteer.setAge(age);
+                    currentVolunteer.setGender(gender);
                     currentVolunteer.setContactInfo(volunteerProfileView.getEmail());
                     currentVolunteer.setAddress(volunteerProfileView.getAddress());
                     currentVolunteer.setPassword(volunteerProfileView.getPassword());
@@ -82,7 +97,6 @@
                     JOptionPane.showMessageDialog(volunteerProfileView, "Error updating data.");
                 }
             });
-
             volunteerProfileView.getBtnDeleteAccount().addActionListener(e -> {
                 int confirm = JOptionPane.showConfirmDialog(volunteerProfileView, "Are you sure you want to delete your account?", "Confirm", JOptionPane.YES_NO_OPTION);
                 if (confirm == JOptionPane.YES_OPTION) {
