@@ -45,6 +45,24 @@
         private void registerEventHandlers() {
             volunteerProfileView.getBtnSaveChanges().addActionListener(e -> {
                 try {
+
+                    //validation for the age input
+                    int age = Integer.parseInt(volunteerProfileView.getAge());
+                    if (age < 18) {
+                        JOptionPane.showMessageDialog(volunteerProfileView, "Age must be 18 above.");
+                        return;
+                    }
+                    if (age > 60) {
+                        JOptionPane.showMessageDialog(volunteerProfileView, "Age must be 60 below.");
+                        return;
+                    }
+
+                    //validation for the gender input
+                    String gender = volunteerProfileView.getGender();
+                    if (!gender.equals("Male") && !gender.equals("Female") && !gender.equals("Other")) {
+                        JOptionPane.showMessageDialog(volunteerProfileView, "Invalid gender. Please enter Male, Female, or Other.");
+                        return;
+                    }
                     currentVolunteer.setAge(Integer.parseInt(volunteerProfileView.getAge()));
                     currentVolunteer.setGender(volunteerProfileView.getGender());
                     currentVolunteer.setContactInfo(volunteerProfileView.getEmail());

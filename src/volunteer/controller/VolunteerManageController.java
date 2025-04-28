@@ -21,18 +21,6 @@ public class VolunteerManageController {
         this.clientModel = clientModel;
         this.serverIP = serverIP;
         this.volunteers = clientModel.getVolunteersStub();
-//
-//        manageView.addServicesButtonListener(e -> {
-//           // TO DO TOMO...
-//        });
-//
-//        manageView.addProfileButtonListener(e -> {
-//            manageView.dispose();
-//            VolunteerProfileController profileController = new VolunteerProfileController(clientModel, serverIP);
-//            profileController.setEmail(email);
-//            profileController.initialize();
-//        });
-
     }
 
     public void setEmail(String email) {

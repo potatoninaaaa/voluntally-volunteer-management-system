@@ -6,6 +6,8 @@ import volunteer.view.VolunteerRegisterView;
 
 import javax.swing.*;
 
+import static java.awt.SystemColor.text;
+
 public class VolunteerRegisterController {
     private final VolunteerRegisterView view;
     private final ClientModel clientModel;
@@ -45,15 +47,31 @@ public class VolunteerRegisterController {
                     return;
                 }
 
+                //age validation
                 int age = Integer.parseInt(ageText);
+                if (age < 18) {
+                    JOptionPane.showMessageDialog(view, "Age must be 18 above.");
+                    return;
+                }
+                if (age > 60) {
+                    JOptionPane.showMessageDialog(view, "Age must be 60 below.");
+                    return;
+                }
 
-                // RMI call
+                //gender validation
+                gender = gender.trim();
+                if (!gender.equalsIgnoreCase("Male") && !gender.equalsIgnoreCase("Female") && !gender.equalsIgnoreCase("Other")) {
+                    JOptionPane.showMessageDialog(view, "Gender must be Male, Female, or Other.", "Error", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+                gender = capitalizeFirstLetter(gender);
+
                 boolean isRegistered = stub.registerVolunteer(name, contact, age, gender, address, password);
 
                 if (isRegistered) {
                     JOptionPane.showMessageDialog(view, "Registration successful! You can now login.");
                     view.dispose();
-                    new VolunteerLoginController(clientModel, serverIP);  // Redirect to login
+                    new VolunteerLoginController(clientModel, serverIP);
                 } else {
                     JOptionPane.showMessageDialog(view, "Registration failed. Name might already be used.");
                 }
@@ -70,5 +88,12 @@ public class VolunteerRegisterController {
             view.dispose();
             new VolunteerLoginController(clientModel, serverIP);
         });
+    }
+
+    private String capitalizeFirstLetter(String text) {
+        if (text == null || text.isEmpty()) {
+            return text;
+        }
+        return text.substring(0, 1).toUpperCase() + text.substring(1).toLowerCase();
     }
 }
