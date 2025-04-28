@@ -166,6 +166,10 @@ public class VolunteerDashboardView extends JFrame {
         serviceList.addAll(services);
 
         for (Services service : services) {
+            if ("Cancelled".equalsIgnoreCase(service.getServiceStatus())) {
+                continue; // Skip this service if it is cancelled
+            }
+
             JPanel card = new JPanel(new BorderLayout());
             card.setBackground(new Color(161, 200, 143));
             card.setBorder(BorderFactory.createEmptyBorder(15, 20, 15, 20));

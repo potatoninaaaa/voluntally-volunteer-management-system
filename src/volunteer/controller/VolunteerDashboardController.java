@@ -73,7 +73,6 @@ public class VolunteerDashboardController {
                 }
             });
         }
-
     }
 
     public void rebindVolunteerButtons() throws RemoteException {
