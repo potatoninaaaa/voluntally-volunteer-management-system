@@ -36,5 +36,5 @@ public class ClientModel {
         return volunteers;
     }
     public AdminLogin getAdminLogin() {return adminLogin;}
-    public Admin getAdmin() {return admin;}
+    public Admin getAdminStub() {return admin;}
 }

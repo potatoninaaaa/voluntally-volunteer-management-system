@@ -1,6 +1,7 @@
 package admin.controller;
 
 import admin.interfaces.Admin;
+import admin.view.AdminCreateCategoryView;
 import admin.view.AdminDashboardView;
 import connection.ClientModel;
 
@@ -18,7 +19,7 @@ public class AdminDashboardController {
         this.adminDashboardView = new AdminDashboardView();
 
         if (clientModel.connectToServer(serverIP)) {
-            this.adminInterface = clientModel.getAdmin();
+            this.adminInterface = clientModel.getAdminStub();
         } else {
             JOptionPane.showMessageDialog(null, "Server connection failed: " + serverIP);
         }
@@ -45,7 +46,8 @@ public class AdminDashboardController {
 
     private void createCategory() {
         JOptionPane.showMessageDialog(adminDashboardView, "Create Category button clicked!");
-        // TO DO:  NINA
+        adminDashboardView.dispose();
+        new AdminCreateCategoryController(clientModel, serverIP);
     }
 
     private void showServices() {

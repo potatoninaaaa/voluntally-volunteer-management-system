@@ -48,6 +48,8 @@ public class VolunteersImpl extends UnicastRemoteObject implements Volunteers {
             PreparedStatement checkName = con.prepareStatement("SELECT COUNT(*) FROM volunteer WHERE volunteerName = ?");
             checkName.setString(1, name);
             ResultSet nameCheckResult = checkName.executeQuery();
+
+            // TO IMPLEMENT PROPERLY.. SHOULD BE A POP message not console
             if (nameCheckResult.next() && nameCheckResult.getInt(1) > 0) {
                 System.out.println("Name already exists. Registration blocked due to AK constraint.");
                 return false;

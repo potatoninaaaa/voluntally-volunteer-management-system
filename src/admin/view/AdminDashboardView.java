@@ -171,11 +171,4 @@ public class AdminDashboardView extends JFrame {
     public JButton getCategoryButton() {
         return categoryButton;
     }
-
-
-    //for testing..
-    //to remove if model and controller is oki na HAUSHDHAHAHh
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(AdminDashboardView::new);
-    }
 }
