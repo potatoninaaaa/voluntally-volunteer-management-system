@@ -1,6 +1,8 @@
 package connection;
 
+import admin.interfaces.Admin;
 import admin.interfaces.AdminLogin;
+import admin.model.AdminImpl;
 import admin.model.AdminLoginImpl;
 import volunteer.interfaces.VolunteerLogin;
 import volunteer.interfaces.Volunteers;
@@ -32,13 +34,15 @@ public class ServerModel {
 
             Volunteers volunteerStub = new VolunteersImpl();
             VolunteerLogin loginStub = new VolunteerLoginImpl();
-
             AdminLogin adminLoginStub = new AdminLoginImpl();
+            Admin admin = new AdminImpl();
 
             registry = LocateRegistry.createRegistry(1099);
             registry.rebind("volunteers", volunteerStub);
             registry.rebind("volunteerLogin", loginStub);
             registry.rebind("adminLogin", adminLoginStub);
+            registry.rebind("admin", admin);
+
             System.out.println("Server successfully connected: " + ipAddress);
         } catch (Exception e) {
             e.printStackTrace();

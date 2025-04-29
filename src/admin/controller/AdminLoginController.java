@@ -41,9 +41,8 @@ public class AdminLoginController {
                 }
                 try {
                     if (adminLogin.login(email, password)) {
-                        JOptionPane.showMessageDialog(adminLoginView, "Login successful!");
-                        //view.dispose();
-                        //admin dashboard.. to implement the soonest!!
+                        adminLoginView.dispose();
+                        new AdminDashboardController(clientModel, serverIP);
                     } else {
                         JOptionPane.showMessageDialog(adminLoginView, "Invalid credentials!", "Login Failed", JOptionPane.ERROR_MESSAGE);
                     }
@@ -53,7 +52,6 @@ public class AdminLoginController {
                 }
             }
         });
-
         adminLoginView.backButton.addActionListener(e -> {
             adminLoginView.dispose();
             new RoleSelectionController(clientModel, serverIP);

@@ -3,7 +3,6 @@ package volunteer.model;
 import connection.MySQLConnection;
 import volunteer.interfaces.Volunteers;
 
-import javax.xml.transform.Result;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.sql.*;

@@ -1,37 +1,30 @@
 package admin.controller;
 
+import admin.interfaces.Admin;
 import admin.view.AdminDashboardView;
 import connection.ClientModel;
 
 import javax.swing.*;
 
 public class AdminDashboardController {
-   // private Admin adminInterface; // to do...
+    private Admin adminInterface;
     private ClientModel clientModel;
     private AdminDashboardView adminDashboardView;
     private String serverIP;
 
-//    public AdminDashboardController(ClientModel clientModel, String serverIP) {
-//        this.clientModel = clientModel;
-//        this.serverIP = serverIP;
-//        this.adminDashboardView = new AdminDashboardView();
-
-//        if (clientModel.connectToServer(serverIP)) {
-//            this.adminInterface = clientModel.getAdmin(); // to do...
-//        } else {
-//            JOptionPane.showMessageDialog(null, "Server connection failed: " + serverIP);
-//        }
-
-       // initController();
-//    }
-
-
-    public AdminDashboardController() {
+    public AdminDashboardController(ClientModel clientModel, String serverIP) {
+        this.clientModel = clientModel;
+        this.serverIP = serverIP;
         this.adminDashboardView = new AdminDashboardView();
+
+        if (clientModel.connectToServer(serverIP)) {
+            this.adminInterface = clientModel.getAdmin();
+        } else {
+            JOptionPane.showMessageDialog(null, "Server connection failed: " + serverIP);
+        }
 
         initController();
     }
-
 
     private void initController() {
         adminDashboardView.getCreateServiceBtn().addActionListener(e -> createService());
@@ -56,7 +49,7 @@ public class AdminDashboardController {
     }
 
     private void showServices() {
-        JOptionPane.showMessageDialog(adminDashboardView, "Navigating to Services!");
+        JOptionPane.showMessageDialog(adminDashboardView, "You are already in the Services!");
         // // TO DO:  JAS
     }
 
@@ -87,10 +80,4 @@ public class AdminDashboardController {
 //            simulateSearchResults(keyword);
 //        }
 //    }
-    // fortesting to be remove pag oks na 
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            new AdminDashboardController();
-        });
-    }
 }
