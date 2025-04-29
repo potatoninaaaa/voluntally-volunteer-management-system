@@ -10,6 +10,7 @@ import java.awt.event.MouseEvent;
 public class VolunteerLoginView extends JFrame {
     public JTextField emailField;
     public JPasswordField passwordField;
+    public JButton forgotPasswordButton;
     public JButton loginButton, registerButton, backButton;
     public JToggleButton togglePasswordButton;
 
@@ -157,6 +158,15 @@ public class VolunteerLoginView extends JFrame {
         backButton.setBorder(BorderFactory.createLineBorder(new Color(47, 97, 57)));
         backButton.setFocusPainted(false);
         add(backButton);
+
+        forgotPasswordButton = new JButton("Forgot Password?");
+        forgotPasswordButton.setBounds(500, 400, 300, 30);
+        forgotPasswordButton.setForeground(new Color(100, 100, 100));
+        forgotPasswordButton.setBackground(Color.WHITE);
+        forgotPasswordButton.setBorder(BorderFactory.createEmptyBorder());
+        forgotPasswordButton.setFocusPainted(false);
+        forgotPasswordButton.setFont(new Font("SansSerif", Font.ITALIC, 12));
+        add(forgotPasswordButton);
 
         setVisible(true);
     }

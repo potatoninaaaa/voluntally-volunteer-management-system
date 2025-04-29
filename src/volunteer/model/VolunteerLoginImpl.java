@@ -28,6 +28,22 @@ public class VolunteerLoginImpl extends UnicastRemoteObject implements Volunteer
             return false;
         }
     }
+    @Override
+    public boolean updateVolunteerPassword(String email, String newPassword) throws RemoteException {
+        try (Connection conn = MySQLConnection.getConnection()) {
+            String sql = "UPDATE volunteer SET password = ? WHERE contactInfo = ?";
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setString(1, newPassword);
+            stmt.setString(2, email);
+            int rows = stmt.executeUpdate();
+            return rows > 0;
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+
 
     @Override
     public Volunteer getVolunteerByEmail(String email) throws RemoteException {
