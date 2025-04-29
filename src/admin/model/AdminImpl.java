@@ -9,6 +9,8 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 
 public class AdminImpl extends UnicastRemoteObject implements Admin {
     public AdminImpl() throws RemoteException{}
@@ -43,12 +45,30 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
 
         } catch (SQLException exc) {
             exc.printStackTrace();
-            System.out.println("There is a problem in inserting new category" + exc.getMessage());
+            System.out.println("There is a problem in inserting new category. " + exc.getMessage());
             return false;
         }
     }
 
-    //implementation here....
+    @Override
+    public List<Coordinators> getCoordinators() throws RemoteException {
+        List<Coordinators> listOfCoordinators = new ArrayList<>();
+        String query = "SELECT coordinatorID, coordinatorName FROM coordinator";
 
-    //nina part
+        try(Connection connection = MySQLConnection.getConnection();
+            PreparedStatement preparedStatement = connection.prepareStatement(query);
+            ResultSet rs = preparedStatement.executeQuery()) {
+
+            while(rs.next()) {
+                Coordinators coordinators = new Coordinators(
+                        rs.getInt("coordinatorID"),
+                        rs.getString("coordinatorName"));
+                listOfCoordinators.add(coordinators);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+            System.out.println("There is a problem in getting coordinators. " + e.getMessage());
+        }
+        return listOfCoordinators;
+    }
 }

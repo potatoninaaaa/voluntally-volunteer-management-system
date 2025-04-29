@@ -6,7 +6,6 @@ import java.awt.*;
 import java.util.List;
 
 public class AdminDashboardView extends JFrame {
-
     private JTable serviceTable;
     private DefaultTableModel tableModel;
     private JTextField searchField;
@@ -42,10 +41,10 @@ public class AdminDashboardView extends JFrame {
         JPanel navPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 20, 20));
         navPanel.setOpaque(false);
 
-        servicesButton = createNavButton("Services");
-        volunteersButton = createNavButton("Volunteers");
-        coordinatorsButton = createNavButton("Coordinators");
-        categoryButton = createNavButton("Category");
+        servicesButton = createNavButton("Services", new Color(255, 203, 5));
+        volunteersButton = createNavButton("Volunteers", Color.WHITE);
+        coordinatorsButton = createNavButton("Coordinators", Color.WHITE);
+        categoryButton = createNavButton("Category", Color.WHITE);
 
         navPanel.add(servicesButton);
         navPanel.add(volunteersButton);
@@ -120,9 +119,9 @@ public class AdminDashboardView extends JFrame {
         setVisible(true);
     }
 
-    private JButton createNavButton(String text) {
+    private JButton createNavButton(String text, Color foreground) {
         JButton button = new JButton(text);
-        button.setForeground(Color.WHITE);
+        button.setForeground(foreground);
         button.setBackground(new Color(63, 94, 56));
         button.setFont(new Font("SansSerif", Font.BOLD, 16));
         button.setFocusPainted(false);

@@ -45,7 +45,6 @@ public class AdminDashboardController {
     }
 
     private void createCategory() {
-        JOptionPane.showMessageDialog(adminDashboardView, "Create Category button clicked!");
         adminDashboardView.dispose();
         new AdminCreateCategoryController(clientModel, serverIP);
     }
@@ -61,8 +60,8 @@ public class AdminDashboardController {
     }
 
     private void showCoordinators() {
-        JOptionPane.showMessageDialog(adminDashboardView, "Navigating to Coordinators!");
-        // TO DO: NINA
+        adminDashboardView.dispose();
+        new AdminCoordinatorsController(clientModel, serverIP);
     }
 
     private void showCategories() {

@@ -1,0 +1,223 @@
+package admin.view;
+
+import admin.model.Coordinators;
+
+import javax.swing.*;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableCellRenderer;
+import java.awt.*;
+import java.util.List;
+
+
+public class AdminCoordinatorsView extends JFrame {
+    private JTable coordinatorTable;
+    private DefaultTableModel tableModel;
+    private JTextField searchField;
+    private JButton addCoordinatorBtn, searchBtn;
+    private JButton servicesButton, volunteersButton, coordinatorsButton, categoryButton;
+
+    public AdminCoordinatorsView() {
+        setTitle("VolunTally - Admin Dashboard");
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setSize(1100, 700);
+        setLocationRelativeTo(null);
+        setLayout(new BorderLayout());
+
+        JPanel topPanel = new JPanel(new BorderLayout());
+        topPanel.setBackground(new Color(63, 94, 56));
+        topPanel.setPreferredSize(new Dimension(1100, 70));
+
+        JPanel branding = new JPanel();
+        branding.setBackground(new Color(63, 94, 56));
+        branding.setLayout(new BoxLayout(branding, BoxLayout.Y_AXIS));
+        branding.setBorder(BorderFactory.createEmptyBorder(0, 20, 0, 0));
+
+        JLabel titleLabel = new JLabel("<html><span style='color:white;'>Volun</span><span style='color:#FFCB05;'>Tally</span></html>");
+        titleLabel.setFont(new Font("SansSerif", Font.BOLD, 28));
+        titleLabel.setForeground(new Color(255, 215, 0));
+
+        JLabel subtitleLabel = new JLabel("Admin");
+        subtitleLabel.setFont(new Font("SansSerif", Font.ITALIC, 14));
+        subtitleLabel.setForeground(Color.WHITE);
+        subtitleLabel.setBorder(BorderFactory.createEmptyBorder(0, 5, 0, 0));
+
+        branding.add(titleLabel);
+        branding.add(subtitleLabel);
+
+        JPanel navPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 20, 20));
+        navPanel.setOpaque(false);
+
+        servicesButton = createNavButton("Services", Color.WHITE);
+        volunteersButton = createNavButton("Volunteers", Color.WHITE);
+        coordinatorsButton = createNavButton("Coordinators", new Color(255, 203, 5)); // Yellow text
+        categoryButton = createNavButton("Category", Color.WHITE);
+
+        navPanel.add(servicesButton);
+        navPanel.add(volunteersButton);
+        navPanel.add(coordinatorsButton);
+        navPanel.add(categoryButton);
+
+        topPanel.add(branding, BorderLayout.WEST);
+        topPanel.add(navPanel, BorderLayout.EAST);
+        add(topPanel, BorderLayout.NORTH);
+
+        JPanel actionPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 10));
+        actionPanel.setBackground(Color.WHITE);
+        actionPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
+
+        JLabel sortLabel = new JLabel("All Coordinators:   Sort by: Coordinator ID ▼");
+        sortLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
+
+        searchField = new JTextField(20);
+        searchField.setPreferredSize(new Dimension(220, 35));
+        searchField.setFont(new Font("SansSerif", Font.PLAIN, 14));
+
+        searchBtn = new JButton("🔍 Search");
+        searchBtn.setBackground(new Color(255, 235, 175));
+        searchBtn.setFocusPainted(false);
+        searchBtn.setFont(new Font("SansSerif", Font.BOLD, 14));
+
+        addCoordinatorBtn = new JButton("Add Coordinator");
+        addCoordinatorBtn.setBackground(new Color(63, 94, 56));
+        addCoordinatorBtn.setForeground(Color.WHITE);
+        addCoordinatorBtn.setFocusPainted(false);
+        addCoordinatorBtn.setFont(new Font("SansSerif", Font.BOLD, 14));
+
+        actionPanel.add(sortLabel);
+        actionPanel.add(searchField);
+        actionPanel.add(searchBtn);
+        actionPanel.add(addCoordinatorBtn);
+
+        add(actionPanel, BorderLayout.CENTER);
+
+        String[] columns = {"Coordinator ID", "Coordinator Name", "Action"};
+        tableModel = new DefaultTableModel(columns, 0) {
+            public boolean isCellEditable(int row, int column) {
+                return column == 2;
+            }
+        };
+
+        coordinatorTable = new JTable(tableModel);
+        coordinatorTable.setRowHeight(40);
+        coordinatorTable.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        coordinatorTable.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 14));
+        coordinatorTable.getColumn("Action").setCellRenderer(new ButtonRenderer());
+        coordinatorTable.getColumn("Action").setCellEditor(new ButtonEditor(new JCheckBox()));
+
+        DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer();
+        centerRenderer.setHorizontalAlignment(JLabel.CENTER);
+        coordinatorTable.getColumnModel().getColumn(1).setCellRenderer(centerRenderer);
+        coordinatorTable.getColumnModel().getColumn(0).setCellRenderer(centerRenderer);
+
+        JScrollPane scrollPane = new JScrollPane(coordinatorTable);
+        scrollPane.setBorder(BorderFactory.createEmptyBorder(10, 20, 20, 20));
+        add(scrollPane, BorderLayout.SOUTH);
+
+        setVisible(true);
+    }
+
+    private JButton createNavButton(String text, Color foreground) {
+        JButton button = new JButton(text);
+        button.setForeground(foreground);
+        button.setBackground(new Color(63, 94, 56));
+        button.setFont(new Font("SansSerif", Font.BOLD, 16));
+        button.setFocusPainted(false);
+        button.setBorderPainted(false);
+        button.setContentAreaFilled(false);
+        return button;
+    }
+
+    public JTable getCoordinatorTable() {
+        return coordinatorTable;
+    }
+
+    public DefaultTableModel getTableModel() {
+        return tableModel;
+    }
+
+    public JTextField getSearchField() {
+        return searchField;
+    }
+
+    public JButton getAddCoordinatorBtn() {
+        return addCoordinatorBtn;
+    }
+
+    public JButton getSearchBtn() {
+        return searchBtn;
+    }
+
+    public JButton getServicesButton() {
+        return servicesButton;
+    }
+
+    public JButton getCoordinatorsButton() {
+        return coordinatorsButton;
+    }
+
+    public JButton getCategoryButton() {
+        return categoryButton;
+    }
+
+    public JButton getVolunteersButton() {
+        return volunteersButton;
+    }
+
+    public void loadCoordinators(List<Coordinators> coordinatorsList) {
+        tableModel.setRowCount(0);
+
+        for (Coordinators coordinator : coordinatorsList) {
+            Object[] rowData = {
+                    coordinator.getCoordinatorID(),
+                    coordinator.getCoordinatorName(),
+                    "View Details"
+            };
+            tableModel.addRow(rowData);
+        }
+    }
+
+    class ButtonRenderer extends JButton implements TableCellRenderer {
+        public ButtonRenderer() {
+            setOpaque(true);
+        }
+        public Component getTableCellRendererComponent(
+                JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
+                setText((value == null) ? "View Services" : value.toString());
+            return this;
+        }
+    }
+
+    class ButtonEditor extends DefaultCellEditor {
+        private JButton button;
+        private String label;
+        private boolean isPushed;
+
+        public ButtonEditor(JCheckBox checkBox) {
+            super(checkBox);
+            button = new JButton();
+            button.setOpaque(true);
+            button.addActionListener(e -> fireEditingStopped());
+        }
+
+        public Component getTableCellEditorComponent(JTable table, Object value,
+                                                     boolean isSelected, int row, int column) {
+            label = (value == null) ? "View Services" : value.toString();
+            button.setText(label);
+            isPushed = true;
+            return button;
+        }
+
+        public Object getCellEditorValue() {
+            if (isPushed) {
+                JOptionPane.showMessageDialog(button, "To be implemented by zeus " + (button.getClientProperty("row")));
+                // TO BE IMPLEMENTED BY ZEUS
+                // ACoordinatorMore
+                // dapat ata asa controller to e
+            }
+            isPushed = false;
+            return label;
+        }
+    }
+}
+
