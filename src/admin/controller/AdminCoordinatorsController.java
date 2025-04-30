@@ -72,34 +72,42 @@ public class AdminCoordinatorsController {
 
     private void performSearch() {
         String keyword = adminCoordinatorsView.getSearchField().getText().trim().toLowerCase();
-        DefaultTableModel model = adminCoordinatorsView.getTableModel();
-        JTable table = adminCoordinatorsView.getCoordinatorTable();
 
-        if (keyword.isEmpty()) {
+        try {
+            List<Coordinators> allCoordinators = adminInterface.getCoordinators();
+
+            if (keyword.isEmpty()) {
+                // If search field is empty, show all coordinators
+                adminCoordinatorsView.loadCoordinators(allCoordinators);
+                return;
+            }
+
+            // Filter coordinators by keyword
+            List<Coordinators> filtered = allCoordinators.stream()
+                    .filter(coordinator ->
+                            coordinator.getCoordinatorName().toLowerCase().contains(keyword) ||
+                                    coordinator.getCoordEmail().toLowerCase().contains(keyword))
+                    .toList();
+
+            if (filtered.isEmpty()) {
+                JOptionPane.showMessageDialog(adminCoordinatorsView,
+                        "No coordinators found matching: \"" + keyword + "\"",
+                        "Search Results",
+                        JOptionPane.INFORMATION_MESSAGE);
+            }
+
+            // Show filtered list
+            adminCoordinatorsView.loadCoordinators(filtered);
+
+        } catch (RemoteException e) {
             JOptionPane.showMessageDialog(adminCoordinatorsView,
-                    "Please enter a keyword to search.",
-                    "Search",
-                    JOptionPane.INFORMATION_MESSAGE);
-            return;
-        }
-
-        for (int row = 0; row < model.getRowCount(); row++) {
-            boolean matchFound = false;
-            for (int col = 0; col < model.getColumnCount(); col++) {
-                Object value = model.getValueAt(row, col);
-                if (value != null && value.toString().toLowerCase().contains(keyword)) {
-                    matchFound = true;
-                    break;
-                }
-            }
-
-            if (matchFound) {
-                table.addRowSelectionInterval(row, row);
-            } else {
-                table.removeRowSelectionInterval(row, row);
-            }
+                    "Error searching coordinators: " + e.getMessage(),
+                    "Search Error",
+                    JOptionPane.ERROR_MESSAGE);
+            e.printStackTrace();
         }
     }
+
 
     private void setupAddCoordinatorButton() {
         adminCoordinatorsView.getAddCoordinatorBtn().addActionListener(new ActionListener() {
