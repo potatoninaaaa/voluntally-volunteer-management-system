@@ -175,9 +175,6 @@ public class VolunteerDashboardView extends JFrame {
         add(mainPanel, BorderLayout.CENTER);
     }
 
-
-
-
     private void initTopToolsPanel() {
         JPanel toolsPanel = new JPanel(new BorderLayout());
         toolsPanel.setBackground(Color.WHITE);

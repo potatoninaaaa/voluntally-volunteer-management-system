@@ -57,13 +57,17 @@ public class VolunteerDashboardController {
     }
 
     private void bindVolunteerButtons() throws RemoteException {
-        var buttons = volunteerDashboardView.getVolunteerButtons();
-        var services = volunteerDashboardView.getServiceList();
+        var allButtons = volunteerDashboardView.getVolunteerButtons();
+        var allServices = volunteerDashboardView.getServiceList();
 
-        for (int i = 0; i < buttons.size(); i++) {
-            JButton btn = buttons.get(i);
-            Services service = services.get(i);
+        int btnIndex = 0;
+        for (Services service : allServices) {
+            if ("Cancelled".equalsIgnoreCase(service.getServiceStatus())) {
+                continue; // Skip cancelled
+            }
 
+            // Bind to the current button (assumed to match filtered service)
+            JButton btn = allButtons.get(btnIndex);
             btn.addActionListener(e -> {
                 try {
                     var beneficiaries = servicesOpportunities.getAllBeneficiaries(service.getServiceID());
@@ -72,8 +76,11 @@ public class VolunteerDashboardController {
                     ex.printStackTrace();
                 }
             });
+
+            btnIndex++;
         }
     }
+
 
     public void rebindVolunteerButtons() throws RemoteException {
         var buttons = volunteerDashboardView.getVolunteerButtons();
