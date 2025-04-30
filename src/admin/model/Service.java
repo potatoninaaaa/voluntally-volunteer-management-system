@@ -1,0 +1,46 @@
+package admin.model;
+
+import java.io.Serializable;
+import java.sql.Date;
+import java.sql.Timestamp;
+
+public class Service implements Serializable {
+    private int serviceID;
+    private String serviceName;
+    private int categoryID;
+    private int coordinatorID;
+    private String location;
+    private Date startDate;
+    private Timestamp startTime;
+    private Date endDate;
+    private Timestamp endTime;
+    private String serviceStatus;
+
+    // Constructor
+    public Service(int serviceID, String serviceName, int categoryID, int coordinatorID,
+                   String location, Date startDate, Timestamp startTime,
+                   Date endDate, Timestamp endTime, String serviceStatus) {
+        this.serviceID = serviceID;
+        this.serviceName = serviceName;
+        this.categoryID = categoryID;
+        this.coordinatorID = coordinatorID;
+        this.location = location;
+        this.startDate = startDate;
+        this.startTime = startTime;
+        this.endDate = endDate;
+        this.endTime = endTime;
+        this.serviceStatus = serviceStatus;
+    }
+
+    // Getters
+    public int getServiceID() { return serviceID; }
+    public String getServiceName() { return serviceName; }
+    public int getCategoryID() { return categoryID; }
+    public int getCoordinatorID() { return coordinatorID; }
+    public String getLocation() { return location; }
+    public Date getStartDate() { return startDate; }
+    public Timestamp getStartTime() { return startTime; }
+    public Date getEndDate() { return endDate; }
+    public Timestamp getEndTime() { return endTime; }
+    public String getServiceStatus() { return serviceStatus; }
+}
