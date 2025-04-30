@@ -49,6 +49,49 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
             return false;
         }
     }
+    @Override
+    public boolean addCoordinator(String name, String email, String password) throws RemoteException {
+        try (Connection conn = MySQLConnection.getConnection()) {
+            String query = "INSERT INTO coordinator (coordinatorName, coordEmail, coordPassword) VALUES (?, ?, ?)";
+            PreparedStatement stmt = conn.prepareStatement(query);
+            stmt.setString(1, name);
+            stmt.setString(2, email);
+            stmt.setString(3, password);
+
+            int rowsAffected = stmt.executeUpdate();
+            return rowsAffected > 0;
+        } catch (SQLException e) {
+            throw new RemoteException("Database error", e);
+        }
+    }
+    @Override
+    public List<Service> getServicesByCoordinator(int coordinatorId) throws RemoteException {
+        List<Service> services = new ArrayList<>();
+        try (Connection conn = MySQLConnection.getConnection()) {
+            String query = "SELECT * FROM services WHERE coordinatorID = ?";
+            PreparedStatement stmt = conn.prepareStatement(query);
+            stmt.setInt(1, coordinatorId);
+
+            ResultSet rs = stmt.executeQuery();
+            while (rs.next()) {
+                services.add(new Service(
+                        rs.getInt("serviceID"),
+                        rs.getString("serviceName"),
+                        rs.getInt("categoryID"),
+                        rs.getInt("coordinatorID"),
+                        rs.getString("location"),
+                        rs.getDate("startDate"),
+                        rs.getTimestamp("startTime"),
+                        rs.getDate("endDate"),
+                        rs.getTimestamp("endTime"),
+                        rs.getString("serviceStatus")
+                ));
+            }
+        } catch (SQLException e) {
+            throw new RemoteException("Database error", e);
+        }
+        return services;
+    }
 
     @Override
     public List<Coordinators> getCoordinators() throws RemoteException {

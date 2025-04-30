@@ -1,5 +1,6 @@
 package admin.view;
 
+import admin.controller.AdminCoordinatorsController;
 import admin.model.Coordinators;
 
 import javax.swing.*;
@@ -9,15 +10,16 @@ import javax.swing.table.TableCellRenderer;
 import java.awt.*;
 import java.util.List;
 
-
 public class AdminCoordinatorsView extends JFrame {
     private JTable coordinatorTable;
     private DefaultTableModel tableModel;
     private JTextField searchField;
     private JButton addCoordinatorBtn, searchBtn;
     private JButton servicesButton, volunteersButton, coordinatorsButton, categoryButton;
+    private AdminCoordinatorsController controller;
 
-    public AdminCoordinatorsView() {
+    public AdminCoordinatorsView(AdminCoordinatorsController controller) {
+        this.controller = controller;
         setTitle("VolunTally - Admin Dashboard");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(1100, 700);
@@ -50,7 +52,7 @@ public class AdminCoordinatorsView extends JFrame {
 
         servicesButton = createNavButton("Services", Color.WHITE);
         volunteersButton = createNavButton("Volunteers", Color.WHITE);
-        coordinatorsButton = createNavButton("Coordinators", new Color(255, 203, 5)); // Yellow text
+        coordinatorsButton = createNavButton("Coordinators", new Color(255, 203, 5));
         categoryButton = createNavButton("Category", Color.WHITE);
 
         navPanel.add(servicesButton);
@@ -73,7 +75,7 @@ public class AdminCoordinatorsView extends JFrame {
         searchField.setPreferredSize(new Dimension(220, 35));
         searchField.setFont(new Font("SansSerif", Font.PLAIN, 14));
 
-        searchBtn = new JButton("🔍 Search");
+        searchBtn = new JButton("\uD83D\uDD0D Search");
         searchBtn.setBackground(new Color(255, 235, 175));
         searchBtn.setFocusPainted(false);
         searchBtn.setFont(new Font("SansSerif", Font.BOLD, 14));
@@ -103,8 +105,7 @@ public class AdminCoordinatorsView extends JFrame {
         coordinatorTable.setFont(new Font("SansSerif", Font.PLAIN, 14));
         coordinatorTable.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 14));
         coordinatorTable.getColumn("Action").setCellRenderer(new ButtonRenderer());
-        coordinatorTable.getColumn("Action").setCellEditor(new ButtonEditor(new JCheckBox()));
-
+        coordinatorTable.getColumn("Action").setCellEditor(new ButtonEditor(new JCheckBox(), controller));
         DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer();
         centerRenderer.setHorizontalAlignment(JLabel.CENTER);
         coordinatorTable.getColumnModel().getColumn(1).setCellRenderer(centerRenderer);
@@ -128,45 +129,18 @@ public class AdminCoordinatorsView extends JFrame {
         return button;
     }
 
-    public JTable getCoordinatorTable() {
-        return coordinatorTable;
-    }
-
-    public DefaultTableModel getTableModel() {
-        return tableModel;
-    }
-
-    public JTextField getSearchField() {
-        return searchField;
-    }
-
-    public JButton getAddCoordinatorBtn() {
-        return addCoordinatorBtn;
-    }
-
-    public JButton getSearchBtn() {
-        return searchBtn;
-    }
-
-    public JButton getServicesButton() {
-        return servicesButton;
-    }
-
-    public JButton getCoordinatorsButton() {
-        return coordinatorsButton;
-    }
-
-    public JButton getCategoryButton() {
-        return categoryButton;
-    }
-
-    public JButton getVolunteersButton() {
-        return volunteersButton;
-    }
+    public JTable getCoordinatorTable() { return coordinatorTable; }
+    public DefaultTableModel getTableModel() { return tableModel; }
+    public JTextField getSearchField() { return searchField; }
+    public JButton getAddCoordinatorBtn() { return addCoordinatorBtn; }
+    public JButton getSearchBtn() { return searchBtn; }
+    public JButton getServicesButton() { return servicesButton; }
+    public JButton getCoordinatorsButton() { return coordinatorsButton; }
+    public JButton getCategoryButton() { return categoryButton; }
+    public JButton getVolunteersButton() { return volunteersButton; }
 
     public void loadCoordinators(List<Coordinators> coordinatorsList) {
         tableModel.setRowCount(0);
-
         for (Coordinators coordinator : coordinatorsList) {
             Object[] rowData = {
                     coordinator.getCoordinatorID(),
@@ -178,12 +152,9 @@ public class AdminCoordinatorsView extends JFrame {
     }
 
     class ButtonRenderer extends JButton implements TableCellRenderer {
-        public ButtonRenderer() {
-            setOpaque(true);
-        }
-        public Component getTableCellRendererComponent(
-                JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
-                setText((value == null) ? "View Services" : value.toString());
+        public ButtonRenderer() { setOpaque(true); }
+        public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
+            setText((value == null) ? "View Services" : value.toString());
             return this;
         }
     }
@@ -193,7 +164,7 @@ public class AdminCoordinatorsView extends JFrame {
         private String label;
         private boolean isPushed;
 
-        public ButtonEditor(JCheckBox checkBox) {
+        public ButtonEditor(JCheckBox checkBox, AdminCoordinatorsController controller) {
             super(checkBox);
             button = new JButton();
             button.setOpaque(true);
@@ -210,14 +181,15 @@ public class AdminCoordinatorsView extends JFrame {
 
         public Object getCellEditorValue() {
             if (isPushed) {
-                JOptionPane.showMessageDialog(button, "To be implemented by zeus " + (button.getClientProperty("row")));
-                // TO BE IMPLEMENTED BY ZEUS
-                // ACoordinatorMore
-                // dapat ata asa controller to e
+                int selectedRow = coordinatorTable.getSelectedRow();
+                if (selectedRow != -1) {
+                    int id = (int) coordinatorTable.getValueAt(selectedRow, 0);
+                    String name = (String) coordinatorTable.getValueAt(selectedRow, 1);
+                    controller.handleViewDetails(id, name);
+                }
             }
             isPushed = false;
             return label;
         }
     }
 }
-

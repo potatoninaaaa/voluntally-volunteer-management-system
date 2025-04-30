@@ -3,15 +3,22 @@ package admin.model;
 import java.io.Serializable;
 
 public class Coordinators implements Serializable {
-    private static final long serialVersionUID = 1L;
-    public int coordinatorID;
-    public String coordinatorName, coordPassword;
+    private int coordinatorID;
+    private String coordinatorName;
+    private String coordEmail;
+    private String coordPassword;
 
-
-    //for id and name only
-    public Coordinators(int coordinatorID, String coordinatorName) {
+    public Coordinators(int coordinatorID, String coordinatorName,
+                        String coordEmail, String coordPassword) {
         this.coordinatorID = coordinatorID;
         this.coordinatorName = coordinatorName;
+        this.coordEmail = coordEmail;
+        this.coordPassword = coordPassword;
+    }
+
+    // Minimal constructor (if needed)
+    public Coordinators(int coordinatorID, String coordinatorName) {
+        this(coordinatorID, coordinatorName, "", "");
     }
 
 
@@ -25,6 +32,9 @@ public class Coordinators implements Serializable {
 
     public int getCoordinatorID() {
         return coordinatorID;
+    }
+
+    public String getCoordEmail() { return coordEmail;
     }
 
     public String getCoordinatorName() {
