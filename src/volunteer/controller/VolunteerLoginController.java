@@ -33,6 +33,16 @@ public class VolunteerLoginController {
                 return;
             }
 
+            if(contactInfo.toLowerCase().endsWith("@voluntally.ph")) {
+                JLabel message = new JLabel("<html><div style='text-align: center;'>"
+                + "This portal is for volunteers only. <br>"
+                + "Please use your volunteer account!"
+                + "</div></html>"
+                );
+                JOptionPane.showMessageDialog(view, message,"Unauthorized Email", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+
             String password = new String(view.passwordField.getPassword());
             if (contactInfo.equals("Password") || password.isEmpty()) {
                 JOptionPane.showMessageDialog(view, "Please enter your password.");

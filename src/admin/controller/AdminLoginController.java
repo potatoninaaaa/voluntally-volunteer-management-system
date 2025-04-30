@@ -34,6 +34,13 @@ public class AdminLoginController {
                     JOptionPane.showMessageDialog(adminLoginView, "Please enter your email.");
                     return;
                 }
+
+                if (!email.equals("@voluntally.ph")) {
+                    JLabel message = new JLabel("<html><div style='text-align: center;'>"
+                    + "This portal is strictly for admin only. <br>"
+                    + "Please use your authorized account!");
+                    JOptionPane.showMessageDialog(adminLoginView, message, "Unauthorized Email", JOptionPane.WARNING_MESSAGE);
+                }
                 String password = new String(adminLoginView.passwordField.getPassword()).trim();
                 if (password.equals("Password") || password.isEmpty()) {
                     JOptionPane.showMessageDialog(adminLoginView, "Please enter your password.");
