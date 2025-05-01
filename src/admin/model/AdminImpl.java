@@ -1,6 +1,7 @@
 package admin.model;
 
 import admin.interfaces.Admin;
+import connection.LogManager;
 import connection.MySQLConnection;
 
 import java.rmi.RemoteException;
@@ -13,7 +14,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class AdminImpl extends UnicastRemoteObject implements Admin {
-    public AdminImpl() throws RemoteException{}
+    private LogManager logs;
+
+    public AdminImpl(LogManager logs) throws RemoteException {
+        super();
+        this.logs = logs;
+    }
 
     @Override
     public boolean createCategory(String categoryName, String description) throws RemoteException {
@@ -30,6 +36,7 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
             ResultSet checkCategoryName = checkCategory.executeQuery();
             if (checkCategoryName.next() && checkCategoryName.getInt(1) > 0) {
                 System.out.println("Category Name already exist.");
+                logs.logEvent("Admin","Duplicate Category","Attempt to create duplicate category: " + categoryName);
                 return false;
             }
 
@@ -41,14 +48,18 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
             insertCategory.setString(3, description);
 
             int rowsInserted = insertCategory.executeUpdate();
+            if (rowsInserted > 0) {
+                logs.logEvent("Admin","New Category","New category created: " + categoryName);
+            }
             return rowsInserted > 0;
 
         } catch (SQLException exc) {
             exc.printStackTrace();
-            System.out.println("There is a problem in inserting new category. " + exc.getMessage());
+            logs.logEvent("Admin","SQL Error Category","SQL error while creating category: " + exc.getMessage());
             return false;
         }
     }
+
     @Override
     public boolean addCoordinator(String name, String email, String password) throws RemoteException {
         try (Connection conn = MySQLConnection.getConnection()) {
@@ -59,11 +70,16 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
             stmt.setString(3, password);
 
             int rowsAffected = stmt.executeUpdate();
+            if (rowsAffected > 0) {
+                logs.logEvent("Admin","New Coordinator Added","New coordinator added: " + name + " (" + email + ")");
+            }
             return rowsAffected > 0;
         } catch (SQLException e) {
+            logs.logEvent("Admin","SQL Error Adding Coordinator","SQL error while adding coordinator: " + e.getMessage());
             throw new RemoteException("Database error", e);
         }
     }
+
     @Override
     public List<Service> getServicesByCoordinator(int coordinatorId) throws RemoteException {
         List<Service> services = new ArrayList<>();
@@ -87,7 +103,9 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
                         rs.getString("serviceStatus")
                 ));
             }
+            logs.logEvent("Admin","Successfully Fetched Services By Coordinator","Fetched services for coordinator ID: " + coordinatorId);
         } catch (SQLException e) {
+            logs.logEvent("Admin","SQL Error Fetching By Coordinator","SQL error fetching services by coordinator: " + e.getMessage());
             throw new RemoteException("Database error", e);
         }
         return services;
@@ -98,19 +116,20 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
         List<Coordinators> listOfCoordinators = new ArrayList<>();
         String query = "SELECT coordinatorID, coordinatorName FROM coordinator";
 
-        try(Connection connection = MySQLConnection.getConnection();
-            PreparedStatement preparedStatement = connection.prepareStatement(query);
-            ResultSet rs = preparedStatement.executeQuery()) {
+        try (Connection connection = MySQLConnection.getConnection();
+             PreparedStatement preparedStatement = connection.prepareStatement(query);
+             ResultSet rs = preparedStatement.executeQuery()) {
 
-            while(rs.next()) {
+            while (rs.next()) {
                 Coordinators coordinators = new Coordinators(
                         rs.getInt("coordinatorID"),
                         rs.getString("coordinatorName"));
                 listOfCoordinators.add(coordinators);
             }
+            logs.logEvent("Admin","Successful Retrieval Coordinator List","Retrieved list of coordinators.");
         } catch (SQLException e) {
+            logs.logEvent("Admin","Failed Retrieval Coordinator List","SQL error fetching coordinators: " + e.getMessage());
             e.printStackTrace();
-            System.out.println("There is a problem in getting coordinators. " + e.getMessage());
         }
         return listOfCoordinators;
     }

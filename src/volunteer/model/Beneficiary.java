@@ -1,6 +1,8 @@
 package volunteer.model;
 
-public class Beneficiary {
+import java.io.Serializable;
+
+public class Beneficiary implements Serializable {
     private String beneficiaryName;
     private String type;
 
@@ -8,7 +10,6 @@ public class Beneficiary {
         this.beneficiaryName = beneficiaryName;
         this.type = type;
     }
-
     public String getBeneficiaryName() { return beneficiaryName; }
     public String getType() { return type; }
 }

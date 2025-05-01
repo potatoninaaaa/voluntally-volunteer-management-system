@@ -1,6 +1,7 @@
 package connection;
 
 import admin.controller.AdminLoginController;
+import coordinator.controller.CoordinatorLoginController;
 import volunteer.controller.VolunteerLoginController;
 
 import javax.swing.*;
@@ -37,9 +38,8 @@ public class RoleSelectionController {
             @Override
             public void actionPerformed(ActionEvent e) {
                 roleModel.setSelectedRole("Coordinator");
-                JOptionPane.showMessageDialog(roleView, "Coordinator Role Selected."); // pede tanggalin kayo kung ano mas better
-                // call ung ano
-                // roleView.dispose();
+                // new CoordinatorLoginController(clientModel, serverIP); FIX
+                roleView.dispose();
             }
         });
 
@@ -53,6 +53,4 @@ public class RoleSelectionController {
             }
         });
     }
-
-
 }

@@ -280,9 +280,7 @@ public class VolunteerLoginController {
                 JOptionPane.showMessageDialog(dialog, "Error updating password.");
             }
         });
-
         cancelButton.addActionListener(e -> dialog.dispose());
-
         dialog.setVisible(true);
     }
 }

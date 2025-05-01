@@ -178,7 +178,6 @@ public class AdminCoordinatorsController {
                 JOptionPane.INFORMATION_MESSAGE);
     }
 
-
     private void refreshCoordinatorList() {
         try {
             List<Coordinators> coordinatorsList = adminInterface.getCoordinators();
@@ -193,7 +192,7 @@ public class AdminCoordinatorsController {
     private void setupNavigationButtons() {
         adminCoordinatorsView.getServicesButton().addActionListener(e -> {
             adminCoordinatorsView.dispose();
-            // new AdminDashboardController(clientModel, serverIP);
+            new AdminDashboardController(clientModel, serverIP);
         });
 
         adminCoordinatorsView.getCoordinatorsButton().addActionListener(e -> {
@@ -203,6 +202,7 @@ public class AdminCoordinatorsController {
                     JOptionPane.INFORMATION_MESSAGE);
         });
 
+        // MAURICE
         adminCoordinatorsView.getCategoryButton().addActionListener(e -> {
             JOptionPane.showMessageDialog(adminCoordinatorsView,
                     "Category management coming soon",
@@ -210,6 +210,7 @@ public class AdminCoordinatorsController {
                     JOptionPane.INFORMATION_MESSAGE);
         });
 
+        // MAURICE
         adminCoordinatorsView.getVolunteersButton().addActionListener(e -> {
             JOptionPane.showMessageDialog(adminCoordinatorsView,
                     "Volunteer management coming soon",

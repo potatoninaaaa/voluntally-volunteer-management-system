@@ -1,6 +1,7 @@
 package admin.model;
 
 import admin.interfaces.AdminLogin;
+import connection.LogManager;
 import connection.MySQLConnection;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
@@ -12,7 +13,12 @@ import java.util.List;
 import java.util.ArrayList;
 
 public class AdminLoginImpl extends UnicastRemoteObject implements AdminLogin {
-    public AdminLoginImpl() throws RemoteException {}
+    private LogManager logs;
+
+    public AdminLoginImpl(LogManager logs) throws RemoteException {
+        super();
+        this.logs = logs;
+    }
 
     @Override
     public List<Service> getServicesByCoordinator(int coordinatorId) throws RemoteException {
@@ -52,8 +58,27 @@ public class AdminLoginImpl extends UnicastRemoteObject implements AdminLogin {
             preparedStatement.setString(2, password);
 
             ResultSet rs = preparedStatement.executeQuery();
-            return rs.next();
+            if (rs.next()) {
+                logs.logEvent("Admin","Admin Login Successful","Admin login successful: " + email);
+                return true;
+            } else {
+                logs.logEvent("Admin","Admin Login Failed","Admin login failed: " + email);
+                return false;
+            }
         } catch (SQLException e) {
+            logs.logEvent("Admin","Admin Login Failed: SQL Exception","Admin login error for " + email + ": " + e.getMessage());
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    //TO IMPLEMENT LOG OUT IN GUI
+    @Override
+    public boolean logout(String email) throws RemoteException {
+        try {
+            logs.logEvent("Admin","Admin Logged Out","Admin logout: " + email);
+            return true;
+        } catch (Exception e) {
             e.printStackTrace();
             return false;
         }

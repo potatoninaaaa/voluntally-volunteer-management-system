@@ -1,6 +1,8 @@
 package volunteer.model;
 
-public class Services {
+import java.io.Serializable;
+
+public class Services implements Serializable {
     private int serviceID;
     private String serviceName;
     private String categoryName;

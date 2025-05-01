@@ -1,6 +1,6 @@
-    package volunteer.controller;
+package volunteer.controller;
 
-    import volunteer.interfaces.VolunteerLogin;
+import volunteer.interfaces.VolunteerLogin;
     import volunteer.interfaces.Volunteers;
     import connection.ClientModel;
     import volunteer.model.Volunteer;
@@ -8,7 +8,6 @@
 
     import javax.swing.*;
     import java.rmi.RemoteException;
-
     public class VolunteerProfileController {
         private ClientModel clientModel;
         private VolunteerLogin loginModel;
@@ -180,4 +179,3 @@
             this.email = email;
         }
     }
-

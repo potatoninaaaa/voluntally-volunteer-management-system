@@ -2,7 +2,7 @@ package volunteer.view;
 
 import volunteer.controller.VolunteerDashboardController;
 import volunteer.model.Services;
-import volunteer.model.VolunteersImpl;
+import volunteer.interfaces.Volunteers;
 
 import javax.swing.*;
 import java.awt.*;
@@ -13,15 +13,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class VolunteerDashboardView extends JFrame {
+    private final Volunteers servicesOpportunities;
+    private VolunteerDashboardController controller;
+
     private JPanel servicePanel;
-    private VolunteersImpl servicesOpportunities = new VolunteersImpl();
     private JButton btnServices, btnManage, btnProfile;
     private List<JButton> volunteerButtons = new ArrayList<>();
     private List<Services> serviceList = new ArrayList<>();
     private JComboBox<String> sortCombo;
-    private VolunteerDashboardController controller;
 
-    public VolunteerDashboardView() throws RemoteException {
+    public VolunteerDashboardView(Volunteers servicesOpportunities) throws RemoteException {
+        this.servicesOpportunities = servicesOpportunities;
+
         setTitle("VolunTally");
         setSize(900, 600);
         setLocationRelativeTo(null);
@@ -30,7 +33,6 @@ public class VolunteerDashboardView extends JFrame {
 
         initNavBar();
         initMainContentPanel();
-
         displayServices();
         setVisible(true);
     }
@@ -40,7 +42,6 @@ public class VolunteerDashboardView extends JFrame {
         navBar.setBackground(new Color(87, 120, 82));
         navBar.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
 
-        // Branding
         JPanel branding = new JPanel();
         branding.setBackground(new Color(87, 120, 82));
         branding.setLayout(new BoxLayout(branding, BoxLayout.Y_AXIS));
@@ -53,14 +54,11 @@ public class VolunteerDashboardView extends JFrame {
         branding.add(slogan);
         navBar.add(branding, BorderLayout.WEST);
 
-        // Navigation buttons
         JPanel navButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 20, 0));
         navButtons.setBackground(new Color(87, 120, 82));
-
         btnServices = new JButton("Services");
         btnManage = new JButton("Manage");
         btnProfile = new JButton("Profile");
-
         for (JButton btn : new JButton[]{btnServices, btnManage, btnProfile}) {
             btn.setFont(new Font("Segoe UI", Font.BOLD, 14));
             btn.setFocusPainted(false);
@@ -69,16 +67,10 @@ public class VolunteerDashboardView extends JFrame {
             btn.setForeground(Color.WHITE);
             btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             btn.addMouseListener(new MouseAdapter() {
-                public void mouseEntered(MouseEvent e) {
-                    btn.setForeground(new Color(255, 215, 0));
-                }
-
-                public void mouseExited(MouseEvent e) {
-                    btn.setForeground(Color.WHITE);
-                }
+                public void mouseEntered(MouseEvent e) { btn.setForeground(new Color(255, 215, 0)); }
+                public void mouseExited(MouseEvent e)  { btn.setForeground(Color.WHITE); }
             });
         }
-
         btnServices.setForeground(new Color(255, 215, 0));
         navButtons.add(btnServices);
         navButtons.add(btnManage);
@@ -89,17 +81,14 @@ public class VolunteerDashboardView extends JFrame {
     }
 
     private void initMainContentPanel() {
-        // Parent panel for both tools and services
         JPanel mainPanel = new JPanel();
         mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.Y_AXIS));
         mainPanel.setBackground(Color.WHITE);
 
-        // Top Tools Panel
         JPanel toolsPanel = new JPanel(new BorderLayout());
         toolsPanel.setBackground(Color.WHITE);
         toolsPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-        // Search
         JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
         searchPanel.setBackground(Color.WHITE);
         JLabel searchLabel = new JLabel("Search:");
@@ -112,151 +101,51 @@ public class VolunteerDashboardView extends JFrame {
         searchButton.setForeground(Color.WHITE);
         searchButton.setFocusPainted(false);
         searchButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-
         searchButton.addActionListener(e -> {
             String keyword = searchField.getText().trim().toLowerCase();
             List<Services> filtered = serviceList.stream()
                     .filter(s -> s.getServiceName().toLowerCase().contains(keyword))
                     .toList();
-            try {
-                renderServiceCards(filtered);
-            } catch (RemoteException ex) {
-                ex.printStackTrace();
-            }
+            try { renderServiceCards(filtered); } catch (RemoteException ex) { ex.printStackTrace(); }
         });
-
         searchPanel.add(searchLabel);
         searchPanel.add(searchField);
         searchPanel.add(searchButton);
 
-        // Sort
         JPanel sortPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 5));
         sortPanel.setBackground(Color.WHITE);
         JLabel sortLabel = new JLabel("Sort by");
         sortLabel.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         sortCombo = new JComboBox<>(new String[]{"Ascending", "Descending"});
         sortCombo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-
         sortCombo.addActionListener(e -> {
-            String selected = (String) sortCombo.getSelectedItem();
-            if (selected != null) {
-                if (selected.equals("Ascending")) {
-                    serviceList.sort((a, b) -> a.getServiceName().compareToIgnoreCase(b.getServiceName()));
-                } else {
-                    serviceList.sort((a, b) -> b.getServiceName().compareToIgnoreCase(a.getServiceName()));
-                }
-                try {
-                    renderServiceCards(serviceList);
-                } catch (RemoteException ex) {
-                    ex.printStackTrace();
-                }
-            }
+            boolean asc = "Ascending".equals(sortCombo.getSelectedItem());
+            serviceList.sort((a, b) -> asc
+                    ? a.getServiceName().compareToIgnoreCase(b.getServiceName())
+                    : b.getServiceName().compareToIgnoreCase(a.getServiceName()));
+            try { renderServiceCards(serviceList); } catch (RemoteException ex) { ex.printStackTrace(); }
         });
-
         sortPanel.add(sortLabel);
         sortPanel.add(sortCombo);
 
         toolsPanel.add(searchPanel, BorderLayout.WEST);
         toolsPanel.add(sortPanel, BorderLayout.EAST);
 
-        // Scrollable services
         servicePanel = new JPanel();
         servicePanel.setLayout(new BoxLayout(servicePanel, BoxLayout.Y_AXIS));
         servicePanel.setBackground(Color.WHITE);
-
         JScrollPane scrollPane = new JScrollPane(servicePanel);
         scrollPane.setBorder(null);
         scrollPane.getVerticalScrollBar().setUnitIncrement(16);
 
-        // Add tools + scrollPane to the main panel
         mainPanel.add(toolsPanel);
         mainPanel.add(scrollPane);
-
         add(mainPanel, BorderLayout.CENTER);
     }
 
-    private void initTopToolsPanel() {
-        JPanel toolsPanel = new JPanel(new BorderLayout());
-        toolsPanel.setBackground(Color.WHITE);
-
-        // Search
-        JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
-        searchPanel.setBackground(Color.WHITE);
-        JLabel searchLabel = new JLabel("Search:");
-        searchLabel.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        JTextField searchField = new JTextField(20);
-        searchField.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        JButton searchButton = new JButton("Go");
-        searchButton.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        searchButton.setBackground(new Color(87, 120, 82));
-        searchButton.setForeground(Color.WHITE);
-        searchButton.setFocusPainted(false);
-        searchButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-
-        searchButton.addActionListener(e -> {
-            String keyword = searchField.getText().trim().toLowerCase();
-            List<Services> filtered = serviceList.stream()
-                    .filter(s -> s.getServiceName().toLowerCase().contains(keyword))
-                    .toList();
-            try {
-                renderServiceCards(filtered);
-            } catch (RemoteException ex) {
-                ex.printStackTrace();
-            }
-        });
-
-        searchPanel.add(searchLabel);
-        searchPanel.add(searchField);
-        searchPanel.add(searchButton);
-
-        // Sort
-        JPanel sortPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 5));
-        sortPanel.setBackground(Color.WHITE);
-        JLabel sortLabel = new JLabel("Sort by");
-        sortLabel.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        sortCombo = new JComboBox<>(new String[]{"Ascending", "Descending"});
-        sortCombo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-
-        sortCombo.addActionListener(e -> {
-            String selected = (String) sortCombo.getSelectedItem();
-            if (selected != null) {
-                if (selected.equals("Ascending")) {
-                    serviceList.sort((a, b) -> a.getServiceName().compareToIgnoreCase(b.getServiceName()));
-                } else {
-                    serviceList.sort((a, b) -> b.getServiceName().compareToIgnoreCase(a.getServiceName()));
-                }
-                try {
-                    renderServiceCards(serviceList);
-                } catch (RemoteException ex) {
-                    ex.printStackTrace();
-                }
-            }
-        });
-
-        sortPanel.add(sortLabel);
-        sortPanel.add(sortCombo);
-
-        toolsPanel.add(searchPanel, BorderLayout.WEST);
-        toolsPanel.add(sortPanel, BorderLayout.EAST);
-
-        add(toolsPanel, BorderLayout.SOUTH);
-    }
-
-    private void initScrollPane() {
-        servicePanel = new JPanel();
-        servicePanel.setLayout(new BoxLayout(servicePanel, BoxLayout.Y_AXIS));
-        servicePanel.setBackground(Color.WHITE);
-
-        JScrollPane scrollPane = new JScrollPane(servicePanel);
-        scrollPane.setBorder(null);
-        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
-        add(scrollPane, BorderLayout.CENTER);
-    }
-
     private void displayServices() throws RemoteException {
-        serviceList.clear();
+        serviceList = servicesOpportunities.getAllServices();
         volunteerButtons.clear();
-        serviceList.addAll(servicesOpportunities.getAllServices());
         renderServiceCards(serviceList);
     }
 
@@ -279,12 +168,10 @@ public class VolunteerDashboardView extends JFrame {
 
             JLabel name = new JLabel(service.getServiceName());
             name.setFont(new Font("Segoe UI", Font.BOLD, 16));
-
             JLabel category = new JLabel("Category: " + service.getCategoryName());
             JLabel location = new JLabel("Location: " + service.getLocation());
-            int beneficiaryCount = servicesOpportunities.getAllBeneficiaries(service.getServiceID()).size();
-            JLabel beneficiaries = new JLabel("Beneficiaries: " + beneficiaryCount);
-
+            int count = servicesOpportunities.getAllBeneficiaries(service.getServiceID()).size();
+            JLabel beneficiaries = new JLabel("Beneficiaries: " + count);
             for (JLabel lbl : new JLabel[]{category, location, beneficiaries}) {
                 lbl.setFont(new Font("Segoe UI", Font.PLAIN, 13));
             }
@@ -297,19 +184,13 @@ public class VolunteerDashboardView extends JFrame {
             RoundedButton volunteerBtn = new RoundedButton("Volunteer");
             volunteerBtn.setForeground(Color.BLACK);
             volunteerBtn.addMouseListener(new MouseAdapter() {
-                public void mouseEntered(MouseEvent e) {
-                    volunteerBtn.setForeground(new Color(87, 120, 82));
-                }
-
-                public void mouseExited(MouseEvent e) {
-                    volunteerBtn.setForeground(Color.BLACK);
-                }
+                public void mouseEntered(MouseEvent e) { volunteerBtn.setForeground(new Color(87, 120, 82)); }
+                public void mouseExited(MouseEvent e)  { volunteerBtn.setForeground(Color.BLACK); }
             });
 
             volunteerButtons.add(volunteerBtn);
             card.add(textPanel, BorderLayout.WEST);
             card.add(volunteerBtn, BorderLayout.EAST);
-
             servicePanel.add(card);
             servicePanel.add(Box.createVerticalStrut(15));
         }
