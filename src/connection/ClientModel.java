@@ -2,6 +2,9 @@ package connection;
 
 import admin.interfaces.Admin;
 import admin.interfaces.AdminLogin;
+import coordinator.interfaces.Coordinator;
+import coordinator.interfaces.CoordinatorLogin;
+import coordinator.model.Coordinators;
 import volunteer.interfaces.VolunteerLogin;
 import volunteer.interfaces.Volunteers;
 
@@ -13,6 +16,8 @@ public class ClientModel {
     private Volunteers volunteers;
     private AdminLogin adminLogin;
     private Admin admin;
+    private CoordinatorLogin  coordinatorLogin;
+    private Coordinator coordinator;
 
     public boolean connectToServer(String ip) {
         try{
@@ -21,6 +26,8 @@ public class ClientModel {
             volunteers = (Volunteers) registry.lookup("volunteers");
             adminLogin = (AdminLogin) registry.lookup("adminLogin");
             admin = (Admin) registry.lookup("admin");
+            coordinatorLogin = (CoordinatorLogin) registry.lookup("coordinatorLogin");
+            coordinator = (Coordinator) registry.lookup("coordinator");
             System.out.println("Server successfully connected." + ip);
             return true;
         } catch (Exception e) {
@@ -37,4 +44,8 @@ public class ClientModel {
     }
     public AdminLogin getAdminLogin() {return adminLogin;}
     public Admin getAdminStub() {return admin;}
+    public CoordinatorLogin getCoordinatorLogin() {return coordinatorLogin;}
+    public Coordinator getCoordinator() {
+        return coordinator;
+    }
 }

@@ -38,7 +38,7 @@ public class RoleSelectionController {
             @Override
             public void actionPerformed(ActionEvent e) {
                 roleModel.setSelectedRole("Coordinator");
-                // new CoordinatorLoginController(clientModel, serverIP); FIX
+                new CoordinatorLoginController(clientModel, serverIP);
                 roleView.dispose();
             }
         });

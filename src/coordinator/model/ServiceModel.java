@@ -3,9 +3,10 @@ package coordinator.model;
 import java.util.List;
 
 public class ServiceModel {
-    private String serviceId;
+    private int serviceId;
     private String serviceName;
-    private String category;
+    private int categoryID;
+    private int coordinatorID;
     private String location;
     private String startDate;
     private String startTime;
@@ -14,12 +15,13 @@ public class ServiceModel {
     private String status;
     private List<String> beneficiaries;
 
-    public ServiceModel(String serviceId, String serviceName, String category, String location,
+    public ServiceModel(int serviceId, String serviceName, int categoryID, int coordinatorID, String location,
             String startDate, String startTime, String endDate, String endTime,
             String status, List<String> beneficiaries) {
         this.serviceId = serviceId;
         this.serviceName = serviceName;
-        this.category = category;
+        this.categoryID = categoryID;
+        this.coordinatorID = coordinatorID;
         this.location = location;
         this.startDate = startDate;
         this.startTime = startTime;
@@ -30,11 +32,11 @@ public class ServiceModel {
     }
 
     // Getters and Setters
-    public String getServiceId() {
+    public int getServiceId() {
         return serviceId;
     }
 
-    public void setServiceId(String serviceId) {
+    public void setServiceId(int serviceId) {
         this.serviceId = serviceId;
     }
 
@@ -46,12 +48,19 @@ public class ServiceModel {
         this.serviceName = serviceName;
     }
 
-    public String getCategory() {
-        return category;
+    public int getCategoryID() {
+        return categoryID;
     }
 
-    public void setCategory(String category) {
-        this.category = category;
+    public int getCoordinatorID() {
+        return coordinatorID;
+    }
+
+    public int getServiceID() {
+        return serviceId;
+    }
+    public void setCategory(int category) {
+        this.categoryID = category;
     }
 
     public String getLocation() {
@@ -94,7 +103,7 @@ public class ServiceModel {
         this.endTime = endTime;
     }
 
-    public String getStatus() {
+    public String getServiceStatus() {
         return status;
     }
 

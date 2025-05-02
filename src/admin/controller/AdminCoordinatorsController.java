@@ -5,11 +5,10 @@ import admin.model.Coordinators;
 import admin.model.Service;
 import admin.view.AddCoordinatorView;
 import admin.view.AdminCoordinatorsView;
-import admin.view.CoordinatorServicesView;
+import admin.view.AdminCoordinatorServicesView;
 import connection.ClientModel;
 
 import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.rmi.RemoteException;
@@ -231,7 +230,7 @@ public class AdminCoordinatorsController {
                 return;
             }
 
-            CoordinatorServicesView servicesView = new CoordinatorServicesView(coordinatorName);
+            AdminCoordinatorServicesView servicesView = new AdminCoordinatorServicesView(coordinatorName);
             servicesView.loadServices(services);
             servicesView.getBackButton().addActionListener(e -> servicesView.dispose());
             servicesView.setVisible(true);

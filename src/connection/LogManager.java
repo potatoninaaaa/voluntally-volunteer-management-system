@@ -1,5 +1,6 @@
 package connection;
 
+import java.rmi.RemoteException;
 import java.sql.*;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -30,8 +31,11 @@ public class LogManager {
     public void logEvent(String actor, String action, String details) {
         String time = LocalDateTime.now().format(fmt);
         String line = String.format("[%s] %s: %s - %s", time, actor, action, details);
-        view.appendLog(line);
-
+        try {
+            view.appendLog(line);
+        } catch (RemoteException ex) {
+            ex.printStackTrace();
+        }
         String insert = "INSERT INTO logs (timestamp, actor, action, details) VALUES (?, ?, ?, ?)";
         try (PreparedStatement ps = db.prepareStatement(insert)) {
             ps.setTimestamp(1, Timestamp.valueOf(LocalDateTime.now()));
@@ -40,7 +44,11 @@ public class LogManager {
             ps.setString(4, details);
             ps.executeUpdate();
         } catch (SQLException ex) {
-            view.appendLog("[ERROR] Failed to write log to DB: " + ex.getMessage());
+            try {
+                view.appendLog("[ERROR] Failed to write log to DB: " + ex.getMessage());
+            } catch (RemoteException e) {
+                e.printStackTrace();
+            }
         }
     }
 }

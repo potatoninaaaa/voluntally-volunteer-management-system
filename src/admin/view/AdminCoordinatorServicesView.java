@@ -6,11 +6,11 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.util.List;
 
-public class CoordinatorServicesView extends JFrame {
+public class AdminCoordinatorServicesView extends JFrame {
     private JTable servicesTable;
     private JButton backButton;
 
-    public CoordinatorServicesView(String coordinatorName) {
+    public AdminCoordinatorServicesView(String coordinatorName) {
         setTitle("VolunTally - Services for " + coordinatorName);
         setSize(1000, 600);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);

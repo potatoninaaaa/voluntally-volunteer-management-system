@@ -5,7 +5,7 @@ import java.awt.*;
 import java.awt.event.ActionListener;
 
 public class CoordinatorLoginView extends JFrame {
-    private JTextField coordinatorIdField;
+    private JTextField coordinatorEmailField;
     private JPasswordField passwordField;
     private JButton loginButton;
     private Color primaryGreen = new Color(71, 117, 76);
@@ -50,16 +50,16 @@ public class CoordinatorLoginView extends JFrame {
         formPanel.add(loginTitle);
         formPanel.add(Box.createVerticalStrut(20));
 
-        // Coordinator ID Field
-        coordinatorIdField = new JTextField(20);
-        coordinatorIdField.setMaximumSize(new Dimension(300, 40));
-        coordinatorIdField.setBorder(BorderFactory.createCompoundBorder(
+        // Coordinator Email Field
+        coordinatorEmailField = new JTextField(20);
+        coordinatorEmailField.setMaximumSize(new Dimension(300, 40));
+        coordinatorEmailField.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(Color.GRAY),
                 BorderFactory.createEmptyBorder(5, 5, 5, 5)));
-        JLabel idLabel = new JLabel("CoordinatorID");
+        JLabel idLabel = new JLabel("Coordinator Email");
         idLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         formPanel.add(idLabel);
-        formPanel.add(coordinatorIdField);
+        formPanel.add(coordinatorEmailField);
         formPanel.add(Box.createVerticalStrut(10));
 
         // Password Field
@@ -94,18 +94,16 @@ public class CoordinatorLoginView extends JFrame {
 
         mainPanel.add(formPanel);
         add(mainPanel, BorderLayout.CENTER);
+
+        setVisible(true);
     }
 
-    public String getCoordinatorId() {
-        return coordinatorIdField.getText();
+    public String getCoordinatorEmail() {
+        return coordinatorEmailField.getText();
     }
 
     public String getPassword() {
         return new String(passwordField.getPassword());
-    }
-
-    public void addLoginListener(ActionListener listener) {
-        loginButton.addActionListener(listener);
     }
 
     public void showError(String message) {
@@ -113,7 +111,13 @@ public class CoordinatorLoginView extends JFrame {
     }
 
     public void clearFields() {
-        coordinatorIdField.setText("");
+        coordinatorEmailField.setText("");
         passwordField.setText("");
     }
+
+    public JButton getLoginButton() {
+        return loginButton;
+    }
+
+    //to add back button...
 }

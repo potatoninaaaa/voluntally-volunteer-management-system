@@ -5,13 +5,15 @@ import admin.interfaces.Admin;
 import admin.interfaces.AdminLogin;
 import admin.model.AdminImpl;
 import admin.model.AdminLoginImpl;
-import admin.model.Coordinators;
 
 // Coordinators
-import coordinator.interfaces.CoordinatorLoginInterface;
-import coordinator.model.DatabaseConnection;
 
 // Volunteers
+import admin.model.Coordinators;
+import coordinator.interfaces.Coordinator;
+import coordinator.interfaces.CoordinatorLogin;
+import coordinator.model.CoordinatorImpl;
+import coordinator.model.CoordinatorLoginImpl;
 import volunteer.interfaces.VolunteerLogin;
 import volunteer.interfaces.Volunteers;
 import volunteer.model.VolunteerLoginImpl;
@@ -49,8 +51,8 @@ public class ServerModel {
             VolunteerLogin loginStub = new VolunteerLoginImpl(logs);
             AdminLogin adminLoginStub = new AdminLoginImpl(logs);
             Admin adminStub = new AdminImpl(logs);
-            //Coordinators coordStub = new CoordinatorImpl();
-            //CoordinatorLoginInterface coordLoginStub = new CoordinatorLoginImpl();
+            Coordinator coordStub = new CoordinatorImpl();
+            CoordinatorLogin coordLoginStub = new CoordinatorLoginImpl(logs);
             // ?? PAAYOS PLS HAHA pati naming conventions ng coordinator files gfjamkgf
 
             // Start RMI registry on port 1099
@@ -59,8 +61,8 @@ public class ServerModel {
             registry.rebind("volunteerLogin", loginStub);
             registry.rebind("adminLogin", adminLoginStub);
             registry.rebind("admin", adminStub);
-            // registry.rebind("coordinators", coordStub);
-            // registry.rebind("coordinatorLogin", coordLoginStub);
+            registry.rebind("coordinator", coordStub);
+            registry.rebind("coordinatorLogin", coordLoginStub);
 
             // Log server start
             logs.logEvent("Server", "RMI Bound", "IP = " + ipAddress);
