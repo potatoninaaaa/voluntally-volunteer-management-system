@@ -55,8 +55,8 @@ public class AdminDashboardController {
     }
 
     private void showVolunteers() {
-        JOptionPane.showMessageDialog(adminDashboardView, "Navigating to Volunteers!");
-        // // TO DO:  HANNAH
+        adminDashboardView.dispose();
+        new AdminVolunteersController(clientModel, serverIP);
     }
 
     private void showCoordinators() {
