@@ -7,8 +7,10 @@ public class CompletionReport implements Serializable {
 
     private int reportID;
     private int serviceID;
+    private String serviceName;
     private int coordinatorID;
     private String serviceStatus;
+    private String location;
     private String endDate;
     private String endTime;
     private String feedback;
@@ -18,6 +20,10 @@ public class CompletionReport implements Serializable {
     // Getters
     public int getReportID() {
         return reportID;
+    }
+
+    public String getServiceName() {
+        return serviceName;
     }
 
     public int getServiceID() {
@@ -71,6 +77,12 @@ public class CompletionReport implements Serializable {
 
     public void setFeedback(String feedback) {
         this.feedback = feedback;
+    }
+
+    public void setLocation(String location) {this.location = location;}
+
+    public String getLocation() {
+        return location;
     }
 }
 

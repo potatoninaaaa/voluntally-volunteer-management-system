@@ -2,6 +2,8 @@ package coordinator.view;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 
 public class CoordinatorCompletionReportView extends JFrame {
     public JTextField serviceIDField, coordinatorIDField, serviceNameField, categoryIDField;
@@ -18,14 +20,14 @@ public class CoordinatorCompletionReportView extends JFrame {
         setLayout(null);
         getContentPane().setBackground(Color.WHITE);
 
-        JLabel logoLabel = new JLabel("VolunTally");
+        JLabel logoLabel = new JLabel();
+        logoLabel.setText("<html><span style='color:#225F3C;'>Volun</span><span style='color:#F7C948;'>Tally</span></html>");
         logoLabel.setFont(new Font("SansSerif", Font.BOLD, 36));
-        logoLabel.setForeground(new Color(34, 97, 60));
         logoLabel.setBounds(40, 20, 300, 40);
         add(logoLabel);
 
         JLabel tagline = new JLabel("Every hand counts");
-        tagline.setFont(new Font("SansSerif", Font.PLAIN, 18));
+        tagline.setFont(new Font("SansSerif", Font.BOLD, 16));
         tagline.setForeground(new Color(34, 97, 60));
         tagline.setBounds(40, 60, 300, 30);
         add(tagline);
@@ -49,6 +51,7 @@ public class CoordinatorCompletionReportView extends JFrame {
         categoryIDField = addTextField(480, 245, false);
 
         addLabel("Service Status", 250, 290);
+
         String[] statuses = { "Pending", "Active", "Completed", "Cancelled" };
         statusComboBox = new JComboBox<>(statuses);
         statusComboBox.setBounds(250, 315, 200, 30);
@@ -64,9 +67,25 @@ public class CoordinatorCompletionReportView extends JFrame {
 
         // Feedback
         feedbackArea = new JTextArea("Feedback (maximum of 30 words)");
+        feedbackArea.setForeground(Color.GRAY);
         feedbackArea.setLineWrap(true);
         feedbackArea.setWrapStyleWord(true);
-        feedbackArea.setEditable(false); // NOT editable by coordinator
+        feedbackArea.setEditable(true);
+        feedbackArea.addFocusListener(new FocusAdapter() {
+            public void focusGained(FocusEvent e) {
+                if (feedbackArea.getText().equals("Feedback (maximum of 30 words)")) {
+                    feedbackArea.setText("");
+                    feedbackArea.setForeground(Color.BLACK);
+                }
+            }
+
+            public void focusLost(FocusEvent e) {
+                if (feedbackArea.getText().isEmpty()) {
+                    feedbackArea.setText("Feedback (maximum of 30 words)");
+                    feedbackArea.setForeground(Color.GRAY);
+                }
+            }
+        });
         JScrollPane scroll = new JScrollPane(feedbackArea);
         scroll.setBounds(250, 370, 400, 100);
         add(scroll);

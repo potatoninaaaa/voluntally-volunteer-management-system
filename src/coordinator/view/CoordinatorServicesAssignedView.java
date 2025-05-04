@@ -14,7 +14,7 @@ public class CoordinatorServicesAssignedView extends JFrame {
     private Color primaryGreen = new Color(71, 117, 76);
     private Color primaryYellow = new Color(255, 204, 0);
     private Color cardGreen = new Color(144, 190, 144);
-    public JButton servicesLink, logoutLink;
+    public JButton servicesLink, logoutLink, history;
     private int selectedServiceIndex = -1;
     private List<JButton> volunteerButtons = new ArrayList<>();
     private List<JButton> reportButtons = new ArrayList<>();
@@ -87,12 +87,17 @@ public class CoordinatorServicesAssignedView extends JFrame {
         servicesLink.setForeground(primaryYellow);
         servicesLink.setFont(new Font("Arial", Font.BOLD, 14));
 
+        history = new JButton("History");
+        history.setForeground(primaryYellow);
+        history.setFont(new Font("Arial", Font.BOLD, 14));
+
+
         logoutLink = new JButton("Logout");
         logoutLink.setForeground(Color.WHITE);
         logoutLink.setFont(new Font("Arial", Font.BOLD, 14));
 
         nav.add(servicesLink);
-        nav.add(Box.createHorizontalStrut(20));
+        nav.add(history);
         nav.add(logoutLink);
 
         header.add(nav, BorderLayout.EAST);
@@ -199,10 +204,6 @@ public class CoordinatorServicesAssignedView extends JFrame {
         card.add(bottom, BorderLayout.SOUTH);
 
         return card;
-    }
-
-    public int getSelectedServiceIndex() {
-        return selectedServiceIndex;
     }
 
     public void setVolunteersButtonListener(ActionListener listener) {

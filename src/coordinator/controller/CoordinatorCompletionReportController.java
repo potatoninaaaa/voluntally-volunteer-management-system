@@ -46,15 +46,10 @@ public class CoordinatorCompletionReportController {
                 this.coordinator = clientModel.getCoordinator();
 
                 coordinator.getCoordinatorServices(coordEmail);
-
                 reportView.serviceIDField.setText(String.valueOf(selectedService.getServiceID()));
                 reportView.serviceNameField.setText(selectedService.getServiceName());
-                reportView.categoryIDField.setText(String.valueOf(selectedService.getCategoryID()));
-
-                // Note: You'll need to get coordinator ID differently since getCoordinatorServices returns List<ServiceModel>
-                // This is just a placeholder - implement according to your actual requirements
-                reportView.coordinatorIDField.setText(""); // You might want to pass this from the previous controller
-
+                reportView.coordinatorIDField.setText(String.valueOf(selectedService.getCoordinatorID()));
+                reportView.categoryIDField.setText(String.valueOf(selectedService.getCategoryID())); //should be category name!!
                 reportView.endDateField.setText(selectedService.getEndDate());
                 reportView.endTimeField.setText(selectedService.getEndTime());
                 reportView.feedbackArea.setText("Feedback (maximum of 30 words)");
@@ -74,6 +69,7 @@ public class CoordinatorCompletionReportController {
         String serviceStatus = (String) reportView.statusComboBox.getSelectedItem();
         String endDate = reportView.endDateField.getText().trim();
         String endTime = reportView.endTimeField.getText().trim();
+        String feedback = reportView.feedbackArea.getText().trim();
 
         if (serviceStatus.isEmpty() || endDate.isEmpty() || endTime.isEmpty()) {
             JOptionPane.showMessageDialog(reportView, "All fields must be filled.");
@@ -91,12 +87,11 @@ public class CoordinatorCompletionReportController {
         try {
             CompletionReport report = new CompletionReport();
             report.setServiceID(selectedService.getServiceID());
-            // You'll need to properly set coordinator ID here
             report.setCoordinatorID(Integer.parseInt(reportView.coordinatorIDField.getText()));
             report.setServiceStatus(serviceStatus);
             report.setEndDate(endDate);
             report.setEndTime(endTime);
-            report.setFeedback(""); // Coordinator can't edit feedback
+            report.setFeedback(feedback);
 
             boolean success = coordinator.submitCompletionReport(report);
 

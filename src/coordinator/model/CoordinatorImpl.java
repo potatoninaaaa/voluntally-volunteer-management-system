@@ -147,6 +147,33 @@ public class CoordinatorImpl extends UnicastRemoteObject implements Coordinator 
         }
     }
 
+    @Override
+    public List<CompletionReport> getCoordinatorCompletionReports(String coordEmail) throws RemoteException {
+            List<CompletionReport> reportList = new ArrayList<>();
+            String query = "SELECT CR.reportID, CR.serviceID, CR.coordinatorID, CR.serviceStatus, " +
+                    "CR.endDate, CR.endTime, CR.feedback " +
+                    "FROM COMPLETIONREPORT CR " +
+                    "JOIN SERVICES S ON CR.serviceID = S.serviceID " +
+                    "JOIN COORDINATOR C ON S.coordinatorID = C.coordinatorID " +
+                    "WHERE C.coordEmail = ?";
 
-
-}
+            try (PreparedStatement statement = connection.prepareStatement(query)) {
+                statement.setString(1, coordEmail);
+                ResultSet rs = statement.executeQuery();
+                while (rs.next()) {
+                    CompletionReport report = new CompletionReport();
+                    report.setReportID(rs.getInt("reportID"));
+                    report.setServiceID(rs.getInt("serviceID"));
+                    report.setCoordinatorID(rs.getInt("coordinatorID"));
+                    report.setServiceStatus(rs.getString("serviceStatus"));
+                    report.setEndDate(rs.getString("endDate"));
+                    report.setEndTime(rs.getString("endTime"));
+                    report.setFeedback(rs.getString("feedback"));
+                    reportList.add(report);
+                }
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+            return reportList;
+        }
+    }

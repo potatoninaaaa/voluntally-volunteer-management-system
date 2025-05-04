@@ -3,6 +3,7 @@ package admin.model;
 import admin.interfaces.Admin;
 import connection.LogManager;
 import connection.MySQLConnection;
+import admin.model.Category;
 
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
@@ -261,4 +262,98 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
         }
         return services;
     }
+    @Override
+    public List<Category> getCategories() throws RemoteException {
+        List<Category> list = new ArrayList<>();
+        String sql = "SELECT categoryID, categoryName, description FROM category";
+
+        try (Connection conn = MySQLConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                list.add(new Category(
+                        rs.getInt("categoryID"),
+                        rs.getString("categoryName"),
+                        rs.getString("description")
+                ));
+            }
+            logs.logEvent("Admin", "Fetched Categories", "Retrieved all categories");
+        } catch (SQLException e) {
+            logs.logEvent("Admin", "SQL Error Fetching Categories", e.getMessage());
+            throw new RemoteException("Database error", e);
+        }
+
+        return list;
+    }
+
+    @Override
+    public List<Service> getServicesByCategory(int categoryID) throws RemoteException {
+        List<Service> list = new ArrayList<>();
+        String sql = "SELECT * FROM services WHERE categoryID = ?";
+
+        try (Connection conn = MySQLConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, categoryID);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(new Service(
+                            rs.getInt("serviceID"),
+                            rs.getString("serviceName"),
+                            rs.getString("categoryName"),//to fix....
+                            rs.getInt("categoryID"),
+                            rs.getInt("coordinatorID"),
+                            rs.getString("location"),
+                            rs.getDate("startDate"),
+                            rs.getTimestamp("startTime"),
+                            rs.getDate("endDate"),
+                            rs.getTimestamp("endTime"),
+                            rs.getString("serviceStatus")
+                    ));
+                }
+            }
+            logs.logEvent("Admin", "Fetched Services by Category", "CategoryID=" + categoryID);
+        } catch (SQLException e) {
+            logs.logEvent("Admin", "SQL Error Fetching Services by Category", e.getMessage());
+            throw new RemoteException("Database error", e);
+        }
+        return list;
+    }
+
+    @Override
+    public List<CompletionReport> getCompletionReports() throws RemoteException {
+        List<CompletionReport> list = new ArrayList<>();
+        String sql =
+                "SELECT c.reportID, s.serviceName, co.coordinatorName, " +
+                        "       c.serviceStatus, c.endDate, c.endTime, c.feedback " +
+                        "FROM COMPLREP c " +
+                        "  JOIN services s ON c.serviceID = s.serviceID " +
+                        "  JOIN coordinator co ON c.coordinatorID = co.coordinatorID";
+
+        try (Connection conn = MySQLConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                list.add(new CompletionReport(
+                        rs.getInt("reportID"),
+                        rs.getString("serviceName"),
+                        rs.getString("coordinatorName"),
+                        rs.getString("serviceStatus"),
+                        rs.getDate("endDate"),
+                        rs.getTime("endTime"),
+                        rs.getString("feedback")
+                ));
+            }
+            logs.logEvent("Admin", "Fetched Completion Reports",
+                    "Retrieved all completion reports");
+        } catch (SQLException e) {
+            logs.logEvent("Admin", "SQL Error Fetching Completion Reports",
+                    e.getMessage());
+            throw new RemoteException("Database error", e);
+        }
+        return list;
+    }
+
 }

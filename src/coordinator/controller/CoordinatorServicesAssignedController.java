@@ -65,6 +65,12 @@ public class CoordinatorServicesAssignedController {
                     selectedService
             );
         });
+
+        coordinatorServicesAssignedView.history.addActionListener(e -> {
+            coordinatorServicesAssignedView.dispose();
+            CoordinatorHistoryReportController coordinatorHistoryReportController = new CoordinatorHistoryReportController(clientModel, serverIP, coordEmail);
+        });
+
     }
 
     private void loadServices() {
