@@ -12,7 +12,6 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Date;
 
 public class AdminImpl extends UnicastRemoteObject implements Admin {
     private LogManager logs;
@@ -94,7 +93,6 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
                 services.add(new Service(
                         rs.getInt("serviceID"),
                         rs.getString("serviceName"),
-                        rs.getString("categoryName"),
                         rs.getInt("categoryID"),
                         rs.getInt("coordinatorID"),
                         rs.getString("location"),
@@ -134,90 +132,5 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
             e.printStackTrace();
         }
         return listOfCoordinators;
-    }
-
-    @Override
-    public List<Service> getAllServices() throws RemoteException {
-        List<Service> services = new ArrayList<>();
-        String query = "SELECT s.*, c.categoryName FROM services s " +
-                "JOIN category c ON s.categoryID = c.categoryID";
-
-        try (Connection conn = MySQLConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(query);
-             ResultSet rs = ps.executeQuery()) {
-
-            while (rs.next()) {
-                Service service = new Service(
-                        rs.getInt("serviceID"),
-                        rs.getString("serviceName"),
-                        rs.getString("categoryName"),
-                        rs.getInt("categoryID"),
-                        rs.getInt("coordinatorID"),
-                        rs.getString("location"),
-                        rs.getDate("startDate"),
-                        rs.getTimestamp("startTime"),
-                        rs.getDate("endDate"),
-                        rs.getTimestamp("endTime"),
-                        rs.getString("serviceStatus")
-                );
-                services.add(service);
-            }
-            logs.logEvent("Admin", "Fetch Services", "Fetched all services");
-        } catch (SQLException e) {
-            logs.logEvent("Admin", "SQL Error", "Failed fetching services: " + e.getMessage());
-            throw new RemoteException("Database error", e);
-        }
-        return services;
-    }
-
-    @Override
-    public List<String> getAllCategories() throws RemoteException {
-        List<String> categories = new ArrayList<>();
-        String query = "SELECT categoryName FROM category ORDER BY categoryName";
-
-        try (Connection conn = MySQLConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(query);
-             ResultSet rs = ps.executeQuery()) {
-
-            while (rs.next()) {
-                categories.add(rs.getString("categoryName"));
-            }
-            logs.logEvent("Admin", "Fetch Categories", "Fetched all categories");
-        } catch (SQLException e) {
-            logs.logEvent("Admin", "SQL Error", "Failed fetching categories: " + e.getMessage());
-            throw new RemoteException("Database error", e);
-        }
-        return categories;
-    }
-
-    @Override
-    public boolean createService(String name, String category, String location,
-                                 Date startDate, Date endDate) throws RemoteException {
-        String insertQuery = "INSERT INTO services (serviceName, categoryID, location, " +
-                "startDate, endDate, serviceStatus) " +
-                "VALUES (?, (SELECT categoryID FROM category WHERE categoryName = ?), ?, ?, ?, 'Pending')";
-
-        try (Connection conn = MySQLConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(insertQuery)) {
-
-            ps.setString(1, name);
-            ps.setString(2, category);
-            ps.setString(3, location);
-            ps.setDate(4, new java.sql.Date(startDate.getTime()));
-            ps.setDate(5, new java.sql.Date(endDate.getTime()));
-
-            int rowsAffected = ps.executeUpdate();
-
-            if (rowsAffected > 0) {
-                logs.logEvent("Admin", "Create Service",
-                        "Created service: " + name + " in category " + category);
-                return true;
-            }
-        } catch (SQLException e) {
-            logs.logEvent("Admin", "SQL Error",
-                    "Failed creating service: " + e.getMessage());
-            throw new RemoteException("Database error", e);
-        }
-        return false;
     }
 }

@@ -195,26 +195,23 @@ public class AdminCoordinatorsController {
         });
 
         adminCoordinatorsView.getCoordinatorsButton().addActionListener(e -> {
-            JOptionPane.showMessageDialog(adminCoordinatorsView,
-                    "You are already viewing Coordinators",
-                    "Information",
-                    JOptionPane.INFORMATION_MESSAGE);
+            adminCoordinatorsView.dispose();
+            new AdminCoordinatorsController(clientModel, serverIP);
         });
 
-        // MAURICE
         adminCoordinatorsView.getCategoryButton().addActionListener(e -> {
-            JOptionPane.showMessageDialog(adminCoordinatorsView,
-                    "Category management coming soon",
-                    "Feature Coming Soon",
-                    JOptionPane.INFORMATION_MESSAGE);
+            adminCoordinatorsView.dispose();
+            new AdminCategoryListController(clientModel, serverIP);
         });
 
-        // MAURICE
         adminCoordinatorsView.getVolunteersButton().addActionListener(e -> {
-            JOptionPane.showMessageDialog(adminCoordinatorsView,
-                    "Volunteer management coming soon",
-                    "Feature Coming Soon",
-                    JOptionPane.INFORMATION_MESSAGE);
+            adminCoordinatorsView.dispose();
+            new AdminVolunteersController(clientModel, serverIP);
+        });
+
+        adminCoordinatorsView.getReportButton().addActionListener(e -> {
+            adminCoordinatorsView.dispose();
+            new AdminCompletionReportController(clientModel, serverIP);
         });
     }
 

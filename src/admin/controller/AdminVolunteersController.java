@@ -114,6 +114,10 @@ public class AdminVolunteersController {
         });
 
         adminVolunteersView.getVolunteersButton().addActionListener(e -> {
+            JOptionPane.showMessageDialog(adminVolunteersView,
+                    "You are already on the Volunteer Lists",
+                    "Volunteer Navigation Bar",
+                    JOptionPane.INFORMATION_MESSAGE);
         });
 
         adminVolunteersView.getCoordinatorsButton().addActionListener(e -> {
@@ -122,10 +126,13 @@ public class AdminVolunteersController {
         });
 
         adminVolunteersView.getCategoryButton().addActionListener(e -> {
-            JOptionPane.showMessageDialog(adminVolunteersView,
-                    "Category management coming soon",
-                    "Feature Coming Soon",
-                    JOptionPane.INFORMATION_MESSAGE);
+            adminVolunteersView.dispose();
+            new AdminCategoryListController(clientModel, serverIP);
+        });
+
+        adminVolunteersView.getReportButton().addActionListener(e -> {
+            adminVolunteersView.dispose();
+            new AdminCompletionReportController(clientModel, serverIP);
         });
     }
 }

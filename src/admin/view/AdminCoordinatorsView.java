@@ -15,7 +15,7 @@ public class AdminCoordinatorsView extends JFrame {
     private DefaultTableModel tableModel;
     private JTextField searchField;
     private JButton addCoordinatorBtn, searchBtn;
-    private JButton servicesButton, volunteersButton, coordinatorsButton, categoryButton;
+    private JButton servicesButton, volunteersButton, coordinatorsButton, categoryButton, reportButton;
     private AdminCoordinatorsController controller;
 
     public AdminCoordinatorsView(AdminCoordinatorsController controller) {
@@ -54,11 +54,13 @@ public class AdminCoordinatorsView extends JFrame {
         volunteersButton = createNavButton("Volunteers", Color.WHITE);
         coordinatorsButton = createNavButton("Coordinators", new Color(255, 203, 5));
         categoryButton = createNavButton("Category", Color.WHITE);
+        reportButton       = createNavButton("Completion Report", Color.WHITE);
 
         navPanel.add(servicesButton);
         navPanel.add(volunteersButton);
         navPanel.add(coordinatorsButton);
         navPanel.add(categoryButton);
+        navPanel.add(reportButton);
 
         topPanel.add(branding, BorderLayout.WEST);
         topPanel.add(navPanel, BorderLayout.EAST);
@@ -68,6 +70,7 @@ public class AdminCoordinatorsView extends JFrame {
         actionPanel.setBackground(Color.WHITE);
         actionPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
 
+        //TO BE IMPLEMENTED PROPERLY!!!!!
         JLabel sortLabel = new JLabel("All Coordinators:   Sort by: Coordinator ID ▼");
         sortLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
 
@@ -138,7 +141,7 @@ public class AdminCoordinatorsView extends JFrame {
     public JButton getCoordinatorsButton() { return coordinatorsButton; }
     public JButton getCategoryButton() { return categoryButton; }
     public JButton getVolunteersButton() { return volunteersButton; }
-
+    public JButton getReportButton() {return reportButton; }
     public void loadCoordinators(List<Coordinators> coordinatorsList) {
         tableModel.setRowCount(0);
         for (Coordinators coordinator : coordinatorsList) {

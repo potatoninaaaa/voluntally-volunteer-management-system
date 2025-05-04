@@ -17,7 +17,7 @@ public class AdminVolunteersView extends JFrame {
     private JTextField searchField;
     private JButton searchBtn;
     private JComboBox<String> sortComboBox;
-    private JButton servicesButton, volunteersButton, coordinatorsButton, categoryButton;
+    private JButton servicesButton, volunteersButton, coordinatorsButton, categoryButton, reportButton;
     private AdminVolunteersController controller;
 
     public AdminVolunteersView(AdminVolunteersController controller) {
@@ -55,11 +55,13 @@ public class AdminVolunteersView extends JFrame {
         volunteersButton = createNavButton("Volunteers", new Color(255, 203, 5));
         coordinatorsButton = createNavButton("Coordinators", Color.WHITE);
         categoryButton = createNavButton("Category", Color.WHITE);
+        reportButton       = createNavButton("Completion Report", Color.WHITE);
 
         navPanel.add(servicesButton);
         navPanel.add(volunteersButton);
         navPanel.add(coordinatorsButton);
         navPanel.add(categoryButton);
+        navPanel.add(reportButton);
 
         topPanel.add(branding, BorderLayout.WEST);
         topPanel.add(navPanel, BorderLayout.EAST);
@@ -170,4 +172,5 @@ public class AdminVolunteersView extends JFrame {
     public JButton getCoordinatorsButton() { return coordinatorsButton; }
     public JButton getCategoryButton() { return categoryButton; }
     public JComboBox<String> getSortComboBox() { return sortComboBox; }
+    public JButton getReportButton() {return reportButton;}
 }
