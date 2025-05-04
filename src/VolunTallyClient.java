@@ -1,5 +1,5 @@
 import connection.ClientController;
-import connection.ClientModel;
+import connection.ClientModel   ;
 import connection.ClientView;
 import javax.swing.SwingUtilities;
 

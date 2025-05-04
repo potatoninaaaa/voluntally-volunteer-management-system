@@ -1,123 +1,186 @@
 package coordinator.view;
 
 import javax.swing.*;
+import javax.swing.border.*;
 import java.awt.*;
-import java.awt.event.ActionListener;
+import java.awt.event.*;
 
 public class CoordinatorLoginView extends JFrame {
-    private JTextField coordinatorEmailField;
-    private JPasswordField passwordField;
-    private JButton loginButton;
-    private Color primaryGreen = new Color(71, 117, 76);
-    private Color primaryYellow = new Color(255, 204, 0);
+    public JTextField emailField;
+    public JPasswordField passwordField;
+    public JButton loginButton, backButton;
+    public JToggleButton togglePasswordButton;
 
     public CoordinatorLoginView() {
-        setTitle("VolunTally");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(800, 600);
+        setTitle("VolunTally - Coordinator Login");
+        setSize(900, 550);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLayout(null);
         setLocationRelativeTo(null);
-        setLayout(new BorderLayout());
+        getContentPane().setBackground(Color.WHITE);
 
-        // Logo Panel (North)
-        JPanel logoPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 20, 20));
-        JLabel logoText = new JLabel("VolunTally");
-        logoText.setFont(new Font("Arial", Font.BOLD, 40));
-        logoText.setForeground(primaryGreen);
-        JLabel tagline = new JLabel("Every hand counts");
-        tagline.setFont(new Font("Arial", Font.ITALIC, 20));
-        tagline.setForeground(new Color(71, 117, 76));
+        // Back Button - top left
+        backButton = createRoundedButton("← Back", Color.WHITE, new Color(47, 97, 57));
+        backButton.setBounds(20, 20, 80, 35);
+        add(backButton);
 
-        JPanel textPanel = new JPanel();
-        textPanel.setLayout(new BoxLayout(textPanel, BoxLayout.Y_AXIS));
-        textPanel.add(logoText);
-        textPanel.add(tagline);
-        logoPanel.add(textPanel);
-        add(logoPanel, BorderLayout.NORTH);
+        // Logo
+        ImageIcon icon = new ImageIcon(getClass().getResource("/images/hand_logo.png"));
+        Image scaledImage = icon.getImage().getScaledInstance(180, 180, Image.SCALE_SMOOTH);
+        JLabel logo = new JLabel(new ImageIcon(scaledImage));
+        logo.setBounds(80, 180, 180, 180);
+        add(logo);
 
-        // Main Content Panel (Center)
-        JPanel mainPanel = new JPanel(new GridBagLayout());
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(10, 10, 10, 10);
+        // Title
+        JLabel title = new JLabel("<html><span style='color:#2F6139;'>Volun</span><span style='color:#F2C94C;'>Tally</span></html>");
+        title.setFont(new Font("Segoe UI", Font.BOLD, 56));
+        title.setBounds(80, 60, 400, 60);
+        add(title);
 
-        // Login Form Panel
-        JPanel formPanel = new JPanel();
-        formPanel.setLayout(new BoxLayout(formPanel, BoxLayout.Y_AXIS));
-        formPanel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        // Subtitle
+        JLabel subtitle = new JLabel("Every hand counts");
+        subtitle.setFont(new Font("Segoe UI", Font.ITALIC, 20));
+        subtitle.setForeground(new Color(47, 97, 57));
+        subtitle.setBounds(80, 120, 300, 30);
+        add(subtitle);
 
-        JLabel loginTitle = new JLabel("Login to your Coordinator Account");
-        loginTitle.setFont(new Font("Arial", Font.BOLD, 24));
-        loginTitle.setAlignmentX(Component.CENTER_ALIGNMENT);
-        formPanel.add(loginTitle);
-        formPanel.add(Box.createVerticalStrut(20));
 
-        // Coordinator Email Field
-        coordinatorEmailField = new JTextField(20);
-        coordinatorEmailField.setMaximumSize(new Dimension(300, 40));
-        coordinatorEmailField.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(Color.GRAY),
-                BorderFactory.createEmptyBorder(5, 5, 5, 5)));
-        JLabel idLabel = new JLabel("Coordinator Email");
-        idLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-        formPanel.add(idLabel);
-        formPanel.add(coordinatorEmailField);
-        formPanel.add(Box.createVerticalStrut(10));
+        // Login Title
+        JLabel loginTitle = new JLabel("Login to your Coordinator Account!");
+        loginTitle.setFont(new Font("Segoe UI", Font.BOLD, 22));
+        loginTitle.setForeground(new Color(47, 97, 57));
+        loginTitle.setBounds(500, 90, 350, 30);
+        add(loginTitle);
+
+        // Email Field
+        emailField = new JTextField("Coordinator Email");
+        stylizeRoundedTextField(emailField);
+        emailField.setBounds(500, 150, 300, 42);
+        add(emailField);
+
+        emailField.addFocusListener(new FocusAdapter() {
+            public void focusGained(FocusEvent e) {
+                if (emailField.getText().equals("Coordinator Email")) {
+                    emailField.setText("");
+                    emailField.setForeground(Color.BLACK);
+                }
+            }
+
+            public void focusLost(FocusEvent e) {
+                if (emailField.getText().isEmpty()) {
+                    emailField.setText("Coordinator Email");
+                    emailField.setForeground(Color.GRAY);
+                }
+            }
+        });
 
         // Password Field
-        passwordField = new JPasswordField(20);
-        passwordField.setMaximumSize(new Dimension(300, 40));
-        passwordField.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(Color.GRAY),
-                BorderFactory.createEmptyBorder(5, 5, 5, 5)));
-        JLabel passwordLabel = new JLabel("Password");
-        passwordLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-        formPanel.add(passwordLabel);
-        formPanel.add(passwordField);
-        formPanel.add(Box.createVerticalStrut(20));
+        passwordField = new JPasswordField("Password");
+        passwordField.setEchoChar((char) 0);
+        stylizeRoundedTextField(passwordField);
+        passwordField.setBounds(500, 200, 300, 42);
+        add(passwordField);
+
+        passwordField.addFocusListener(new FocusAdapter() {
+            public void focusGained(FocusEvent e) {
+                if (String.valueOf(passwordField.getPassword()).equals("Password")) {
+                    passwordField.setText("");
+                    passwordField.setForeground(Color.BLACK);
+                    passwordField.setEchoChar('•');
+                }
+            }
+
+            public void focusLost(FocusEvent e) {
+                if (String.valueOf(passwordField.getPassword()).isEmpty()) {
+                    passwordField.setText("Password");
+                    passwordField.setForeground(Color.GRAY);
+                    passwordField.setEchoChar((char) 0);
+                }
+            }
+        });
+
+        // Password Visibility Toggle
+        ImageIcon showIcon = new ImageIcon(new ImageIcon(getClass().getResource("/images/show.png")).getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH));
+        ImageIcon hideIcon = new ImageIcon(new ImageIcon(getClass().getResource("/images/hide.png")).getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH));
+
+        togglePasswordButton = new JToggleButton(hideIcon);
+        togglePasswordButton.setBounds(805, 200, 30, 42);
+        togglePasswordButton.setBorderPainted(false);
+        togglePasswordButton.setContentAreaFilled(false);
+        togglePasswordButton.setFocusPainted(false);
+        togglePasswordButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+
+        togglePasswordButton.addMouseListener(new MouseAdapter() {
+            public void mousePressed(MouseEvent e) {
+                if (!String.valueOf(passwordField.getPassword()).equals("Password")) {
+                    passwordField.setEchoChar((char) 0);
+                    togglePasswordButton.setIcon(showIcon);
+                }
+            }
+
+            public void mouseReleased(MouseEvent e) {
+                if (!String.valueOf(passwordField.getPassword()).equals("Password")) {
+                    passwordField.setEchoChar('•');
+                    togglePasswordButton.setIcon(hideIcon);
+                }
+            }
+        });
+
+        add(togglePasswordButton);
 
         // Login Button
-        loginButton = new JButton("Login");
-        loginButton.setMaximumSize(new Dimension(300, 40));
-        loginButton.setBackground(primaryGreen);
-        loginButton.setForeground(Color.WHITE);
-        loginButton.setFocusPainted(false);
-        loginButton.setBorderPainted(false);
-        loginButton.setAlignmentX(Component.CENTER_ALIGNMENT);
-        formPanel.add(loginButton);
-
-        // Terms Text
-        JLabel termsText = new JLabel(
-                "<html><center>By signing up and completing your registration as a volunteer, you<br>acknowledge and agree to abide by our Terms of Service and Privacy Policy.</center></html>");
-        termsText.setAlignmentX(Component.CENTER_ALIGNMENT);
-        termsText.setFont(new Font("Arial", Font.PLAIN, 12));
-        formPanel.add(Box.createVerticalStrut(20));
-        formPanel.add(termsText);
-
-        mainPanel.add(formPanel);
-        add(mainPanel, BorderLayout.CENTER);
+        loginButton = createRoundedButton("Login", new Color(78, 121, 88), Color.WHITE);
+        loginButton.setBounds(500, 310, 300, 45);
+        add(loginButton);
 
         setVisible(true);
     }
 
-    public String getCoordinatorEmail() {
-        return coordinatorEmailField.getText();
+    private void stylizeRoundedTextField(JTextField field) {
+        field.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        field.setForeground(Color.GRAY);
+        field.setBackground(Color.WHITE);
+        field.setBorder(BorderFactory.createCompoundBorder(
+                new LineBorder(new Color(47, 97, 57), 1, true), // Rounded green border
+                new EmptyBorder(10, 12, 10, 12)
+        ));
     }
 
-    public String getPassword() {
-        return new String(passwordField.getPassword());
-    }
 
-    public void showError(String message) {
-        JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
-    }
+    private JButton createRoundedButton(String text, Color bg, Color fg) {
+        JButton button = new JButton(text) {
+            @Override
+            protected void paintComponent(Graphics g) {
+                if (getModel().isRollover()) {
+                    g.setColor(bg.darker());
+                } else {
+                    g.setColor(bg);
+                }
+                g.fillRoundRect(0, 0, getWidth(), getHeight(), 30, 30);
+                super.paintComponent(g);
+            }
 
-    public void clearFields() {
-        coordinatorEmailField.setText("");
-        passwordField.setText("");
+            @Override
+            protected void paintBorder(Graphics g) {
+                g.setColor(bg);
+                g.drawRoundRect(0, 0, getWidth() - 1, getHeight() - 1, 30, 30);
+            }
+        };
+        button.setForeground(fg);
+        button.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        button.setContentAreaFilled(false);
+        button.setFocusPainted(false);
+        button.setBorderPainted(false);
+        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        button.setOpaque(false);
+        return button;
     }
 
     public JButton getLoginButton() {
         return loginButton;
     }
 
-    //to add back button...
+    public JTextField getEmailField() {
+        return emailField;
+    }
 }

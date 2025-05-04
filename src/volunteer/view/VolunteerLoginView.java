@@ -59,14 +59,14 @@ public class VolunteerLoginView extends JFrame {
         add(loginTitle);
 
         // Email Field
-        emailField = new JTextField("Email");
+        emailField = new JTextField("Volunteer Email");
         stylizeRoundedTextField(emailField);
         emailField.setBounds(500, 150, 300, 42);
         add(emailField);
 
         emailField.addFocusListener(new FocusAdapter() {
             public void focusGained(FocusEvent e) {
-                if (emailField.getText().equals("Email")) {
+                if (emailField.getText().equals("Volunteer Email")) {
                     emailField.setText("");
                     emailField.setForeground(Color.BLACK);
                 }
@@ -74,7 +74,7 @@ public class VolunteerLoginView extends JFrame {
 
             public void focusLost(FocusEvent e) {
                 if (emailField.getText().isEmpty()) {
-                    emailField.setText("Email");
+                    emailField.setText("Volunteer Email");
                     emailField.setForeground(Color.GRAY);
                 }
             }

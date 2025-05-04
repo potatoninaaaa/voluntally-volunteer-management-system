@@ -1,6 +1,7 @@
 package coordinator.controller;
 
 import connection.ClientModel;
+import connection.RoleSelectionController;
 import coordinator.interfaces.CoordinatorLogin;
 import coordinator.model.Coordinators;
 import coordinator.view.CoordinatorLoginView;
@@ -25,20 +26,29 @@ public class CoordinatorLoginController {
         }
 
         coordinatorLoginView.getLoginButton().addActionListener(e -> {
-            String email = coordinatorLoginView.getCoordinatorEmail().trim();
+            String email = coordinatorLoginView.getEmailField().getText().trim();
             if (email.equals("Coordinator Email") || email.isEmpty()) {
                 JOptionPane.showMessageDialog(coordinatorLoginView, "Please enter your email.");
                 return;
             }
 
-//            if (!email.toLowerCase().endsWith("@voluntally.ph")) {
-//                JLabel message = new JLabel("<html><div style='text-align: center;'>"
-//                        + "This portal is strictly for COORDINATORS only. <br>"
-//                        + "Please use your authorized account!");
-//                JOptionPane.showMessageDialog(coordinatorLoginView, message, "Unauthorized Email", JOptionPane.WARNING_MESSAGE);
-//            }
+            if (!email.toLowerCase().endsWith("@voluntally.ph")) {
+                JLabel message = new JLabel("<html><div style='text-align: center;'>"
+                        + "<b style='color: red; font-size: 14px;'>COORDINATOR PORTAL RESTRICTION</b><br><br>"
+                        + "You are attempting to access the Coordinator Portal with:<br>"
+                        + "<b>" + email + "</b><br><br>"
+                        + "Please use your valid coordinator account.<br><br>" );
 
-            String password = coordinatorLoginView.getPassword().trim();
+                JOptionPane.showMessageDialog(
+                        coordinatorLoginView,
+                        message,
+                        "Unauthorized Access Attempt",
+                        JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+
+            String password = new String(coordinatorLoginView.passwordField.getPassword());
             if (password.equals("Password") || password.isEmpty()) {
                 JOptionPane.showMessageDialog(coordinatorLoginView, "Please enter your password.");
                 return;
@@ -49,18 +59,21 @@ public class CoordinatorLoginController {
                 if (coordinator != null && coordinatorLogin.authenticate(email, password)) {
                     coordinatorLoginView.dispose();
                     CoordinatorServicesAssignedController c = new CoordinatorServicesAssignedController(clientModel, serverIP);
-                    c.setCoordEmail(email);
                     c.setCoordinator(coordinator);
-                    //to declare maya... try ko muna login
-
+                    c.setCoordEmail(email);
                 } else {
                     JOptionPane.showMessageDialog(coordinatorLoginView, "Invalid credentials!", "Login Failed", JOptionPane.ERROR_MESSAGE);
                 }
-            }catch (Exception ex) {
+            } catch (Exception ex) {
                 ex.printStackTrace();
+                coordinatorLoginView.dispose();
+                JOptionPane.showMessageDialog(null, "Error connecting to server.");
             }
         });
 
-        //TO ADD BACK BUTTON...
+        coordinatorLoginView.backButton.addActionListener(e -> {
+            coordinatorLoginView.dispose();
+            new RoleSelectionController(clientModel, serverIP);
+        });
     }
 }

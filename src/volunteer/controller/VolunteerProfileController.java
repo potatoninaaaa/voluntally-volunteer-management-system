@@ -102,7 +102,7 @@ import volunteer.interfaces.VolunteerLogin;
                     try {
                         boolean canDelete = volunteerModel.canDeleteVolunteer(currentVolunteer.getVolunteerID());
                         if (!canDelete) {
-                            JOptionPane.showMessageDialog(volunteerProfileView, "This account cannot be deleted.");
+                            JOptionPane.showMessageDialog(volunteerProfileView, "This account cannot be deleted.\n You are still assigned to a service.");
                             return;
                         }
 

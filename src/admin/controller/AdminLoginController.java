@@ -30,16 +30,25 @@ public class AdminLoginController {
             @Override
             public void actionPerformed(ActionEvent e) {
                 String email = adminLoginView.emailField.getText().trim();
-                if (email.equals("Email") || email.isEmpty()) {
+                if (email.equals("Admin Email") || email.isEmpty()) {
                     JOptionPane.showMessageDialog(adminLoginView, "Please enter your email.");
                     return;
                 }
 
-                if (!email.toLowerCase().endsWith("@voluntally.ph")) {
+                if (!email.equalsIgnoreCase("admin@voluntally.ph")) {
                     JLabel message = new JLabel("<html><div style='text-align: center;'>"
-                    + "This portal is strictly for admin only. <br>"
-                    + "Please use your authorized account!");
-                    JOptionPane.showMessageDialog(adminLoginView, message, "Unauthorized Email", JOptionPane.WARNING_MESSAGE);
+                            + "<b style='color: red; font-size: 14px;'>ADMIN PORTAL RESTRICTION</b><br><br>"
+                            + "You are attempting to access the Admin Portal with:<br>"
+                            + "<b>" + email + "</b><br><br>"
+                            + "This system is strictly for <b>ADMINISTRATORS ONLY</b>.<br><br>" );
+
+                    JOptionPane.showMessageDialog(
+                            adminLoginView,
+                            message,
+                            "Unauthorized Access Attempt",
+                            JOptionPane.WARNING_MESSAGE
+                    );
+                    return;
                 }
 
                 String password = new String(adminLoginView.passwordField.getPassword()).trim();

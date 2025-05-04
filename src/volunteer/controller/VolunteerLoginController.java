@@ -28,18 +28,38 @@ public class VolunteerLoginController {
 
         view.loginButton.addActionListener(e -> {
             String contactInfo = view.emailField.getText().trim();
-            if (contactInfo.equals("Email") || contactInfo.isEmpty()) {
+            if (contactInfo.equals("Volunteer Email") || contactInfo.isEmpty()) {
                 JOptionPane.showMessageDialog(view, "Please enter your email.");
                 return;
             }
-
-            if(contactInfo.toLowerCase().endsWith("@voluntally.ph")) {
+            if (contactInfo.equalsIgnoreCase("admin@voluntally.ph")) {
                 JLabel message = new JLabel("<html><div style='text-align: center;'>"
-                + "This portal is for volunteers only. <br>"
-                + "Please use your volunteer account!"
-                + "</div></html>"
+                        + "<b style='color: red; font-size: 14px;'>VOLUNTEER PORTAL RESTRICTION</b><br><br>"
+                        + "You are attempting to access the Volunteer Portal with:<br>"
+                        + "<b>" + contactInfo + "</b><br><br>"
+                        + "This system is strictly for <b>VOLUNTEERS ONLY</b>.<br><br>" );
+
+                JOptionPane.showMessageDialog(
+                        view,
+                        message,
+                        "Unauthorized Access Attempt",
+                        JOptionPane.WARNING_MESSAGE
                 );
-                JOptionPane.showMessageDialog(view, message,"Unauthorized Email", JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            if (contactInfo.toLowerCase().endsWith("@voluntally.ph")) {
+                JLabel message = new JLabel("<html><div style='text-align: center;'>"
+                        + "<b style='color: red; font-size: 14px;'>VOLUNTEER PORTAL RESTRICTION</b><br><br>"
+                        + "You are attempting to access the Volunteer Portal with:<br>"
+                        + "<b>" + contactInfo + "</b><br><br>"
+                        + "This system is strictly for <b>VOLUNTEERS ONLY</b>.<br><br>" );
+
+                JOptionPane.showMessageDialog(
+                        view,
+                        message,
+                        "Unauthorized Access Attempt",
+                        JOptionPane.WARNING_MESSAGE
+                );
                 return;
             }
 
