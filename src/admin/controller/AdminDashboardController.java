@@ -65,8 +65,10 @@ public class AdminDashboardController {
     }
 
     private void showCategories() {
-        JOptionPane.showMessageDialog(adminDashboardView, "Navigating to Categories!");
-        // TO DO:  ARVIN
+        adminDashboardView.getReportButton().addActionListener(e -> {
+            adminDashboardView.dispose();
+            new AdminCompletionReportController(clientModel, serverIP);
+        });
     }
 
     //TO IMPLEMENT THE SEARCH FUNCTION PROPERLY
