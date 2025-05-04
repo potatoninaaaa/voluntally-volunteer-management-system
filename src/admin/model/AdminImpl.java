@@ -12,6 +12,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Date;
 
 public class AdminImpl extends UnicastRemoteObject implements Admin {
     private LogManager logs;
@@ -93,6 +94,7 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
                 services.add(new Service(
                         rs.getInt("serviceID"),
                         rs.getString("serviceName"),
+                        rs.getString("categoryName"),
                         rs.getInt("categoryID"),
                         rs.getInt("coordinatorID"),
                         rs.getString("location"),
@@ -132,5 +134,131 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
             e.printStackTrace();
         }
         return listOfCoordinators;
+    }
+
+    @Override
+    public List<String> getAllCategories() throws RemoteException {
+        List<String> categories = new ArrayList<>();
+        String query = "SELECT categoryName FROM category ORDER BY categoryName";
+
+        try (Connection conn = MySQLConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(query);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                categories.add(rs.getString("categoryName"));
+            }
+            logs.logEvent("Admin", "Fetch Categories", "Retrieved categories");
+        } catch (SQLException e) {
+            logs.logEvent("Admin", "SQL Error", "Failed fetching categories: " + e.getMessage());
+            throw new RemoteException("Database error", e);
+        }
+        return categories;
+    }
+
+    @Override
+    public List<Service> getAllServices() throws RemoteException {
+        List<Service> services = new ArrayList<>();
+        String query = "SELECT s.*, c.categoryName FROM services s " +
+                "LEFT JOIN category c ON s.categoryID = c.categoryID";
+
+        try (Connection conn = MySQLConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(query);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                Service service = new Service(
+                        rs.getInt("serviceID"),
+                        rs.getString("serviceName"),
+                        rs.getString("categoryName"),
+                        rs.getInt("categoryID"),
+                        rs.getInt("coordinatorID"),
+                        rs.getString("location"),
+                        rs.getDate("startDate"),
+                        rs.getTimestamp("startTime"),
+                        rs.getDate("endDate"),
+                        rs.getTimestamp("endTime"),
+                        rs.getString("serviceStatus")
+                );
+                services.add(service);
+            }
+            logs.logEvent("Admin", "Fetch Services", "Retrieved all services");
+        } catch (SQLException e) {
+            logs.logEvent("Admin", "SQL Error", "Failed fetching services: " + e.getMessage());
+            throw new RemoteException("Database error", e);
+        }
+        return services;
+    }
+
+    @Override
+    public boolean createService(String name, String category, String location,
+                                 Date startDate, Date endDate) throws RemoteException {
+        String query = "INSERT INTO services (serviceName, categoryID, location, " +
+                "startDate, endDate, serviceStatus) VALUES (?, " +
+                "(SELECT categoryID FROM category WHERE categoryName = ?), ?, ?, ?, 'Pending')";
+
+        try (Connection conn = MySQLConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(query)) {
+
+            // Convert java.util.Date to java.sql.Date
+            java.sql.Date sqlStartDate = new java.sql.Date(startDate.getTime());
+            java.sql.Date sqlEndDate = new java.sql.Date(endDate.getTime());
+
+            ps.setString(1, name);
+            ps.setString(2, category);
+            ps.setString(3, location);
+            ps.setDate(4, sqlStartDate);
+            ps.setDate(5, sqlEndDate);
+
+            int rowsAffected = ps.executeUpdate();
+            if (rowsAffected > 0) {
+                logs.logEvent("Service", "Create", "Created service: " + name);
+                return true;
+            }
+        } catch (SQLException e) {
+            logs.logEvent("Service", "Create Error", "Failed creating service: " + e.getMessage());
+            throw new RemoteException("Database error", e);
+        }
+        return false;
+    }
+
+    @Override
+    public List<Service> searchServices(String query) throws RemoteException {
+        List<Service> services = new ArrayList<>();
+        String searchQuery = "%" + query.toLowerCase() + "%";
+
+        String sql = "SELECT s.*, c.categoryName FROM services s " +
+                "LEFT JOIN category c ON s.categoryID = c.categoryID " +
+                "WHERE LOWER(s.serviceName) LIKE ? OR " +
+                "LOWER(s.location) LIKE ? OR " +
+                "LOWER(c.categoryName) LIKE ?";
+
+        try (Connection conn = MySQLConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setString(1, searchQuery);
+            ps.setString(2, searchQuery);
+            ps.setString(3, searchQuery);
+
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                services.add(new Service(
+                        rs.getInt("serviceID"),
+                        rs.getString("serviceName"),
+                        rs.getString("categoryName"),
+                        rs.getInt("categoryID"),
+                        rs.getInt("coordinatorID"),
+                        rs.getString("location"),
+                        rs.getDate("startDate"),
+                        rs.getTimestamp("startTime"),
+                        rs.getDate("endDate"),
+                        rs.getTimestamp("endTime"),
+                        rs.getString("serviceStatus")
+                ));
+            }
+        } catch (SQLException e) {
+            throw new RemoteException("Database search error", e);
+        }
+        return services;
     }
 }

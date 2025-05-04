@@ -12,7 +12,7 @@ public class AdminCreateServiceController {
 
     public AdminCreateServiceController(ClientModel clientModel) {
         this.clientModel = clientModel;
-        this.view = new AdminCreateServiceView(null); // Pass parent frame if available
+        this.view = new AdminCreateServiceView(null);
 
         view.getSubmitBtn().addActionListener(e -> createService());
         view.getCancelBtn().addActionListener(e -> view.dispose());
@@ -32,7 +32,6 @@ public class AdminCreateServiceController {
     }
 
     private void createService() {
-        // Validate inputs first
         if (view.getServiceName().trim().isEmpty()) {
             JOptionPane.showMessageDialog(view, "Service name cannot be empty",
                     "Validation Error", JOptionPane.WARNING_MESSAGE);
