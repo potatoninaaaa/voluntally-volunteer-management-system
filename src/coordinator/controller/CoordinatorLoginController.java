@@ -48,7 +48,6 @@ public class CoordinatorLoginController {
                 Coordinators coordinator = coordinatorLogin.getCoordinatorByEmail(email);
                 if (coordinator != null && coordinatorLogin.authenticate(email, password)) {
                     coordinatorLoginView.dispose();
-                    JOptionPane.showMessageDialog(coordinatorLoginView, "sumakses k jan b");
                     CoordinatorServicesAssignedController c = new CoordinatorServicesAssignedController(clientModel, serverIP);
                     c.setCoordEmail(email);
                     c.setCoordinator(coordinator);

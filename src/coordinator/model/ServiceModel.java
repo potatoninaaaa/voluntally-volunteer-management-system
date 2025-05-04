@@ -1,8 +1,10 @@
 package coordinator.model;
 
+import java.io.Serializable;
 import java.util.List;
 
-public class ServiceModel {
+public class ServiceModel implements Serializable {
+    private static final long serialVersionUID = 1L;
     private int serviceId;
     private String serviceName;
     private int categoryID;

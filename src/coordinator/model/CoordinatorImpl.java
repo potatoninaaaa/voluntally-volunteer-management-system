@@ -2,6 +2,7 @@ package coordinator.model;
 
 import connection.MySQLConnection;
 import coordinator.interfaces.Coordinator;
+import volunteer.model.Volunteer;
 
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
@@ -21,7 +22,7 @@ public class CoordinatorImpl extends UnicastRemoteObject implements Coordinator 
     @Override
     public List<ServiceModel> getCoordinatorServices(String email) throws RemoteException {
         List<ServiceModel> services = new ArrayList<>();
-        String query = "SELECT * FROM services WHERE coordEmail = ?";
+        String query = "SELECT s.* FROM services s JOIN coordinator c ON s.coordinatorID = c.coordinatorID WHERE c.coordEmail = ?";
         try (PreparedStatement stmt = connection.prepareStatement(query)) {
             stmt.setString(1, email);
             ResultSet rs = stmt.executeQuery();
@@ -37,7 +38,7 @@ public class CoordinatorImpl extends UnicastRemoteObject implements Coordinator 
                         rs.getString("endDate"),
                         rs.getString("endTime"),
                         rs.getString("serviceStatus"),
-                        getBeneficiaries(rs.getString("serviceID"))));
+                        getBeneficiaries(rs.getInt("serviceID"))));
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -45,11 +46,11 @@ public class CoordinatorImpl extends UnicastRemoteObject implements Coordinator 
         return services;
     }
 
-    public List<String> getBeneficiaries(String serviceId) {
+    public List<String> getBeneficiaries(int serviceId) {
         List<String> beneficiaries = new ArrayList<>();
         String query = "SELECT beneficiaryName FROM beneficiary WHERE serviceID = ?";
         try (PreparedStatement stmt = connection.prepareStatement(query)) {
-            stmt.setString(1, serviceId);
+            stmt.setInt(1, serviceId);
             ResultSet rs = stmt.executeQuery();
             while (rs.next()) {
                 beneficiaries.add(rs.getString("beneficiaryName"));
@@ -60,49 +61,92 @@ public class CoordinatorImpl extends UnicastRemoteObject implements Coordinator 
         return beneficiaries;
     }
 
+    @Override
+    public List<Volunteer> getVolunteersByCoordEmail(String coordEmail) throws RemoteException {
+        List<Volunteer> volunteerList = new ArrayList<>();
+        String query = "SELECT V.volunteerID, V.volunteerName, V.contactInfo, V.age, V.gender, V.address " +
+                "FROM VOLUNTEER V " +
+                "JOIN VOLASSIGNMENT VA ON V.volunteerID = VA.volunteerID " +
+                "JOIN SERVICES S ON VA.serviceID = S.serviceID " +
+                "JOIN COORDINATOR C ON S.coordinatorID = C.coordinatorID " +
+                "WHERE C.coordEmail = ? " +
+                "ORDER BY V.volunteerID";
 
-    //to be implemented
-    //    // Save Completion Report
-//    public static boolean saveCompletionReport(String serviceId, String coordinatorId,
-//            String feedback, String status) {
-//        String query = "INSERT INTO completion_reports (service_id, coordinator_id, feedback, status) VALUES (?, ?, ?, ?)";
-//        try (PreparedStatement stmt = getConnection().prepareStatement(query)) {
-//            stmt.setString(1, serviceId);
-//            stmt.setString(2, coordinatorId);
-//            stmt.setString(3, feedback);
-//            stmt.setString(4, status);
-//            return stmt.executeUpdate() > 0;
-//        } catch (SQLException e) {
-//            e.printStackTrace();
-//            return false;
-//        }
-//    }
-//
-//    // Get Volunteers for a Service
-//    public static List<Object[]> getServiceVolunteers(String serviceId) {
-//        List<Object[]> volunteers = new ArrayList<>();
-//        String query = "SELECT v.volunteer_id, v.name, v.email, v.age, v.gender, v.address " +
-//                "FROM volunteers v " +
-//                "JOIN service_volunteers sv ON v.volunteer_id = sv.volunteer_id " +
-//                "WHERE sv.service_id = ?";
-//        try (PreparedStatement stmt = getConnection().prepareStatement(query)) {
-//            stmt.setString(1, serviceId);
-//            ResultSet rs = stmt.executeQuery();
-//            while (rs.next()) {
-//                volunteers.add(new Object[] {
-//                        rs.getString("volunteer_id"),
-//                        rs.getString("name"),
-//                        rs.getString("email"),
-//                        rs.getInt("age"),
-//                        rs.getString("gender"),
-//                        rs.getString("address")
-//                });
-//            }
-//        } catch (SQLException e) {
-//            e.printStackTrace();
-//        }
-//        return volunteers;
-//    }
-//}
+        try (PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setString(1, coordEmail);
+            ResultSet rs = statement.executeQuery();
+            while (rs.next()) {
+                Volunteer v = new Volunteer(
+                        rs.getInt("volunteerID"),
+                        rs.getString("volunteerName"),
+                        rs.getString("contactInfo"),
+                        rs.getInt("age"),
+                        rs.getString("gender"),
+                        rs.getString("address"),
+                        null
+                );
+                volunteerList.add(v);
+            }
+        } catch (SQLException ex) {
+            ex.printStackTrace();
+        }
+        return volunteerList;
+    }
+
+    @Override
+    public boolean submitCompletionReport(CompletionReport report) throws RemoteException {
+        PreparedStatement insertStmt = null;
+        PreparedStatement updateStmt = null;
+        ResultSet rs = null;
+
+        try {
+            // Generate a new reportID
+            String maxIDQuery = "SELECT MAX(reportID) FROM COMPLREP";
+            rs = connection.createStatement().executeQuery(maxIDQuery);
+            int newReportID = 1;
+            if (rs.next()) {
+                newReportID = rs.getInt(1) + 1;
+            }
+
+            // Insert the new completion report
+            String insertSQL = "INSERT INTO COMPLREP (reportID, serviceID, coordinatorID, serviceStatus, endDate, endTime, feedback) VALUES (?, ?, ?, ?, ?, ?, ?)";
+            insertStmt = connection.prepareStatement(insertSQL);
+            insertStmt.setInt(1, newReportID);
+            insertStmt.setInt(2, report.getServiceID());
+            insertStmt.setInt(3, report.getCoordinatorID());
+            insertStmt.setString(4, report.getServiceStatus());
+            insertStmt.setString(5, report.getEndDate()); // Assuming format "yyyy-MM-dd"
+            insertStmt.setString(6, report.getEndTime()); // Assuming format "HH:mm:ss"
+            insertStmt.setString(7, report.getFeedback());
+
+            int insertResult = insertStmt.executeUpdate();
+
+            // Update the SERVICES table with status, end date, and end time
+            String updateSQL = "UPDATE SERVICES SET serviceStatus = ?, endDate = ?, endTime = ? WHERE serviceID = ?";
+            updateStmt = connection.prepareStatement(updateSQL);
+            updateStmt.setString(1, report.getServiceStatus());
+            updateStmt.setString(2, report.getEndDate());
+            updateStmt.setString(3, report.getEndTime());
+            updateStmt.setInt(4, report.getServiceID());
+
+            int updateResult = updateStmt.executeUpdate();
+
+            return insertResult > 0 && updateResult > 0;
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        } finally {
+            try {
+                if (rs != null) rs.close();
+                if (insertStmt != null) insertStmt.close();
+                if (updateStmt != null) updateStmt.close();
+            } catch (SQLException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+
 
 }

@@ -5,6 +5,7 @@ import coordinator.model.ServiceModel;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionListener;
+import java.util.ArrayList;
 import java.util.List;
 
 public class CoordinatorServicesAssignedView extends JFrame {
@@ -13,6 +14,15 @@ public class CoordinatorServicesAssignedView extends JFrame {
     private Color primaryGreen = new Color(71, 117, 76);
     private Color primaryYellow = new Color(255, 204, 0);
     private Color cardGreen = new Color(144, 190, 144);
+    public JButton servicesLink, logoutLink;
+    private int selectedServiceIndex = -1;
+    private List<JButton> volunteerButtons = new ArrayList<>();
+    private List<JButton> reportButtons = new ArrayList<>();
+
+    private ActionListener volunteersButtonListener;
+    private ActionListener reportButtonListener;
+
+
 
     public CoordinatorServicesAssignedView() {
         setTitle("VolunTally");
@@ -73,11 +83,11 @@ public class CoordinatorServicesAssignedView extends JFrame {
         JPanel nav = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         nav.setBackground(primaryGreen);
 
-        JLabel servicesLink = new JLabel("Services Assigned");
+        servicesLink = new JButton("Services Assigned");
         servicesLink.setForeground(primaryYellow);
         servicesLink.setFont(new Font("Arial", Font.BOLD, 14));
 
-        JLabel logoutLink = new JLabel("Logout");
+        logoutLink = new JButton("Logout");
         logoutLink.setForeground(Color.WHITE);
         logoutLink.setFont(new Font("Arial", Font.BOLD, 14));
 
@@ -89,93 +99,13 @@ public class CoordinatorServicesAssignedView extends JFrame {
         return header;
     }
 
-    public void addServiceCard(String serviceId, String serviceName, String category,
-            String location, String startDate, String startTime,
-            String endDate, String endTime, String status,
-            List<String> beneficiaries) {
-        JPanel card = new JPanel();
-        card.setLayout(new BorderLayout());
-        card.setBackground(cardGreen);
-        card.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
-        card.setMaximumSize(new Dimension(900, 150));
-
-        // Left side - Service info
-        JPanel leftPanel = new JPanel(new GridLayout(0, 1, 5, 5));
-        leftPanel.setBackground(cardGreen);
-
-        // Title and status
-        JPanel titleStatusPanel = new JPanel(new BorderLayout());
-        titleStatusPanel.setBackground(cardGreen);
-        JLabel nameLabel = new JLabel(serviceName);
-        nameLabel.setFont(new Font("Arial", Font.BOLD, 20));
-        titleStatusPanel.add(nameLabel, BorderLayout.WEST);
-        JLabel statusLabel = new JLabel(status);
-        statusLabel.setFont(new Font("Arial", Font.BOLD, 20));
-        titleStatusPanel.add(statusLabel, BorderLayout.EAST);
-
-        // Service details
-        JPanel detailsPanel = new JPanel(new GridLayout(3, 2, 10, 5));
-        detailsPanel.setBackground(cardGreen);
-        detailsPanel.add(new JLabel("Service ID: " + serviceId));
-        detailsPanel.add(new JLabel("Category: " + category));
-        detailsPanel.add(new JLabel("Location: " + location));
-        detailsPanel.add(new JLabel("START"));
-        detailsPanel.add(new JLabel("Date: " + startDate));
-        detailsPanel.add(new JLabel("Time: " + startTime));
-        detailsPanel.add(new JLabel("END"));
-        detailsPanel.add(new JLabel("Date: " + endDate));
-        detailsPanel.add(new JLabel("Time: " + endTime));
-
-        leftPanel.add(titleStatusPanel);
-        leftPanel.add(detailsPanel);
-
-        // Right side - Beneficiaries and buttons
-        JPanel rightPanel = new JPanel(new BorderLayout());
-        rightPanel.setBackground(cardGreen);
-
-        // Beneficiaries
-        JPanel beneficiariesPanel = new JPanel();
-        beneficiariesPanel.setLayout(new BoxLayout(beneficiariesPanel, BoxLayout.Y_AXIS));
-        beneficiariesPanel.setBackground(cardGreen);
-        JLabel benefLabel = new JLabel("BENEFICIARIES:");
-        beneficiariesPanel.add(benefLabel);
-        for (String beneficiary : beneficiaries) {
-            beneficiariesPanel.add(new JLabel(beneficiary));
-        }
-
-        // Buttons
-        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        buttonPanel.setBackground(cardGreen);
-        JButton volunteersBtn = createStyledButton("Volunteers");
-        JButton reportBtn = createStyledButton("Completion Report");
-        buttonPanel.add(volunteersBtn);
-        buttonPanel.add(reportBtn);
-
-        rightPanel.add(beneficiariesPanel, BorderLayout.CENTER);
-        rightPanel.add(buttonPanel, BorderLayout.SOUTH);
-
-        card.add(leftPanel, BorderLayout.CENTER);
-        card.add(rightPanel, BorderLayout.EAST);
-
-        servicesPanel.add(card);
-        servicesPanel.add(Box.createVerticalStrut(10));
-        revalidate();
-        repaint();
-    }
-
-    private JButton createStyledButton(String text) {
-        JButton button = new JButton(text);
-        button.setBackground(primaryYellow);
-        button.setForeground(Color.BLACK);
-        button.setFocusPainted(false);
-        button.setBorderPainted(false);
-        return button;
-    }
-
     public void displayServices(List<ServiceModel> services) {
-        servicesPanel.removeAll(); // clear old data
-        for (ServiceModel service : services) {
-            JPanel card = createServiceCard(service);
+        selectedServiceIndex = -1; // reset
+        servicesPanel.removeAll();
+        volunteerButtons.clear();
+        reportButtons.clear();
+        for (int i = 0; i < services.size(); i++) {
+            JPanel card = createServiceCard(services.get(i), i);
             servicesPanel.add(card);
             servicesPanel.add(Box.createRigidArea(new Dimension(0, 20)));
         }
@@ -183,8 +113,7 @@ public class CoordinatorServicesAssignedView extends JFrame {
         servicesPanel.repaint();
     }
 
-
-    private JPanel createServiceCard(ServiceModel service) {
+    private JPanel createServiceCard(ServiceModel service, int index) {
         JPanel card = new JPanel();
         card.setBackground(new Color(167, 204, 153));
         card.setLayout(new BorderLayout());
@@ -213,6 +142,7 @@ public class CoordinatorServicesAssignedView extends JFrame {
         center.setOpaque(false);
 
         center.add(new JLabel("<html><b>Service ID:</b> " + service.getServiceID() + "</html>"));
+//        center.add(new JLabel("<html><b>Category:</b> " + service.getCategoryID() + "</html>")); // to fix.. to be category name.. to b e fix in the query
         center.add(new JLabel("<html><b>Location:</b> " + service.getLocation() + "</html>"));
         center.add(new JLabel("<html><b>Start:</b> " + service.getStartDate() + " " + service.getStartTime() + "</html>"));
         center.add(new JLabel("<html><b>End:</b> " + service.getEndDate() + " " + service.getEndTime() + "</html>"));
@@ -236,9 +166,23 @@ public class CoordinatorServicesAssignedView extends JFrame {
         volunteersBtn.setBackground(new Color(255, 214, 80));
         volunteersBtn.setFocusPainted(false);
 
+        volunteersBtn.setActionCommand(String.valueOf(index));
+        if (volunteersButtonListener != null) {
+            volunteersBtn.addActionListener(volunteersButtonListener);
+        }
+
+        volunteerButtons.add(volunteersBtn);
+
         JButton reportBtn = new JButton("Completion Report");
         reportBtn.setBackground(new Color(255, 214, 80));
         reportBtn.setFocusPainted(false);
+
+        reportBtn.setActionCommand(String.valueOf(index)); // Important for identifying which service
+        if (reportButtonListener != null) {
+            reportBtn.addActionListener(reportButtonListener);
+        }
+
+        reportButtons.add(reportBtn);
 
         buttonPanel.add(volunteersBtn);
         buttonPanel.add(reportBtn);
@@ -257,15 +201,26 @@ public class CoordinatorServicesAssignedView extends JFrame {
         return card;
     }
 
-    public void addLogoutListener(ActionListener listener) {
-        // TODO: Add logout functionality
+    public int getSelectedServiceIndex() {
+        return selectedServiceIndex;
     }
 
-    public void addVolunteersListener(ActionListener listener) {
-        // TODO: Add volunteers button functionality
+    public void setVolunteersButtonListener(ActionListener listener) {
+        this.volunteersButtonListener = listener;
+        for (JButton btn : volunteerButtons) {
+            btn.addActionListener(listener);
+        }
     }
+    public void setReportButtonListener(ActionListener listener) {
+        this.reportButtonListener = e -> {
+            // Set the selected index from the button's action command
+            selectedServiceIndex = Integer.parseInt(e.getActionCommand());
+            listener.actionPerformed(e);
+        };
 
-    public void addReportListener(ActionListener listener) {
-        // TODO: Add report button functionality
+        // Apply to existing buttons
+        for (JButton btn : reportButtons) {
+            btn.addActionListener(reportButtonListener);
+        }
     }
 }
