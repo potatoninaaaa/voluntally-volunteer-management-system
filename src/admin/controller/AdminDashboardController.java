@@ -1,6 +1,7 @@
 package admin.controller;
 
 import admin.interfaces.Admin;
+import admin.view.AdminCategoryListView;
 import admin.view.AdminCreateCategoryView;
 import admin.view.AdminDashboardView;
 import connection.ClientModel;
@@ -35,6 +36,7 @@ public class AdminDashboardController {
         adminDashboardView.getVolunteersButton().addActionListener(e -> showVolunteers());
         adminDashboardView.getCoordinatorsButton().addActionListener(e -> showCoordinators());
         adminDashboardView.getCategoryButton().addActionListener(e -> showCategories());
+        adminDashboardView.getReportButton().addActionListener(e -> showReports());
 
         //adminDashboardView.getSearchField().addActionListener(e -> searchService());
     }
@@ -65,10 +67,13 @@ public class AdminDashboardController {
     }
 
     private void showCategories() {
-        adminDashboardView.getReportButton().addActionListener(e -> {
-            adminDashboardView.dispose();
-            new AdminCompletionReportController(clientModel, serverIP);
-        });
+        adminDashboardView.dispose();
+        new AdminCategoryListController(clientModel, serverIP);
+    }
+
+    private void showReports() {
+        adminDashboardView.dispose();
+        new AdminCompletionReportController(clientModel, serverIP);
     }
 
     //TO IMPLEMENT THE SEARCH FUNCTION PROPERLY
