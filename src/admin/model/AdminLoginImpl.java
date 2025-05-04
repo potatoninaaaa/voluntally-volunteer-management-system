@@ -33,6 +33,7 @@ public class AdminLoginImpl extends UnicastRemoteObject implements AdminLogin {
                 services.add(new Service(
                         rs.getInt("serviceID"),
                         rs.getString("serviceName"),
+                        rs.getString("categoryName"),
                         rs.getInt("categoryID"),
                         rs.getInt("coordinatorID"),
                         rs.getString("location"),

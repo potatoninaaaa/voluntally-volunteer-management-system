@@ -7,6 +7,7 @@ import java.sql.Timestamp;
 public class Service implements Serializable {
     private int serviceID;
     private String serviceName;
+    private String categoryName;
     private int categoryID;
     private int coordinatorID;
     private String location;
@@ -17,11 +18,13 @@ public class Service implements Serializable {
     private String serviceStatus;
 
     // Constructor
-    public Service(int serviceID, String serviceName, int categoryID, int coordinatorID,
-                   String location, Date startDate, Timestamp startTime,
-                   Date endDate, Timestamp endTime, String serviceStatus) {
+    public Service(int serviceID, String serviceName, String categoryName,
+                   int categoryID, int coordinatorID, String location,
+                   Date startDate, Timestamp startTime, Date endDate,
+                   Timestamp endTime, String serviceStatus) {
         this.serviceID = serviceID;
         this.serviceName = serviceName;
+        this.categoryName = categoryName;
         this.categoryID = categoryID;
         this.coordinatorID = coordinatorID;
         this.location = location;
@@ -35,6 +38,7 @@ public class Service implements Serializable {
     // Getters
     public int getServiceID() { return serviceID; }
     public String getServiceName() { return serviceName; }
+    public String getCategoryName() { return categoryName; }
     public int getCategoryID() { return categoryID; }
     public int getCoordinatorID() { return coordinatorID; }
     public String getLocation() { return location; }

@@ -1,4 +1,3 @@
-// Updated AdminVolunteersView.java based on your request
 package admin.view;
 
 import admin.controller.AdminVolunteersController;
