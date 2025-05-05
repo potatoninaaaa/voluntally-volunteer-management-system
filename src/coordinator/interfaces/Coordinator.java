@@ -11,8 +11,13 @@ import java.util.List;
 
 public interface Coordinator extends Remote {
     List<ServiceModel> getCoordinatorServices(String email) throws RemoteException;
+
     List<String> getBeneficiaries(int serviceId) throws RemoteException;
+
     List<Volunteer> getVolunteersByCoordEmail(String coordEmail) throws RemoteException;
+
     boolean submitCompletionReport(CompletionReport report) throws RemoteException;
-    List<CompletionReport> getCoordinatorCompletionReports(String coordEmail) throws RemoteException;
+
+    public List<CompletionReport> getReportsByCoordinator(int coordinatorID) throws RemoteException;
+    int getCoordinatorIDByEmail(String coordEmail) throws RemoteException;
 }

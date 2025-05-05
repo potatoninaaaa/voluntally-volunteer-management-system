@@ -9,6 +9,7 @@ public class ServiceModel implements Serializable {
     private String serviceName;
     private int categoryID;
     private int coordinatorID;
+    private String categoryName;
     private String location;
     private String startDate;
     private String startTime;
@@ -17,13 +18,13 @@ public class ServiceModel implements Serializable {
     private String status;
     private List<String> beneficiaries;
 
-    public ServiceModel(int serviceId, String serviceName, int categoryID, int coordinatorID, String location,
+    public ServiceModel(int serviceId, String serviceName, String categoryName, int coordinatorID, String location,
                         String startDate, String startTime, String endDate, String endTime,
                         String status, List<String> beneficiaries) {
         this.serviceId = serviceId;
         this.serviceName = serviceName;
-        this.categoryID = categoryID;
         this.coordinatorID = coordinatorID;
+        this.categoryName = categoryName;
         this.location = location;
         this.startDate = startDate;
         this.startTime = startTime;
@@ -130,5 +131,7 @@ public class ServiceModel implements Serializable {
         this.categoryID = categoryID;
     }
 
-
+    public String getCategoryName() {
+        return categoryName;
+    }
 }

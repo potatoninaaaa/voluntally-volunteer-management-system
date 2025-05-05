@@ -32,34 +32,17 @@ public class CoordinatorHistoryReportController {
 
     private void loadReports() {
         try {
-            List<CompletionReport> completedReports = coordinator.getCoordinatorCompletionReports(coordEmail);
-            List<ServiceModel> services = new ArrayList<>();
+            int coordID = coordinator.getCoordinatorIDByEmail(coordEmail);
+            List<CompletionReport> completedReports = coordinator.getReportsByCoordinator(coordID);
 
-            for (CompletionReport report : completedReports) {
-                ServiceModel service = new ServiceModel(
-                        report.getServiceID(),
-                        report.getServiceName(),
-                        0, // categoryID (default to 0 or any valid int)
-                        0, // coordinatorID
-                        report.getLocation(),
-                        null, // startDate
-                        null, // startTime
-                        report.getEndDate(),
-                        report.getEndTime(),
-                        report.getServiceStatus(),
-                        new ArrayList<>() // beneficiaries (empty list)
-                );
-                services.add(service);
+            System.out.println("Loaded reports: " + completedReports.size());
+            coordinatorHistoryReportView.displayHistory(completedReports);
 
-                services.add(service);
-            }
-
-            coordinatorHistoryReportView.displayHistory(services);
         } catch (RemoteException e) {
             JOptionPane.showMessageDialog(null, "Failed to load reports: " + e.getMessage());
+            System.out.println(e.getMessage());
         }
     }
-
 
     private void setupNavigation() {
         coordinatorHistoryReportView.history.addActionListener(e -> {
@@ -69,13 +52,13 @@ public class CoordinatorHistoryReportController {
         coordinatorHistoryReportView.servicesLink.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 coordinatorHistoryReportView.dispose();
-                new CoordinatorServicesAssignedController(clientModel, serverIP);
+                CoordinatorServicesAssignedController c = new CoordinatorServicesAssignedController(clientModel, serverIP);
+                c.setCoordEmail(coordEmail);
             }
         });
 
         coordinatorHistoryReportView.logoutLink.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                coordinatorHistoryReportView.dispose();
                 int choice = JOptionPane.showConfirmDialog(
                         coordinatorHistoryReportView,
                         "Are you sure you want to log out?",

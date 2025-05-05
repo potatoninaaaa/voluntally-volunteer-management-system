@@ -84,17 +84,14 @@ public class CoordinatorServicesAssignedView extends JFrame {
         nav.setBackground(primaryGreen);
 
         servicesLink = new JButton("Services Assigned");
-        servicesLink.setForeground(primaryYellow);
-        servicesLink.setFont(new Font("Arial", Font.BOLD, 14));
+        styleHeaderButton(servicesLink, true);
 
         history = new JButton("History");
-        history.setForeground(primaryYellow);
-        history.setFont(new Font("Arial", Font.BOLD, 14));
-
+        styleHeaderButton(history, false);
 
         logoutLink = new JButton("Logout");
-        logoutLink.setForeground(Color.WHITE);
-        logoutLink.setFont(new Font("Arial", Font.BOLD, 14));
+        styleHeaderButton(logoutLink, false);
+
 
         nav.add(servicesLink);
         nav.add(history);
@@ -102,6 +99,16 @@ public class CoordinatorServicesAssignedView extends JFrame {
 
         header.add(nav, BorderLayout.EAST);
         return header;
+    }
+
+    private void styleHeaderButton(JButton button, boolean isActive) {
+        button.setFocusPainted(false);
+        button.setContentAreaFilled(false);
+        button.setBorderPainted(false);
+        button.setOpaque(false);
+        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        button.setFont(new Font("Arial", Font.BOLD, 14));
+        button.setForeground(isActive ? primaryYellow : Color.WHITE);
     }
 
     public void displayServices(List<ServiceModel> services) {
@@ -120,39 +127,43 @@ public class CoordinatorServicesAssignedView extends JFrame {
 
     private JPanel createServiceCard(ServiceModel service, int index) {
         JPanel card = new JPanel();
-        card.setBackground(new Color(167, 204, 153));
-        card.setLayout(new BorderLayout());
-        card.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
-        card.setMaximumSize(new Dimension(Integer.MAX_VALUE, 200));
+        card.setBackground(new Color(215, 232, 212)); // Soft green
+        card.setLayout(new BorderLayout(10, 10));
+        card.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(180, 200, 170), 1),
+                BorderFactory.createEmptyBorder(15, 15, 15, 15)
+        ));
+        card.setMaximumSize(new Dimension(Integer.MAX_VALUE, 230));
         card.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        // Header with title and status
+        // HEADER
         JPanel header = new JPanel(new BorderLayout());
         header.setOpaque(false);
 
         JLabel title = new JLabel(service.getServiceName());
         title.setFont(new Font("SansSerif", Font.BOLD, 20));
 
-        JLabel status = new JLabel(service.getServiceStatus());
-        status.setFont(new Font("SansSerif", Font.BOLD, 16));
-        status.setForeground(new Color(255, 255, 255));
-        status.setHorizontalAlignment(SwingConstants.RIGHT);
+        JLabel status = new JLabel(service.getServiceStatus().toUpperCase());
+        status.setOpaque(true);
+        status.setBackground(new Color(85, 160, 90)); // Green for "Completed"
+        status.setForeground(Color.WHITE);
+        status.setFont(new Font("SansSerif", Font.BOLD, 13));
+        status.setBorder(BorderFactory.createEmptyBorder(5, 10, 5, 10));
+        status.setHorizontalAlignment(SwingConstants.CENTER);
 
         header.add(title, BorderLayout.WEST);
         header.add(status, BorderLayout.EAST);
 
-        // Center info (location, date/time, category)
-        JPanel center = new JPanel();
-        center.setLayout(new GridLayout(2, 2, 10, 5));
-        center.setOpaque(false);
+        // CENTER
+        JPanel infoGrid = new JPanel(new GridLayout(3, 2, 10, 8));
+        infoGrid.setOpaque(false);
+        infoGrid.add(new JLabel("<html><b>Service ID:</b> " + service.getServiceID() + "</html>"));
+        infoGrid.add(new JLabel("<html><b>Category:</b> " + service.getCategoryName() + "</html>")); // Replace with category name if possible
+        infoGrid.add(new JLabel("<html><b>Location:</b> " + service.getLocation() + "</html>"));
+        infoGrid.add(new JLabel("<html><b>Start:</b> " + service.getStartDate() + " " + service.getStartTime() + "</html>"));
+        infoGrid.add(new JLabel("<html><b>End:</b> " + service.getEndDate() + " " + service.getEndTime() + "</html>"));
 
-        center.add(new JLabel("<html><b>Service ID:</b> " + service.getServiceID() + "</html>"));
-//        center.add(new JLabel("<html><b>Category:</b> " + service.getCategoryID() + "</html>")); // to fix.. to be category name.. to b e fix in the query
-        center.add(new JLabel("<html><b>Location:</b> " + service.getLocation() + "</html>"));
-        center.add(new JLabel("<html><b>Start:</b> " + service.getStartDate() + " " + service.getStartTime() + "</html>"));
-        center.add(new JLabel("<html><b>End:</b> " + service.getEndDate() + " " + service.getEndTime() + "</html>"));
-
-        // Beneficiaries list
+        // BENEFICIARIES
         JPanel beneficiariesPanel = new JPanel();
         beneficiariesPanel.setLayout(new BoxLayout(beneficiariesPanel, BoxLayout.Y_AXIS));
         beneficiariesPanel.setOpaque(false);
@@ -160,51 +171,44 @@ public class CoordinatorServicesAssignedView extends JFrame {
         beneficiariesPanel.add(new JLabel("<html><b>Beneficiaries:</b></html>"));
         int count = 1;
         for (String b : service.getBeneficiaries()) {
-            beneficiariesPanel.add(new JLabel(count++ + ". " + b));
+            beneficiariesPanel.add(new JLabel("  " + (count++) + ". " + b));
         }
 
-        // Buttons
+        // BUTTONS
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         buttonPanel.setOpaque(false);
 
         JButton volunteersBtn = new JButton("Volunteers");
         volunteersBtn.setBackground(new Color(255, 214, 80));
         volunteersBtn.setFocusPainted(false);
-
         volunteersBtn.setActionCommand(String.valueOf(index));
-        if (volunteersButtonListener != null) {
-            volunteersBtn.addActionListener(volunteersButtonListener);
-        }
-
+        if (volunteersButtonListener != null) volunteersBtn.addActionListener(volunteersButtonListener);
         volunteerButtons.add(volunteersBtn);
 
         JButton reportBtn = new JButton("Completion Report");
         reportBtn.setBackground(new Color(255, 214, 80));
         reportBtn.setFocusPainted(false);
-
-        reportBtn.setActionCommand(String.valueOf(index)); // Important for identifying which service
-        if (reportButtonListener != null) {
-            reportBtn.addActionListener(reportButtonListener);
-        }
-
+        reportBtn.setActionCommand(String.valueOf(index));
+        if (reportButtonListener != null) reportBtn.addActionListener(reportButtonListener);
         reportButtons.add(reportBtn);
 
         buttonPanel.add(volunteersBtn);
         buttonPanel.add(reportBtn);
 
-        // Add all sections to card
+        // COMBINED CENTER & FOOTER
+        JPanel contentArea = new JPanel(new BorderLayout());
+        contentArea.setOpaque(false);
+        contentArea.add(infoGrid, BorderLayout.NORTH);
+        contentArea.add(beneficiariesPanel, BorderLayout.CENTER);
+        contentArea.add(buttonPanel, BorderLayout.SOUTH);
+
+        // ASSEMBLE CARD
         card.add(header, BorderLayout.NORTH);
-        card.add(center, BorderLayout.CENTER);
-
-        JPanel bottom = new JPanel(new BorderLayout());
-        bottom.setOpaque(false);
-        bottom.add(beneficiariesPanel, BorderLayout.WEST);
-        bottom.add(buttonPanel, BorderLayout.EAST);
-
-        card.add(bottom, BorderLayout.SOUTH);
+        card.add(contentArea, BorderLayout.CENTER);
 
         return card;
     }
+
 
     public void setVolunteersButtonListener(ActionListener listener) {
         this.volunteersButtonListener = listener;

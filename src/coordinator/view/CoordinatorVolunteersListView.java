@@ -12,7 +12,7 @@ public class CoordinatorVolunteersListView extends JFrame {
     private JTextField searchField;
     private Color primaryGreen = new Color(71, 117, 76);
     private Color primaryYellow = new Color(255, 204, 0);
-    public JButton servicesLink, logoutLink;
+    public JButton servicesLink, logoutLink, history;
 
     public CoordinatorVolunteersListView() {
         setTitle("VolunTally");
@@ -98,18 +98,30 @@ public class CoordinatorVolunteersListView extends JFrame {
         nav.setBackground(primaryGreen);
 
         servicesLink = new JButton("Services Assigned");
-        servicesLink.setForeground(Color.WHITE);
-        servicesLink.setFont(new Font("Arial", Font.BOLD, 14));
+        styleHeaderButton(servicesLink, true);
+
+        history = new JButton("History");
+        styleHeaderButton(history, false);
 
         logoutLink = new JButton("Logout");
-        logoutLink.setForeground(Color.WHITE);
-        logoutLink.setFont(new Font("Arial", Font.BOLD, 14));
+        styleHeaderButton(logoutLink, false);
 
         nav.add(servicesLink);
+        nav.add(history);
         nav.add(Box.createHorizontalStrut(20));
         nav.add(logoutLink);
 
         header.add(nav, BorderLayout.EAST);
         return header;
+    }
+
+    private void styleHeaderButton(JButton button, boolean isActive) {
+        button.setFocusPainted(false);
+        button.setContentAreaFilled(false);
+        button.setBorderPainted(false);
+        button.setOpaque(false);
+        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        button.setFont(new Font("Arial", Font.BOLD, 14));
+        button.setForeground(isActive ? primaryYellow : Color.WHITE);
     }
 }

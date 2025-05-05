@@ -84,5 +84,7 @@ public class CompletionReport implements Serializable {
     public String getLocation() {
         return location;
     }
+
+    public void setServiceName(String serviceName){this.serviceName = serviceName;}
 }
 

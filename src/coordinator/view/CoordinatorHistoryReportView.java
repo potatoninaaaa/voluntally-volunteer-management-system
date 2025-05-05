@@ -1,11 +1,11 @@
 package coordinator.view;
 
+import coordinator.model.CompletionReport;
 import coordinator.model.ServiceModel;
 
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionListener;
-import java.util.ArrayList;
 import java.util.List;
 
 public class CoordinatorHistoryReportView extends JFrame {
@@ -67,16 +67,13 @@ public class CoordinatorHistoryReportView extends JFrame {
         nav.setBackground(primaryGreen);
 
         servicesLink = new JButton("Services Assigned");
-        servicesLink.setForeground(primaryYellow);
-        servicesLink.setFont(new Font("Arial", Font.BOLD, 14));
+        styleHeaderButton(servicesLink, false);
 
         history = new JButton("History");
-        history.setForeground(primaryYellow);
-        history.setFont(new Font("Arial", Font.BOLD, 14));
+        styleHeaderButton(history, true);
 
         logoutLink = new JButton("Logout");
-        logoutLink.setForeground(Color.WHITE);
-        logoutLink.setFont(new Font("Arial", Font.BOLD, 14));
+        styleHeaderButton(logoutLink, false);
 
         nav.add(servicesLink);
         nav.add(history);
@@ -86,10 +83,24 @@ public class CoordinatorHistoryReportView extends JFrame {
         return header;
     }
 
-    public void displayHistory(List<ServiceModel> completedServices) {
+    private void styleHeaderButton(JButton button, boolean isActive) {
+        button.setFocusPainted(false);
+        button.setContentAreaFilled(false);
+        button.setBorderPainted(false);
+        button.setOpaque(false);
+        button.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        button.setFont(new Font("Arial", Font.BOLD, 14));
+        button.setForeground(isActive ? primaryYellow : Color.WHITE);
+    }
+
+    public void displayHistory(List<CompletionReport> reports) {
         historyPanel.removeAll();
 
-        for (ServiceModel service : completedServices) {
+        for (CompletionReport report : reports) {
+            if ("Cancelled".equalsIgnoreCase(report.getServiceStatus())) {
+                continue;
+            }
+
             JPanel card = new JPanel();
             card.setBackground(cardGreen);
             card.setLayout(new BorderLayout());
@@ -97,10 +108,10 @@ public class CoordinatorHistoryReportView extends JFrame {
             card.setMaximumSize(new Dimension(Integer.MAX_VALUE, 200));
             card.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-            JLabel serviceTitle = new JLabel(service.getServiceName());
+            JLabel serviceTitle = new JLabel(report.getServiceName());
             serviceTitle.setFont(new Font("SansSerif", Font.BOLD, 20));
 
-            JLabel serviceStatus = new JLabel(service.getServiceStatus());
+            JLabel serviceStatus = new JLabel(report.getServiceStatus());
             serviceStatus.setFont(new Font("SansSerif", Font.BOLD, 16));
             serviceStatus.setForeground(Color.WHITE);
             serviceStatus.setHorizontalAlignment(SwingConstants.RIGHT);
@@ -110,25 +121,16 @@ public class CoordinatorHistoryReportView extends JFrame {
             header.add(serviceTitle, BorderLayout.WEST);
             header.add(serviceStatus, BorderLayout.EAST);
 
-            JPanel center = new JPanel(new GridLayout(2, 2, 10, 5));
+            JPanel center = new JPanel(new GridLayout(3, 2, 10, 5));
             center.setOpaque(false);
-            center.add(new JLabel("<html><b>Service ID:</b> " + service.getServiceID() + "</html>"));
-            center.add(new JLabel("<html><b>Location:</b> " + service.getLocation() + "</html>"));
-            center.add(new JLabel("<html><b>Start:</b> " + service.getStartDate() + " " + service.getStartTime() + "</html>"));
-            center.add(new JLabel("<html><b>End:</b> " + service.getEndDate() + " " + service.getEndTime() + "</html>"));
-
-            JPanel bottom = new JPanel();
-            bottom.setOpaque(false);
-            bottom.setLayout(new BoxLayout(bottom, BoxLayout.Y_AXIS));
-            bottom.add(new JLabel("<html><b>Beneficiaries:</b></html>"));
-            int count = 1;
-            for (String b : service.getBeneficiaries()) {
-                bottom.add(new JLabel(count++ + ". " + b));
-            }
+            center.add(new JLabel("<html><b>Service ID:</b> " + report.getServiceID() + "</html>"));
+            center.add(new JLabel("<html><b>Location:</b> " + report.getLocation() + "</html>"));
+            center.add(new JLabel("<html><b>End Date:</b> " + report.getEndDate() + "</html>"));
+            center.add(new JLabel("<html><b>End Time:</b> " + report.getEndTime() + "</html>"));
+            center.add(new JLabel("<html><b>Feedback:</b> " + report.getFeedback() + "</html>"));
 
             card.add(header, BorderLayout.NORTH);
             card.add(center, BorderLayout.CENTER);
-            card.add(bottom, BorderLayout.SOUTH);
 
             historyPanel.add(card);
             historyPanel.add(Box.createRigidArea(new Dimension(0, 20)));
@@ -137,6 +139,7 @@ public class CoordinatorHistoryReportView extends JFrame {
         historyPanel.revalidate();
         historyPanel.repaint();
     }
+
 
     public JComboBox<String> getSortCategoryCombo() {
         return sortCategoryCombo;

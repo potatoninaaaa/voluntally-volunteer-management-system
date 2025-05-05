@@ -49,7 +49,7 @@ public class CoordinatorCompletionReportController {
                 reportView.serviceIDField.setText(String.valueOf(selectedService.getServiceID()));
                 reportView.serviceNameField.setText(selectedService.getServiceName());
                 reportView.coordinatorIDField.setText(String.valueOf(selectedService.getCoordinatorID()));
-                reportView.categoryIDField.setText(String.valueOf(selectedService.getCategoryID())); //should be category name!!
+                reportView.categoryNameField.setText(selectedService.getCategoryName());
                 reportView.endDateField.setText(selectedService.getEndDate());
                 reportView.endTimeField.setText(selectedService.getEndTime());
                 reportView.feedbackArea.setText("Feedback (maximum of 30 words)");

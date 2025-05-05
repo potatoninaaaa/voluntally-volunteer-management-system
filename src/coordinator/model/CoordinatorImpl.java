@@ -22,7 +22,10 @@ public class CoordinatorImpl extends UnicastRemoteObject implements Coordinator 
     @Override
     public List<ServiceModel> getCoordinatorServices(String email) throws RemoteException {
         List<ServiceModel> services = new ArrayList<>();
-        String query = "SELECT s.* FROM services s JOIN coordinator c ON s.coordinatorID = c.coordinatorID WHERE c.coordEmail = ?";
+        String query = "SELECT s.*, cat.categoryName FROM services s " +
+                "JOIN coordinator c ON s.coordinatorID = c.coordinatorID " +
+                "JOIN category cat ON s.categoryID = cat.categoryID " +
+                "WHERE c.coordEmail = ?";
         try (PreparedStatement stmt = connection.prepareStatement(query)) {
             stmt.setString(1, email);
             ResultSet rs = stmt.executeQuery();
@@ -30,7 +33,7 @@ public class CoordinatorImpl extends UnicastRemoteObject implements Coordinator 
                 services.add(new ServiceModel(
                         rs.getInt("serviceID"),
                         rs.getString("serviceName"),
-                        rs.getInt("categoryID"),
+                        rs.getString("categoryName"),
                         rs.getInt("coordinatorID"),
                         rs.getString("location"),
                         rs.getString("startDate"),
@@ -45,6 +48,7 @@ public class CoordinatorImpl extends UnicastRemoteObject implements Coordinator 
         }
         return services;
     }
+
 
     public List<String> getBeneficiaries(int serviceId) {
         List<String> beneficiaries = new ArrayList<>();
@@ -147,33 +151,70 @@ public class CoordinatorImpl extends UnicastRemoteObject implements Coordinator 
         }
     }
 
-    @Override
-    public List<CompletionReport> getCoordinatorCompletionReports(String coordEmail) throws RemoteException {
-            List<CompletionReport> reportList = new ArrayList<>();
-            String query = "SELECT CR.reportID, CR.serviceID, CR.coordinatorID, CR.serviceStatus, " +
-                    "CR.endDate, CR.endTime, CR.feedback " +
-                    "FROM COMPLETIONREPORT CR " +
-                    "JOIN SERVICES S ON CR.serviceID = S.serviceID " +
-                    "JOIN COORDINATOR C ON S.coordinatorID = C.coordinatorID " +
-                    "WHERE C.coordEmail = ?";
+    public List<CompletionReport> getReportsByCoordinator(int coordinatorID) {
+        List<CompletionReport> reports = new ArrayList<>();
+        String sql = """
+                    SELECT 
+                        c.reportID, 
+                        c.serviceID, 
+                        s.serviceName, 
+                        c.coordinatorID, 
+                        c.serviceStatus, 
+                        s.location, 
+                        c.endDate, 
+                        c.endTime, 
+                        c.feedback
+                    FROM COMPLREP c
+                    JOIN SERVICES s ON c.serviceID = s.serviceID
+                    WHERE c.coordinatorID = ?
+                """;
 
-            try (PreparedStatement statement = connection.prepareStatement(query)) {
-                statement.setString(1, coordEmail);
-                ResultSet rs = statement.executeQuery();
-                while (rs.next()) {
-                    CompletionReport report = new CompletionReport();
-                    report.setReportID(rs.getInt("reportID"));
-                    report.setServiceID(rs.getInt("serviceID"));
-                    report.setCoordinatorID(rs.getInt("coordinatorID"));
-                    report.setServiceStatus(rs.getString("serviceStatus"));
-                    report.setEndDate(rs.getString("endDate"));
-                    report.setEndTime(rs.getString("endTime"));
-                    report.setFeedback(rs.getString("feedback"));
-                    reportList.add(report);
-                }
-            } catch (SQLException e) {
-                e.printStackTrace();
+        try {
+            PreparedStatement stmt = connection.prepareStatement(sql);
+            stmt.setInt(1, coordinatorID);
+            ResultSet rs = stmt.executeQuery();
+
+            while (rs.next()) {
+                CompletionReport report = new CompletionReport();
+                report.setReportID(rs.getInt("reportID"));
+                report.setServiceID(rs.getInt("serviceID"));
+                report.setServiceName(rs.getString("serviceName"));
+                report.setCoordinatorID(rs.getInt("coordinatorID"));
+                report.setServiceStatus(rs.getString("serviceStatus"));
+                report.setLocation(rs.getString("location"));
+                report.setEndDate(rs.getString("endDate"));
+                report.setEndTime(rs.getString("endTime"));
+                report.setFeedback(rs.getString("feedback"));
+
+                reports.add(report);
             }
-            return reportList;
+
+        } catch (SQLException e) {
+            e.printStackTrace(); // Replace with logging in production
         }
+
+        return reports;
     }
+
+    @Override
+    public int getCoordinatorIDByEmail(String coordEmail) throws RemoteException {
+        int coordID = -1;
+        String sql = "SELECT coordinatorID FROM COORDINATOR WHERE coordEmail = ?";
+
+        try {
+            PreparedStatement stmt = connection.prepareStatement(sql);
+
+            stmt.setString(1, coordEmail);
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                coordID = rs.getInt("coordinatorID");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return coordID;
+    }
+}
+
+

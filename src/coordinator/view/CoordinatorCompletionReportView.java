@@ -6,7 +6,7 @@ import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 
 public class CoordinatorCompletionReportView extends JFrame {
-    public JTextField serviceIDField, coordinatorIDField, serviceNameField, categoryIDField;
+    public JTextField serviceIDField, coordinatorIDField, serviceNameField, categoryNameField;
     public JComboBox<String> statusComboBox;
     public JTextField endDateField, endTimeField;
     public JTextArea feedbackArea;
@@ -47,8 +47,8 @@ public class CoordinatorCompletionReportView extends JFrame {
         addLabel("Service Name", 250, 220);
         serviceNameField = addTextField(250, 245, false);
 
-        addLabel("CategoryID", 480, 220);
-        categoryIDField = addTextField(480, 245, false);
+        addLabel("CategoryName", 480, 220);
+        categoryNameField = addTextField(480, 245, false);
 
         addLabel("Service Status", 250, 290);
 

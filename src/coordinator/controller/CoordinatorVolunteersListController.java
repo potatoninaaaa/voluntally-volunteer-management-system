@@ -46,6 +46,11 @@ public class CoordinatorVolunteersListController {
                 new CoordinatorLoginController(clientModel, serverIP);
             }
         });
+
+        volunteersListView.history.addActionListener(e -> {
+            volunteersListView.dispose();
+            new CoordinatorHistoryReportController(clientModel, serverIP, coordEmail);
+        });
     }
 
 //        // Set up search button action
