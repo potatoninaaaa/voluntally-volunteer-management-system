@@ -37,7 +37,7 @@ public class VolunteerRegisterController {
                 String name = view.nameField.getText().trim();
                 String contact = view.contactField.getText().trim();
                 String ageText = view.ageField.getText().trim();
-                String gender = view.genderField.getText().trim();
+                String gender = view.genderComboBox.getSelectedItem().toString().trim();
                 String address = view.addressField.getText().trim();
                 String password = new String(view.passwordField.getPassword());
 
@@ -57,14 +57,6 @@ public class VolunteerRegisterController {
                     JOptionPane.showMessageDialog(view, "Age must be 60 below.");
                     return;
                 }
-
-                //gender validation
-                gender = gender.trim();
-                if (!gender.equalsIgnoreCase("Male") && !gender.equalsIgnoreCase("Female") && !gender.equalsIgnoreCase("Other")) {
-                    JOptionPane.showMessageDialog(view, "Gender must be Male, Female, or Other.", "Error", JOptionPane.ERROR_MESSAGE);
-                    return;
-                }
-                gender = capitalizeFirstLetter(gender);
 
                 boolean isRegistered = stub.registerVolunteer(name, contact, age, gender, address, password);
 

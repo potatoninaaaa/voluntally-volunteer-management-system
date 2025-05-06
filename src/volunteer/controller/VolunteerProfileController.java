@@ -55,12 +55,7 @@ import volunteer.interfaces.VolunteerLogin;
                         return;
                     }
 
-                    // gender validation
                     String gender = volunteerProfileView.getGender();
-                    if (!gender.equals("Male") && !gender.equals("Female") && !gender.equals("Other")) {
-                        JOptionPane.showMessageDialog(volunteerProfileView, "Invalid gender. Please enter Male, Female, or Other.");
-                        return;
-                    }
 
                     // Compare new values with currentVolunteer
                     boolean hasChanges = false;

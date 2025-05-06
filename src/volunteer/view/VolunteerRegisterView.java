@@ -4,9 +4,11 @@ import javax.swing.*;
 import java.awt.*;
 
 public class VolunteerRegisterView extends JFrame {
-    public JTextField nameField, contactField, ageField, genderField, addressField;
+    public JTextField nameField, contactField, ageField, addressField;
     public JPasswordField passwordField;
     public JButton joinButton, alreadyVolunteerButton;
+    public JComboBox<String> genderComboBox;
+
 
     public VolunteerRegisterView() {
         setTitle("Join VolunTally - Volunteer Registration");
@@ -60,10 +62,11 @@ public class VolunteerRegisterView extends JFrame {
         ageField.setBounds(500, 210, 300, 45);
         add(ageField);
 
-        genderField = new JTextField();
-        genderField.setBorder(BorderFactory.createTitledBorder("Gender"));
-        genderField.setBounds(500, 265, 300, 45);
-        add(genderField);
+        String[] genderOption = {"Female", "Male", "Other"};
+        genderComboBox = new JComboBox<>(genderOption);
+        genderComboBox.setBorder(BorderFactory.createTitledBorder("Gender"));
+        genderComboBox.setBounds(500, 265, 300, 45);
+        add(genderComboBox);
 
         addressField = new JTextField();
         addressField.setBorder(BorderFactory.createTitledBorder("Address"));

@@ -7,7 +7,8 @@ import java.awt.*;
 import java.rmi.RemoteException;
 
 public class VolunteerProfileView extends JFrame {
-    private JTextField txtAge, txtGender, txtEmail, txtAddress;
+    private JTextField txtAge, txtEmail, txtAddress;
+    private JComboBox<String> genderComboBox;
     private JButton btnSaveChanges, btnDeleteAccount, btnServices, btnManage, btnProfile, toggleButton, bottomLogoutButton;
     private JPasswordField passwordField;
     private ImageIcon rawShow, rawHide, showIcon, hideIcon;
@@ -95,7 +96,9 @@ public class VolunteerProfileView extends JFrame {
 
         // Form Fields
         txtAge = new JTextField(String.valueOf(volunteer.getAge()), 10);
-        txtGender = new JTextField(volunteer.getGender(), 10);
+        String[] genderOptions = {"Female", "Male", "Other"};
+        genderComboBox = new JComboBox<>(genderOptions);
+        genderComboBox.setSelectedItem(volunteer.getGender());
         txtEmail = new JTextField(volunteer.getContactInfo(), 20);
         txtAddress = new JTextField(volunteer.getAddress(), 20);
 
@@ -137,7 +140,7 @@ public class VolunteerProfileView extends JFrame {
         gbc.gridwidth = 1;
         mainPanel.add(txtAge, gbc);
         gbc.gridx = 2;
-        mainPanel.add(txtGender, gbc);
+        mainPanel.add(genderComboBox, gbc);
 
         gbc.gridx = 1;
         gbc.gridy = 2;
@@ -194,7 +197,7 @@ public class VolunteerProfileView extends JFrame {
     }
 
     public String getGender() {
-        return txtGender.getText();
+        return (String) genderComboBox.getSelectedItem();
     }
 
     public String getEmail() {
@@ -240,4 +243,5 @@ public class VolunteerProfileView extends JFrame {
     public JButton getBottomLogoutButton() {
         return bottomLogoutButton;
     }
+
 }
