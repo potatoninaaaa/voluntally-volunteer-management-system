@@ -96,10 +96,10 @@ public class AdminCoordinatorsView extends JFrame {
 
         add(actionPanel, BorderLayout.CENTER);
 
-        String[] columns = {"Coordinator ID", "Coordinator Name", "Action"};
+        String[] columns = {"Coordinator ID", "Coordinator Name", "Coordinator Email", "Coordinator Password", "Action"};
         tableModel = new DefaultTableModel(columns, 0) {
             public boolean isCellEditable(int row, int column) {
-                return column == 2;
+                return column == 4;
             }
         };
 
@@ -111,8 +111,11 @@ public class AdminCoordinatorsView extends JFrame {
         coordinatorTable.getColumn("Action").setCellEditor(new ButtonEditor(new JCheckBox(), controller));
         DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer();
         centerRenderer.setHorizontalAlignment(JLabel.CENTER);
-        coordinatorTable.getColumnModel().getColumn(1).setCellRenderer(centerRenderer);
         coordinatorTable.getColumnModel().getColumn(0).setCellRenderer(centerRenderer);
+        coordinatorTable.getColumnModel().getColumn(1).setCellRenderer(centerRenderer);
+        coordinatorTable.getColumnModel().getColumn(2).setCellRenderer(centerRenderer);
+        coordinatorTable.getColumnModel().getColumn(3).setCellRenderer(centerRenderer);
+
 
         JScrollPane scrollPane = new JScrollPane(coordinatorTable);
         scrollPane.setBorder(BorderFactory.createEmptyBorder(10, 20, 20, 20));
@@ -143,11 +146,13 @@ public class AdminCoordinatorsView extends JFrame {
     public JButton getVolunteersButton() { return volunteersButton; }
     public JButton getReportButton() {return reportButton; }
     public void loadCoordinators(List<Coordinators> coordinatorsList) {
-        tableModel.setRowCount(0);
+        tableModel.setRowCount(0); // Clear existing rows
         for (Coordinators coordinator : coordinatorsList) {
             Object[] rowData = {
                     coordinator.getCoordinatorID(),
                     coordinator.getCoordinatorName(),
+                    coordinator.getCoordEmail(),
+                    coordinator.getCoordPassword(),
                     "View Details"
             };
             tableModel.addRow(rowData);

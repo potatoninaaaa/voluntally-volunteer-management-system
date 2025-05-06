@@ -117,7 +117,7 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
     @Override
     public List<Coordinators> getCoordinators() throws RemoteException {
         List<Coordinators> listOfCoordinators = new ArrayList<>();
-        String query = "SELECT coordinatorID, coordinatorName FROM coordinator";
+        String query = "SELECT coordinatorID, coordinatorName, coordEmail, coordPassword FROM coordinator";
 
         try (Connection connection = MySQLConnection.getConnection();
              PreparedStatement preparedStatement = connection.prepareStatement(query);
@@ -126,7 +126,9 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
             while (rs.next()) {
                 Coordinators coordinators = new Coordinators(
                         rs.getInt("coordinatorID"),
-                        rs.getString("coordinatorName"));
+                        rs.getString("coordinatorName"),
+                        rs.getString("coordEmail"),
+                        rs.getString("coordPassword"));
                 listOfCoordinators.add(coordinators);
             }
             logs.logEvent("Admin","Successful Retrieval Coordinator List","Retrieved list of coordinators.");
