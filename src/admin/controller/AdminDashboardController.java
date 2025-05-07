@@ -5,6 +5,8 @@ import admin.view.AdminCategoryListView;
 import admin.view.AdminCreateCategoryView;
 import admin.view.AdminDashboardView;
 import connection.ClientModel;
+import connection.RoleSelectionController;
+import volunteer.controller.VolunteerLoginController;
 
 import javax.swing.*;
 
@@ -37,6 +39,20 @@ public class AdminDashboardController {
         adminDashboardView.getCategoryButton().addActionListener(e -> showCategories());
         adminDashboardView.getReportButton().addActionListener(e -> showReports());
         adminDashboardView.getSearchField().addActionListener(e -> searchServices());
+        adminDashboardView.getLogoutButton().addActionListener(e -> {
+            int choice = JOptionPane.showConfirmDialog(
+                    adminDashboardView,
+                    "Are you sure you want to log out?",
+                    "Confirm Logout",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.QUESTION_MESSAGE
+            );
+
+            if (choice == JOptionPane.YES_OPTION) {
+                adminDashboardView.dispose();
+                new RoleSelectionController(clientModel, serverIP);
+            }
+        });
     }
 
     private void createService() {

@@ -9,7 +9,7 @@ public class AdminDashboardView extends JFrame {
     private JTable serviceTable;
     private DefaultTableModel tableModel;
     private JTextField searchField;
-    private JButton createServiceBtn, createCategoryBtn;
+    private JButton createServiceBtn, createCategoryBtn, logoutButton;
     private JButton servicesButton, volunteersButton, coordinatorsButton, categoryButton, reportButton;
 
     public AdminDashboardView() {
@@ -75,11 +75,17 @@ public class AdminDashboardView extends JFrame {
         createCategoryBtn.setBackground(new Color(63, 94, 56));
         createCategoryBtn.setForeground(Color.WHITE);
 
+        logoutButton = new JButton("Logout");
+        logoutButton.setBackground(new Color(128, 0, 0)); // dark red
+        logoutButton.setForeground(Color.WHITE);
+
+
         actionPanel.add(sortLabel);
         actionPanel.add(searchField);
         actionPanel.add(searchBtn);
         actionPanel.add(createServiceBtn);
         actionPanel.add(createCategoryBtn);
+        actionPanel.add(logoutButton);
 
         // ── Table Panel ──
         String[] columns = {
@@ -140,4 +146,7 @@ public class AdminDashboardView extends JFrame {
         tableModel.setRowCount(0);
         data.forEach(tableModel::addRow);
     }
+
+    public JButton getLogoutButton() { return logoutButton; }
+
 }
