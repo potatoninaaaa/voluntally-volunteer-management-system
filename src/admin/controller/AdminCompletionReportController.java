@@ -46,25 +46,42 @@ public class AdminCompletionReportController {
             }).collect(Collectors.toList());
             view.setData(rows);
         } catch (RemoteException e) {
-            JOptionPane.showMessageDialog(view,
-                    "Error loading reports:\n" + e.getMessage(),
-                    "Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(
+                    view, "Error loading reports:\n" + e.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE
+            );
         }
     }
 
     private void initListeners() {
-        view.getBackButton().addActionListener(e -> {
+        view.getServicesButton().addActionListener(e -> {
             view.dispose();
             new AdminDashboardController(clientModel, serverIP);
+        });
+        view.getVolunteersButton().addActionListener(e -> {
+            view.dispose();
+            new AdminVolunteersController(clientModel, serverIP);
+        });
+        view.getCoordinatorsButton().addActionListener(e -> {
+            view.dispose();
+            new AdminCoordinatorsController(clientModel, serverIP);
+        });
+        view.getCategoryButton().addActionListener(e -> {
+            view.dispose();
+            new AdminCategoryListController(clientModel, serverIP);
+        });
+        view.getReportButton().addActionListener(e -> {
+            view.dispose();
+            new AdminCompletionReportController(clientModel, serverIP);
         });
 
         view.getSearchField().getDocument().addDocumentListener(new DocumentListener() {
             void update() {
-                String text = view.getSearchField().getText();
+                String txt = view.getSearchField().getText();
                 sorter.setRowFilter(
-                        text.trim().isEmpty()
+                        txt.trim().isEmpty()
                                 ? null
-                                : RowFilter.regexFilter("(?i)" + text)
+                                : RowFilter.regexFilter("(?i)" + txt)
                 );
             }
             public void insertUpdate(DocumentEvent e) { update(); }
