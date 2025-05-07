@@ -36,7 +36,7 @@ public class AdminDashboardController {
         adminDashboardView.getCoordinatorsButton().addActionListener(e -> showCoordinators());
         adminDashboardView.getCategoryButton().addActionListener(e -> showCategories());
         adminDashboardView.getReportButton().addActionListener(e -> showReports());
-        adminDashboardView.getSearchField().addActionListener(e -> searchServices());
+        //adminDashboardView.getSearchField().addActionListener(e -> searchServices());
     }
 
     private void createService() {
@@ -73,7 +73,7 @@ public class AdminDashboardController {
         new AdminCompletionReportController(clientModel, serverIP);
     }
 
-    private void searchServices() {
+    /** private void searchServices() {
         String keyword = adminDashboardView.getSearchField().getText();
         if (keyword.isEmpty()) {
             JOptionPane.showMessageDialog(adminDashboardView, "Please enter a search term.");
@@ -82,5 +82,5 @@ public class AdminDashboardController {
             // You would normally call a service/model class to search and update the table here
             //simulateSearchResults(keyword);
         }
-    }
+    }*/
 }
