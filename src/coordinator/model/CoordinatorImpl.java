@@ -100,7 +100,6 @@ public class CoordinatorImpl extends UnicastRemoteObject implements Coordinator 
     @Override
     public boolean submitCompletionReport(CompletionReport report) throws RemoteException {
         PreparedStatement insertStmt = null;
-        PreparedStatement updateStmt = null;
         ResultSet rs = null;
 
         try {
@@ -119,23 +118,13 @@ public class CoordinatorImpl extends UnicastRemoteObject implements Coordinator 
             insertStmt.setInt(2, report.getServiceID());
             insertStmt.setInt(3, report.getCoordinatorID());
             insertStmt.setString(4, report.getServiceStatus());
-            insertStmt.setString(5, report.getEndDate()); // Assuming format "yyyy-MM-dd"
-            insertStmt.setString(6, report.getEndTime()); // Assuming format "HH:mm:ss"
+            insertStmt.setString(5, report.getEndDate());
+            insertStmt.setString(6, report.getEndTime());
             insertStmt.setString(7, report.getFeedback());
 
             int insertResult = insertStmt.executeUpdate();
 
-            // Update the SERVICES table with status, end date, and end time
-            String updateSQL = "UPDATE SERVICES SET serviceStatus = ?, endDate = ?, endTime = ? WHERE serviceID = ?";
-            updateStmt = connection.prepareStatement(updateSQL);
-            updateStmt.setString(1, report.getServiceStatus());
-            updateStmt.setString(2, report.getEndDate());
-            updateStmt.setString(3, report.getEndTime());
-            updateStmt.setInt(4, report.getServiceID());
-
-            int updateResult = updateStmt.executeUpdate();
-
-            return insertResult > 0 && updateResult > 0;
+            return insertResult > 0;
 
         } catch (SQLException e) {
             e.printStackTrace();
@@ -144,12 +133,12 @@ public class CoordinatorImpl extends UnicastRemoteObject implements Coordinator 
             try {
                 if (rs != null) rs.close();
                 if (insertStmt != null) insertStmt.close();
-                if (updateStmt != null) updateStmt.close();
             } catch (SQLException e) {
                 e.printStackTrace();
             }
         }
     }
+
 
     public List<CompletionReport> getReportsByCoordinator(int coordinatorID) {
         List<CompletionReport> reports = new ArrayList<>();
@@ -215,6 +204,20 @@ public class CoordinatorImpl extends UnicastRemoteObject implements Coordinator 
         }
         return coordID;
     }
+
+    @Override
+    public boolean doesCompletionReportExist(int serviceID) throws RemoteException {
+        String query = "SELECT 1 FROM COMPLREP WHERE serviceID = ?";
+        try (PreparedStatement stmt = connection.prepareStatement(query)) {
+            stmt.setInt(1, serviceID);
+            ResultSet rs = stmt.executeQuery();
+            return rs.next();
+        } catch (SQLException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
 }
 
 

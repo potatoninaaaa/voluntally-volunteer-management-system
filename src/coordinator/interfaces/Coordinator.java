@@ -18,6 +18,7 @@ public interface Coordinator extends Remote {
 
     boolean submitCompletionReport(CompletionReport report) throws RemoteException;
 
-    public List<CompletionReport> getReportsByCoordinator(int coordinatorID) throws RemoteException;
+    List<CompletionReport> getReportsByCoordinator(int coordinatorID) throws RemoteException;
     int getCoordinatorIDByEmail(String coordEmail) throws RemoteException;
+    boolean doesCompletionReportExist(int serviceID) throws RemoteException;
 }
