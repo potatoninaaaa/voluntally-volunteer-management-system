@@ -9,15 +9,21 @@ import java.util.List;
 public class AdminCreateServiceController {
     private AdminCreateServiceView view;
     private ClientModel clientModel;
+    private Runnable onSuccessCallback;
 
-    public AdminCreateServiceController(ClientModel clientModel) {
+    public AdminCreateServiceController(ClientModel clientModel, Runnable onSuccessCallback) {
         this.clientModel = clientModel;
         this.view = new AdminCreateServiceView(null);
+        this.onSuccessCallback = onSuccessCallback;
 
         view.getSubmitBtn().addActionListener(e -> createService());
         view.getCancelBtn().addActionListener(e -> view.dispose());
 
         loadCategories();
+    }
+
+    public AdminCreateServiceController(ClientModel clientModel) {
+        this(clientModel, null);
     }
 
     private void loadCategories() {
@@ -51,6 +57,11 @@ public class AdminCreateServiceController {
                 JOptionPane.showMessageDialog(view,
                         "Service created successfully",
                         "Success", JOptionPane.INFORMATION_MESSAGE);
+
+                if (onSuccessCallback != null) {
+                    onSuccessCallback.run();
+                }
+
                 view.dispose();
             } else {
                 JOptionPane.showMessageDialog(view,

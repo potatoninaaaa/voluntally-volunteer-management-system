@@ -111,6 +111,6 @@ public class AdminServicesController {
     }
 
     private void showCreateServiceDialog() {
-        new AdminCreateServiceController(clientModel);
+        new AdminCreateServiceController(clientModel, this::loadServices);
     }
 }

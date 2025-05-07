@@ -31,19 +31,16 @@ public class AdminDashboardController {
     private void initController() {
         adminDashboardView.getCreateServiceBtn().addActionListener(e -> createService());
         adminDashboardView.getCreateCategoryBtn().addActionListener(e -> createCategory());
-
         adminDashboardView.getServicesButton().addActionListener(e -> showServices());
         adminDashboardView.getVolunteersButton().addActionListener(e -> showVolunteers());
         adminDashboardView.getCoordinatorsButton().addActionListener(e -> showCoordinators());
         adminDashboardView.getCategoryButton().addActionListener(e -> showCategories());
         adminDashboardView.getReportButton().addActionListener(e -> showReports());
-
-        //adminDashboardView.getSearchField().addActionListener(e -> searchService());
+        adminDashboardView.getSearchField().addActionListener(e -> searchServices());
     }
 
     private void createService() {
-        JOptionPane.showMessageDialog(adminDashboardView, "Create Service button clicked!");
-        // TO DO:  AUDREY
+        new AdminCreateServiceController(clientModel);
     }
 
     private void createCategory() {
@@ -52,8 +49,8 @@ public class AdminDashboardController {
     }
 
     private void showServices() {
-        JOptionPane.showMessageDialog(adminDashboardView, "You are already in the Services!");
-        // // TO DO:  JAS
+        adminDashboardView.dispose();
+        new AdminServicesController(clientModel);
     }
 
     private void showVolunteers() {
@@ -76,16 +73,14 @@ public class AdminDashboardController {
         new AdminCompletionReportController(clientModel, serverIP);
     }
 
-    //TO IMPLEMENT THE SEARCH FUNCTION PROPERLY
-    // TO DO:  AUDREY
-//    private void searchService() {
-//        String keyword = adminDashboardView.getSearchField().getText();
-//        if (keyword.isEmpty()) {
-//            JOptionPane.showMessageDialog(adminDashboardView, "Please enter a search term.");
-//        } else {
-//            JOptionPane.showMessageDialog(adminDashboardView, "Searching for: " + keyword);
-//            // You would normally call a service/model class to search and update the table here
-//            simulateSearchResults(keyword);
-//        }
-//    }
+    private void searchServices() {
+        String keyword = adminDashboardView.getSearchField().getText();
+        if (keyword.isEmpty()) {
+            JOptionPane.showMessageDialog(adminDashboardView, "Please enter a search term.");
+        } else {
+            JOptionPane.showMessageDialog(adminDashboardView, "Searching for: " + keyword);
+            // You would normally call a service/model class to search and update the table here
+            //simulateSearchResults(keyword);
+        }
+    }
 }

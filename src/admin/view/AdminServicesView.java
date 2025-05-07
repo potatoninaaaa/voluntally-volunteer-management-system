@@ -20,27 +20,22 @@ public class AdminServicesView extends JFrame {
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setLocationRelativeTo(null);
 
-        // Header Panel (consistent with other views)
         JPanel headerPanel = createHeaderPanel();
         add(headerPanel, BorderLayout.NORTH);
 
-        // Action Panel
         JPanel actionPanel = new JPanel(new BorderLayout());
         actionPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
 
-        // Sort components
         String[] sortOptions = {"Service ID", "Name", "Category", "Status"};
         sortComboBox = new JComboBox<>(sortOptions);
 
-        // Search components
         searchField = new JTextField(20);
         searchBtn = new JButton("Search");
 
-        // Create Service button
         createServiceBtn = new JButton("Create New Service");
 
-        // Table setup
         String[] columns = {"ID", "Service Name", "Category", "Location", "Start Date", "End Date", "Status"};
+
         tableModel = new DefaultTableModel(columns, 0) {
             @Override public boolean isCellEditable(int row, int column) {
                 return false;
@@ -58,7 +53,6 @@ public class AdminServicesView extends JFrame {
         panel.setBackground(new Color(63, 94, 56));
         panel.setPreferredSize(new Dimension(1100, 70));
 
-        // Branding (same as other views)
         JPanel branding = new JPanel();
         branding.setBackground(new Color(63, 94, 56));
         branding.setLayout(new BoxLayout(branding, BoxLayout.Y_AXIS));
