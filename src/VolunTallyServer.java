@@ -10,17 +10,8 @@ public class VolunTallyServer {
         SwingUtilities.invokeLater(() -> {
             ServerModel serverModel = new ServerModel();
             ServerView serverView = new ServerView();
-
-            try {
-                LogManager logs = new LogManager(
-                        serverView,
-                        "jdbc:mysql://localhost:3306/voluntally",
-                        "root", ""
-                );
-                new ServerController(serverModel, serverView, logs);
-            } catch (SQLException e) {
-                e.printStackTrace();
-            }
+            LogManager logs = new LogManager(serverView);
+            new ServerController(serverModel, serverView, logs);
         });
     }
 }
