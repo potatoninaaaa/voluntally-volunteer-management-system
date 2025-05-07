@@ -47,6 +47,11 @@ public class VolunteerRegisterController {
                     return;
                 }
 
+                if (password.length() <= 8) {
+                    JOptionPane.showMessageDialog(view, "Password must be more than 8 characters.", "Error", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+
                 //age validation
                 int age = Integer.parseInt(ageText);
                 if (age < 18) {
