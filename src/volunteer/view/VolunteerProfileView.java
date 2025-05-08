@@ -3,8 +3,9 @@ package volunteer.view;
 import volunteer.model.Volunteer;
 
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.border.LineBorder;
 import java.awt.*;
-import java.rmi.RemoteException;
 
 public class VolunteerProfileView extends JFrame {
     private JTextField txtAge, txtEmail, txtAddress;
@@ -51,7 +52,6 @@ public class VolunteerProfileView extends JFrame {
             btn.setFont(new Font("SansSerif", Font.BOLD, 14));
             btn.setForeground(Color.WHITE);
         }
-        btnProfile.setForeground(new Color(255, 215, 0)); // highlight Manage
         navButtons.add(btnServices);
         navButtons.add(btnManage);
         navButtons.add(btnProfile);
@@ -59,189 +59,127 @@ public class VolunteerProfileView extends JFrame {
         add(navBar, BorderLayout.NORTH);
 
         // Main Content
-        JPanel mainPanel = new JPanel(new GridBagLayout());
+        JPanel mainPanel = new JPanel(null);
         mainPanel.setBackground(Color.WHITE);
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(10, 20, 10, 20);
 
         // Profile image
         JLabel profilePic = new JLabel();
-        ImageIcon originalIcon = new ImageIcon(getClass().getResource("/images/profile_placeholder.png"));
-        Image image = originalIcon.getImage().getScaledInstance(100, 100, Image.SCALE_SMOOTH);
+        ImageIcon originalIcon = new ImageIcon(getClass().getResource("/images/profile_user.png"));
+        Image image = originalIcon.getImage().getScaledInstance(120, 120, Image.SCALE_SMOOTH);
         profilePic.setIcon(new ImageIcon(image));
-        profilePic.setPreferredSize(new Dimension(100, 100));
-        profilePic.setBorder(BorderFactory.createLineBorder(new Color(87, 120, 82), 2));
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.gridheight = 2;
-        mainPanel.add(profilePic, gbc);
+        profilePic.setBounds(130, 50, 120, 120);
+        mainPanel.add(profilePic);
 
         // Name and ID
-        JPanel namePanel = new JPanel();
-        namePanel.setLayout(new BoxLayout(namePanel, BoxLayout.Y_AXIS));
-        namePanel.setBackground(Color.WHITE);
         JLabel nameLabel = new JLabel(volunteer.getVolunteerName());
-        nameLabel.setFont(new Font("SansSerif", Font.BOLD, 18));
+        nameLabel.setFont(new Font("SansSerif", Font.BOLD, 20));
         nameLabel.setForeground(new Color(87, 120, 82));
+        nameLabel.setBounds(270, 60, 300, 30);
+        mainPanel.add(nameLabel);
+
         JLabel idLabel = new JLabel(String.format("%06d", volunteer.getVolunteerID()));
         idLabel.setFont(new Font("SansSerif", Font.BOLD, 14));
         idLabel.setForeground(new Color(87, 120, 82));
-        namePanel.add(nameLabel);
-        namePanel.add(idLabel);
-        gbc.gridx = 1;
-        gbc.gridy = 0;
-        gbc.gridheight = 1;
-        gbc.anchor = GridBagConstraints.WEST;
-        mainPanel.add(namePanel, gbc);
+        idLabel.setBounds(270, 90, 100, 20);
+        mainPanel.add(idLabel);
 
         // Form Fields
-        txtAge = new JTextField(String.valueOf(volunteer.getAge()), 10);
-        String[] genderOptions = {"Female", "Male", "Other"};
-        genderComboBox = new JComboBox<>(genderOptions);
+        txtAge = new JTextField(String.valueOf(volunteer.getAge()));
+        txtAge.setBounds(500, 50, 120, 40);
+        stylizeRoundedTextField(txtAge);
+        mainPanel.add(txtAge);
+
+        genderComboBox = new JComboBox<>(new String[]{"Female", "Male", "Other"});
         genderComboBox.setSelectedItem(volunteer.getGender());
-        txtEmail = new JTextField(volunteer.getContactInfo(), 20);
-        txtAddress = new JTextField(volunteer.getAddress(), 20);
+        genderComboBox.setBounds(640, 50, 140, 40);
+        genderComboBox.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        genderComboBox.setBorder(BorderFactory.createLineBorder(new Color(47, 97, 57), 1, true));
+        mainPanel.add(genderComboBox);
+
+        txtEmail = new JTextField(volunteer.getContactInfo());
+        txtEmail.setBounds(500, 100, 280, 40);
+        stylizeRoundedTextField(txtEmail);
+        mainPanel.add(txtEmail);
+
+        txtAddress = new JTextField(volunteer.getAddress());
+        txtAddress.setBounds(500, 150, 280, 40);
+        stylizeRoundedTextField(txtAddress);
+        mainPanel.add(txtAddress);
 
         rawShow = new ImageIcon(getClass().getResource("/images/hide.png"));
         rawHide = new ImageIcon(getClass().getResource("/images/show.png"));
-
         showIcon = new ImageIcon(rawShow.getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH));
         hideIcon = new ImageIcon(rawHide.getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH));
 
-        passwordField = new JPasswordField(volunteer.getPassword(), 20);
-        passwordField.setEchoChar('\u2022');
+        passwordField = new JPasswordField(volunteer.getPassword());
+        passwordField.setBounds(500, 200, 250, 40);
+        stylizeRoundedTextField(passwordField);
 
         toggleButton = new JButton(showIcon);
-        toggleButton.setPreferredSize(new Dimension(30, 30));
+        toggleButton.setBounds(755, 200, 30, 40);
         toggleButton.setBorderPainted(false);
         toggleButton.setFocusPainted(false);
         toggleButton.setContentAreaFilled(false);
 
-        JPanel passwordPanel = new JPanel(new BorderLayout());
-        passwordPanel.setBackground(Color.WHITE);
-        passwordPanel.add(passwordField, BorderLayout.CENTER);
-        passwordPanel.add(toggleButton, BorderLayout.EAST);
+        mainPanel.add(passwordField);
+        mainPanel.add(toggleButton);
+
+        // Buttons
+        btnDeleteAccount = new JButton("Delete Account");
+        btnDeleteAccount.setBounds(130, 230, 180, 45);
+        btnDeleteAccount.setBackground(new Color(206, 53, 53));
+        btnDeleteAccount.setForeground(Color.WHITE);
+        btnDeleteAccount.setFont(new Font("SansSerif", Font.BOLD, 14));
+        btnDeleteAccount.setFocusPainted(false);
+        mainPanel.add(btnDeleteAccount);
+
+        btnSaveChanges = new JButton("Save Changes");
+        btnSaveChanges.setBounds(620, 260, 180, 45);
+        btnSaveChanges.setBackground(new Color(87, 120, 82));
+        btnSaveChanges.setForeground(Color.WHITE);
+        btnSaveChanges.setFont(new Font("SansSerif", Font.BOLD, 14));
+        btnSaveChanges.setFocusPainted(false);
+        mainPanel.add(btnSaveChanges);
+
+        add(mainPanel, BorderLayout.CENTER);
 
         JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 20, 10));
         bottomPanel.setBackground(Color.WHITE);
-
         bottomLogoutButton = new JButton("Logout");
         bottomLogoutButton.setBackground(new Color(255, 215, 0));
         bottomLogoutButton.setForeground(Color.BLACK);
         bottomLogoutButton.setFocusPainted(false);
         bottomLogoutButton.setFont(new Font("SansSerif", Font.BOLD, 14));
-        bottomLogoutButton.setPreferredSize(new Dimension(120, 40));
-
+        bottomLogoutButton.setPreferredSize(new Dimension(180, 45));
         bottomPanel.add(bottomLogoutButton);
         add(bottomPanel, BorderLayout.SOUTH);
 
-        gbc.gridy = 1;
-        gbc.gridx = 1;
-        gbc.gridwidth = 1;
-        mainPanel.add(txtAge, gbc);
-        gbc.gridx = 2;
-        mainPanel.add(genderComboBox, gbc);
-
-        gbc.gridx = 1;
-        gbc.gridy = 2;
-        gbc.gridwidth = 2;
-        mainPanel.add(txtEmail, gbc);
-
-        gbc.gridy = 3;
-        mainPanel.add(txtAddress, gbc);
-
-        gbc.gridy = 4;
-        mainPanel.add(passwordPanel, gbc);
-
-        // Buttons
-        JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        buttonPanel.setBackground(Color.WHITE);
-        btnDeleteAccount = new JButton("Delete Account");
-        btnDeleteAccount.setBackground(new Color(206, 53, 53));
-        btnDeleteAccount.setForeground(Color.WHITE);
-        btnDeleteAccount.setFocusPainted(false);
-        btnDeleteAccount.setPreferredSize(new Dimension(140, 40));
-        buttonPanel.add(btnDeleteAccount);
-
-        gbc.gridx = 0;
-        gbc.gridy = 5;
-        gbc.gridwidth = 1;
-        mainPanel.add(buttonPanel, gbc);
-
-        btnSaveChanges = new JButton("Save Changes");
-        btnSaveChanges.setBackground(new Color(87, 120, 82));
-        btnSaveChanges.setForeground(Color.WHITE);
-        btnSaveChanges.setFocusPainted(false);
-        btnSaveChanges.setPreferredSize(new Dimension(140, 40));
-
-        gbc.gridx = 2;
-        gbc.gridy = 5;
-        gbc.anchor = GridBagConstraints.EAST;
-        mainPanel.add(btnSaveChanges, gbc);
-
-        add(mainPanel, BorderLayout.CENTER);
         setVisible(true);
     }
 
-    // Getters for volunteer.admin.controller logic
-    public JButton getBtnSaveChanges() {
-        return btnSaveChanges;
+    private void stylizeRoundedTextField(JTextField field) {
+        field.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        field.setForeground(Color.GRAY);
+        field.setBackground(Color.WHITE);
+        field.setBorder(BorderFactory.createCompoundBorder(
+                new LineBorder(new Color(47, 97, 57), 1, true),
+                new EmptyBorder(8, 10, 8, 10)
+        ));
     }
 
-    public JButton getBtnDeleteAccount() {
-        return btnDeleteAccount;
-    }
-
-    public String getAge() {
-        return txtAge.getText();
-    }
-
-    public String getGender() {
-        return (String) genderComboBox.getSelectedItem();
-    }
-
-    public String getEmail() {
-        return txtEmail.getText();
-    }
-
-    public String getAddress() {
-        return txtAddress.getText();
-    }
-
-    public String getPassword() {
-        return passwordField.getText();
-    }
-
-    public JButton getBtnServices() {
-        return btnServices;
-    }
-
-    public JButton getBtnManage() {
-        return btnManage;
-    }
-
-    public JButton getBtnProfile() {
-        return btnProfile;
-    }
-
-    public JButton getToggleButton() {
-        return toggleButton;
-    }
-
-    public JPasswordField getPasswordField() {
-        return passwordField;
-    }
-
-    public ImageIcon getShowIcon() {
-        return showIcon;
-    }
-
-    public ImageIcon getHideIcon() {
-        return hideIcon;
-    }
-
-    public JButton getBottomLogoutButton() {
-        return bottomLogoutButton;
-    }
-
+    public JButton getBtnSaveChanges() { return btnSaveChanges; }
+    public JButton getBtnDeleteAccount() { return btnDeleteAccount; }
+    public String getAge() { return txtAge.getText(); }
+    public String getGender() { return (String) genderComboBox.getSelectedItem(); }
+    public String getEmail() { return txtEmail.getText(); }
+    public String getAddress() { return txtAddress.getText(); }
+    public String getPassword() { return passwordField.getText(); }
+    public JButton getBtnServices() { return btnServices; }
+    public JButton getBtnManage() { return btnManage; }
+    public JButton getBtnProfile() { return btnProfile; }
+    public JButton getToggleButton() { return toggleButton; }
+    public JPasswordField getPasswordField() { return passwordField; }
+    public ImageIcon getShowIcon() { return showIcon; }
+    public ImageIcon getHideIcon() { return hideIcon; }
+    public JButton getBottomLogoutButton() { return bottomLogoutButton; }
 }
