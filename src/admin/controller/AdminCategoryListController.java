@@ -25,7 +25,6 @@ public class AdminCategoryListController {
         this.serverIP    = serverIP;
         this.view        = new AdminCategoryListView();
 
-        // set up the sorter
         sorter = new TableRowSorter<>(view.getTableModel());
         view.getCategoryTable().setRowSorter(sorter);
 
@@ -50,40 +49,54 @@ public class AdminCategoryListController {
     }
 
     private void initListeners() {
-        // BACK
-        view.getBackButton().addActionListener(e -> {
+        view.getServicesButton().addActionListener(e -> {
             view.dispose();
-            // reopen dashboard
             new AdminDashboardController(clientModel, serverIP);
         });
+        view.getVolunteersButton().addActionListener(e -> {
+            view.dispose();
+            new AdminVolunteersController(clientModel, serverIP);
+        });
+        view.getCoordinatorsButton().addActionListener(e -> {
+            view.dispose();
+            new AdminCoordinatorsController(clientModel, serverIP);
+        });
+        view.getCategoryButton().addActionListener(e -> {
+            view.dispose();
+            new AdminCategoryListController(clientModel, serverIP);
+        });
+        view.getReportButton().addActionListener(e -> {
+            view.dispose();
+            new AdminCompletionReportController(clientModel, serverIP);
+        });
 
-        // SEARCH filter
         view.getSearchField().getDocument().addDocumentListener(new DocumentListener() {
             void update() {
-                String text = view.getSearchField().getText();
-                if (text.trim().isEmpty()) {
-                    sorter.setRowFilter(null);
-                } else {
-                    sorter.setRowFilter(RowFilter.regexFilter("(?i)" + text));
-                }
+                String txt = view.getSearchField().getText();
+                sorter.setRowFilter(
+                        txt.trim().isEmpty()
+                                ? null
+                                : RowFilter.regexFilter("(?i)" + txt)
+                );
             }
             public void insertUpdate(DocumentEvent e) { update(); }
             public void removeUpdate(DocumentEvent e) { update(); }
             public void changedUpdate(DocumentEvent e) { update(); }
         });
 
-        // DOUBLE-CLICK to open “More” view
         view.getCategoryTable().addMouseListener(new MouseAdapter() {
-            @Override
             public void mouseClicked(MouseEvent e) {
                 if (e.getClickCount() == 2) {
                     int viewRow = view.getCategoryTable().getSelectedRow();
                     if (viewRow >= 0) {
-                        int modelRow = view.getCategoryTable().convertRowIndexToModel(viewRow);
-                        int categoryID = (int) view.getTableModel().getValueAt(modelRow, 0);
-
+                        int modelRow = view.getCategoryTable()
+                                .convertRowIndexToModel(viewRow);
+                        int categoryID = (int) view.getTableModel()
+                                .getValueAt(modelRow, 0);
                         view.dispose();
-                        new AdminCategoryMoreController(clientModel, serverIP, categoryID);
+                        new AdminCategoryMoreController(
+                                clientModel, serverIP, categoryID
+                        );
                     }
                 }
             }

@@ -15,13 +15,14 @@ public class AdminCategoryMoreController {
     private final AdminCategoryMoreView view;
     private final int categoryID;
 
-    public AdminCategoryMoreController(ClientModel clientModel, String serverIP, int categoryID) {
+    public AdminCategoryMoreController(
+            ClientModel clientModel, String serverIP, int categoryID
+    ) {
         this.clientModel = clientModel;
-        this.serverIP    = serverIP;
-        this.categoryID  = categoryID;
-        // We need the category name for the window title:
-        String categoryName = fetchCategoryName(categoryID);
-        this.view = new AdminCategoryMoreView(categoryName);
+        this.serverIP = serverIP;
+        this.categoryID = categoryID;
+        String name = fetchCategoryName(categoryID);
+        this.view = new AdminCategoryMoreView(name);
 
         loadServices();
         initListeners();
@@ -29,42 +30,56 @@ public class AdminCategoryMoreController {
 
     private String fetchCategoryName(int id) {
         try {
-            return clientModel.getAdminStub()
-                    .getCategories()
-                    .stream()
+            return clientModel.getAdminStub().getCategories().stream()
                     .filter(c -> c.getCategoryID() == id)
                     .map(c -> c.getCategoryName())
-                    .findFirst()
-                    .orElse("Category " + id);
-        } catch (RemoteException e) {
+                    .findFirst().orElse("Category " + id);
+        } catch (Exception e) {
             return "Category " + id;
         }
     }
 
     private void loadServices() {
         try {
-            List<Service> services = clientModel.getAdminStub().getServicesByCategory(categoryID);
-            List<Object[]> rows = services.stream()
+            List<Service> svcs =
+                    clientModel.getAdminStub().getServicesByCategory(categoryID);
+            List<Object[]> rows = svcs.stream()
                     .map(s -> new Object[]{
                             s.getServiceID(),
                             s.getServiceName(),
                             s.getLocation(),
                             s.getServiceStatus()
-                    })
-                    .collect(Collectors.toList());
+                    }).collect(Collectors.toList());
             view.setServiceData(rows);
 
         } catch (RemoteException e) {
-            JOptionPane.showMessageDialog(view,
-                    "Error loading services:\n" + e.getMessage(),
-                    "Error", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(
+                    view, "Error loading services:\n" + e.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE
+            );
         }
     }
 
     private void initListeners() {
-        view.getBackButton().addActionListener(e -> {
+        view.getServicesButton().addActionListener(e -> {
+            view.dispose();
+            new AdminDashboardController(clientModel, serverIP);
+        });
+        view.getVolunteersButton().addActionListener(e -> {
+            view.dispose();
+            new AdminVolunteersController(clientModel, serverIP);
+        });
+        view.getCoordinatorsButton().addActionListener(e -> {
+            view.dispose();
+            new AdminCoordinatorsController(clientModel, serverIP);
+        });
+        view.getCategoryButton().addActionListener(e -> {
             view.dispose();
             new AdminCategoryListController(clientModel, serverIP);
+        });
+        view.getReportButton().addActionListener(e -> {
+            view.dispose();
+            new AdminCompletionReportController(clientModel, serverIP);
         });
     }
 }

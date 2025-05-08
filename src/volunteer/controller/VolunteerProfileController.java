@@ -55,6 +55,12 @@ import volunteer.interfaces.VolunteerLogin;
                         return;
                     }
 
+                    String newPassword = volunteerProfileView.getPassword();
+                    if (newPassword.length() <= 8) {
+                        JOptionPane.showMessageDialog(volunteerProfileView, "Password must be more than 8 characters.");
+                        return;
+                    }
+
                     String gender = volunteerProfileView.getGender();
 
                     // Compare new values with currentVolunteer

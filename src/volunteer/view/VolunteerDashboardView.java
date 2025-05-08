@@ -5,6 +5,8 @@ import volunteer.model.Services;
 import volunteer.interfaces.Volunteers;
 
 import javax.swing.*;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -101,13 +103,35 @@ public class VolunteerDashboardView extends JFrame {
         searchButton.setForeground(Color.WHITE);
         searchButton.setFocusPainted(false);
         searchButton.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        searchButton.addActionListener(e -> {
-            String keyword = searchField.getText().trim().toLowerCase();
-            List<Services> filtered = serviceList.stream()
-                    .filter(s -> s.getServiceName().toLowerCase().contains(keyword))
-                    .toList();
-            try { renderServiceCards(filtered); } catch (RemoteException ex) { ex.printStackTrace(); }
+        searchField.getDocument().addDocumentListener(new DocumentListener() {
+            private void update() {
+                String keyword = searchField.getText().trim().toLowerCase();
+                List<Services> filtered = serviceList.stream()
+                        .filter(s -> s.getServiceName().toLowerCase().contains(keyword))
+                        .toList();
+                try {
+                    renderServiceCards(filtered);
+                } catch (RemoteException ex) {
+                    ex.printStackTrace();
+                }
+            }
+
+            @Override
+            public void insertUpdate(DocumentEvent e) {
+                update();
+            }
+
+            @Override
+            public void removeUpdate(DocumentEvent e) {
+                update();
+            }
+
+            @Override
+            public void changedUpdate(DocumentEvent e) {
+                update();
+            }
         });
+
         searchPanel.add(searchLabel);
         searchPanel.add(searchField);
         searchPanel.add(searchButton);

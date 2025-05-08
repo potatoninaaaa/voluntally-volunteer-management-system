@@ -32,7 +32,6 @@ public class ServerController {
 
         serverView.setVisible(true);
         logs.logEvent("Server", "UIStarted", "Server control panel is visible");
-        startServer();
     }
 
     private void startServer() {

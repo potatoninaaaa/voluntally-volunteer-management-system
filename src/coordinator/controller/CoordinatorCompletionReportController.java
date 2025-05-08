@@ -85,6 +85,11 @@ public class CoordinatorCompletionReportController {
         }
 
         try {
+            if (coordinator.doesCompletionReportExist(selectedService.getServiceID())) {
+                JOptionPane.showMessageDialog(reportView, "A completion report for this service already exists.");
+                return;
+            }
+
             CompletionReport report = new CompletionReport();
             report.setServiceID(selectedService.getServiceID());
             report.setCoordinatorID(Integer.parseInt(reportView.coordinatorIDField.getText()));

@@ -7,7 +7,11 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableCellRenderer;
+import javax.swing.table.TableRowSorter;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.util.Comparator;
 import java.util.List;
 
 public class AdminCoordinatorsView extends JFrame {
@@ -17,6 +21,10 @@ public class AdminCoordinatorsView extends JFrame {
     private JButton addCoordinatorBtn, searchBtn;
     private JButton servicesButton, volunteersButton, coordinatorsButton, categoryButton, reportButton;
     private AdminCoordinatorsController controller;
+    private JComboBox<String> sortByComboBox;
+    private JButton sortToggleBtn;
+    private boolean ascendingOrder = true;
+    private TableRowSorter<DefaultTableModel> sorter;
 
     public AdminCoordinatorsView(AdminCoordinatorsController controller) {
         this.controller = controller;
@@ -54,7 +62,7 @@ public class AdminCoordinatorsView extends JFrame {
         volunteersButton = createNavButton("Volunteers", Color.WHITE);
         coordinatorsButton = createNavButton("Coordinators", new Color(255, 203, 5));
         categoryButton = createNavButton("Category", Color.WHITE);
-        reportButton       = createNavButton("Completion Report", Color.WHITE);
+        reportButton = createNavButton("Completion Report", Color.WHITE);
 
         navPanel.add(servicesButton);
         navPanel.add(volunteersButton);
@@ -70,9 +78,19 @@ public class AdminCoordinatorsView extends JFrame {
         actionPanel.setBackground(Color.WHITE);
         actionPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
 
-        //TO BE IMPLEMENTED PROPERLY!!!!!
-        JLabel sortLabel = new JLabel("All Coordinators:   Sort by: Coordinator ID ▼");
+        // Sorting panel with combo box
+        JLabel sortLabel = new JLabel("All Coordinators:   Sort by: ");
         sortLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
+
+        // ComboBox for sort options (ID and Email)
+        sortByComboBox = new JComboBox<>(new String[]{"Coordinator ID", "Coordinator Email"});
+        sortByComboBox.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        sortByComboBox.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                updateSortOrder();
+            }
+        });
 
         searchField = new JTextField(20);
         searchField.setPreferredSize(new Dimension(220, 35));
@@ -90,11 +108,14 @@ public class AdminCoordinatorsView extends JFrame {
         addCoordinatorBtn.setFont(new Font("SansSerif", Font.BOLD, 14));
 
         actionPanel.add(sortLabel);
+        actionPanel.add(sortByComboBox);
         actionPanel.add(searchField);
         actionPanel.add(searchBtn);
         actionPanel.add(addCoordinatorBtn);
 
-        add(actionPanel, BorderLayout.CENTER);
+        // Create a main content panel that will hold both actionPanel and table
+        JPanel contentPanel = new JPanel(new BorderLayout());
+        contentPanel.add(actionPanel, BorderLayout.NORTH);
 
         String[] columns = {"Coordinator ID", "Coordinator Name", "Coordinator Email", "Coordinator Password", "Action"};
         tableModel = new DefaultTableModel(columns, 0) {
@@ -109,6 +130,7 @@ public class AdminCoordinatorsView extends JFrame {
         coordinatorTable.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 14));
         coordinatorTable.getColumn("Action").setCellRenderer(new ButtonRenderer());
         coordinatorTable.getColumn("Action").setCellEditor(new ButtonEditor(new JCheckBox(), controller));
+
         DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer();
         centerRenderer.setHorizontalAlignment(JLabel.CENTER);
         coordinatorTable.getColumnModel().getColumn(0).setCellRenderer(centerRenderer);
@@ -116,12 +138,28 @@ public class AdminCoordinatorsView extends JFrame {
         coordinatorTable.getColumnModel().getColumn(2).setCellRenderer(centerRenderer);
         coordinatorTable.getColumnModel().getColumn(3).setCellRenderer(centerRenderer);
 
-
         JScrollPane scrollPane = new JScrollPane(coordinatorTable);
         scrollPane.setBorder(BorderFactory.createEmptyBorder(10, 20, 20, 20));
-        add(scrollPane, BorderLayout.SOUTH);
+        contentPanel.add(scrollPane, BorderLayout.CENTER);
+
+        // Add the combined content panel to the frame
+        add(contentPanel, BorderLayout.CENTER);
 
         setVisible(true);
+
+        // Initialize sorter
+        sorter = new TableRowSorter<>(tableModel);
+        coordinatorTable.setRowSorter(sorter);
+    }
+
+    private void updateSortOrder() {
+        String selectedSortOption = (String) sortByComboBox.getSelectedItem();
+        if ("Coordinator ID".equals(selectedSortOption)) {
+            sorter.setComparator(0, Comparator.comparingInt(o -> (int) tableModel.getValueAt((int) o, 0)));
+        } else if ("Coordinator Email".equals(selectedSortOption)) {
+            sorter.setComparator(2, Comparator.comparing(o -> (String) tableModel.getValueAt((int) o, 2)));
+        }
+        sorter.sort();
     }
 
     private JButton createNavButton(String text, Color foreground) {
@@ -145,6 +183,7 @@ public class AdminCoordinatorsView extends JFrame {
     public JButton getCategoryButton() { return categoryButton; }
     public JButton getVolunteersButton() { return volunteersButton; }
     public JButton getReportButton() {return reportButton; }
+
     public void loadCoordinators(List<Coordinators> coordinatorsList) {
         tableModel.setRowCount(0); // Clear existing rows
         for (Coordinators coordinator : coordinatorsList) {

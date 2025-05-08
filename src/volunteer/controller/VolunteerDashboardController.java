@@ -54,7 +54,7 @@ public class VolunteerDashboardController {
         }
     }
 
-    private void bindVolunteerButtons() throws RemoteException {
+    public void bindVolunteerButtons() throws RemoteException {
         List<JButton> buttons = volunteerDashboardView.getVolunteerButtons();
         List<Services> services = volunteerDashboardView.getServiceList();
         int index = 0;
@@ -71,16 +71,6 @@ public class VolunteerDashboardController {
             });
             index++;
         }
-    }
-
-    public void rebindVolunteerButtons() throws RemoteException {
-        var buttons = volunteerDashboardView.getVolunteerButtons();
-        for (JButton btn : buttons) {
-            for (var al : btn.getActionListeners()) {
-                btn.removeActionListener(al);
-            }
-        }
-        bindVolunteerButtons();
     }
 
     private void handleProfile() {

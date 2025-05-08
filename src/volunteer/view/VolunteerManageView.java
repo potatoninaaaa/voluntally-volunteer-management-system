@@ -4,11 +4,15 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.List;
 import volunteer.model.ServiceCardData;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 
 public class VolunteerManageView extends JFrame {
     private JPanel serviceListPanel;
-    private JButton servicesButton;
-    private JButton profileButton;
+    private JButton servicesButton, profileButton;
+    private JComboBox<String> sortCombo;
+
 
     public VolunteerManageView() {
         setTitle("VolunTally");
@@ -65,13 +69,22 @@ public class VolunteerManageView extends JFrame {
 
         JPanel topBar = new JPanel(new BorderLayout());
         topBar.setBackground(Color.WHITE);
+
         topBar.add(titleLbl, BorderLayout.WEST);
 
-        JLabel sortLabel = new JLabel("Sort per category ▼");
-        sortLabel.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        topBar.add(sortLabel, BorderLayout.EAST);
+        JPanel sortPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 5));
+        sortPanel.setBackground(Color.WHITE);
 
-        mainPanel.add(topBar, BorderLayout.NORTH);
+        JLabel sortLabel = new JLabel("Sort by");
+        sortLabel.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+
+        sortCombo = new JComboBox<>(new String[]{"Ascending", "Descending", "Latest", "Oldest"});
+        sortCombo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+
+        sortPanel.add(sortLabel);
+        sortPanel.add(sortCombo);
+
+        topBar.add(sortPanel, BorderLayout.EAST);
 
         serviceListPanel = new JPanel();
         serviceListPanel.setLayout(new BoxLayout(serviceListPanel, BoxLayout.Y_AXIS));
@@ -82,6 +95,7 @@ public class VolunteerManageView extends JFrame {
         scrollPane.getVerticalScrollBar().setUnitIncrement(16);
 
         mainPanel.add(scrollPane, BorderLayout.CENTER);
+        mainPanel.add(topBar, BorderLayout.NORTH);
         add(mainPanel, BorderLayout.CENTER);
     }
 
@@ -102,4 +116,9 @@ public class VolunteerManageView extends JFrame {
     public JButton getServicesButton() {
         return servicesButton;
     }
+
+    public JComboBox<String> getSortCombo() {
+        return sortCombo;
+    }
+
 }
