@@ -50,8 +50,7 @@ public class AdminCreateServiceController {
                     (String) view.getCategoryComboBox().getSelectedItem(),
                     String.valueOf(view.getLocation()),
                     view.getStartDate(),
-                    view.getEndDate()
-            );
+                    view.getEndDate());
 
             if (success) {
                 JOptionPane.showMessageDialog(view,

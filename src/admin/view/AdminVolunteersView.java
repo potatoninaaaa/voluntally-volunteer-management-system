@@ -10,7 +10,6 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.Comparator;
 
-
 public class AdminVolunteersView extends JFrame {
     private JTable volunteerTable;
     private DefaultTableModel tableModel;
@@ -37,7 +36,8 @@ public class AdminVolunteersView extends JFrame {
         branding.setLayout(new BoxLayout(branding, BoxLayout.Y_AXIS));
         branding.setBorder(BorderFactory.createEmptyBorder(0, 20, 0, 0));
 
-        JLabel titleLabel = new JLabel("<html><span style='color:white;'>Volun</span><span style='color:#FFCB05;'>Tally</span></html>");
+        JLabel titleLabel = new JLabel(
+                "<html><span style='color:white;'>Volun</span><span style='color:#FFCB05;'>Tally</span></html>");
         titleLabel.setFont(new Font("SansSerif", Font.BOLD, 28));
 
         JLabel subtitleLabel = new JLabel("Admin");
@@ -55,7 +55,7 @@ public class AdminVolunteersView extends JFrame {
         volunteersButton = createNavButton("Volunteers", new Color(255, 203, 5));
         coordinatorsButton = createNavButton("Coordinators", Color.WHITE);
         categoryButton = createNavButton("Category", Color.WHITE);
-        reportButton       = createNavButton("Completion Report", Color.WHITE);
+        reportButton = createNavButton("Completion Report", Color.WHITE);
 
         navPanel.add(servicesButton);
         navPanel.add(volunteersButton);
@@ -68,13 +68,13 @@ public class AdminVolunteersView extends JFrame {
         add(topPanel, BorderLayout.NORTH);
 
         JPanel actionPanel = new JPanel(new BorderLayout());
-        actionPanel.setBackground(Color.WHITE);
-        actionPanel.setBorder(BorderFactory.createEmptyBorder(5, 20, 5, 20));
+        actionPanel.setBackground(new Color(245, 247, 242));
+        actionPanel.setBorder(BorderFactory.createEmptyBorder(20, 40, 20, 40));
 
         JLabel sortLabel = new JLabel("All Registered Volunteers:");
         sortLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
 
-// Sort options
+        // Sort options
         String[] sortOptions = {
                 "Volunteer ID Ascending",
                 "Volunteer ID Descending",
@@ -83,28 +83,33 @@ public class AdminVolunteersView extends JFrame {
         };
 
         sortComboBox = new JComboBox<>(sortOptions);
-        sortComboBox.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        sortComboBox.setFont(new Font("SansSerif", Font.PLAIN, 15));
         sortComboBox.setPreferredSize(new Dimension(220, 35));
         sortComboBox.addActionListener(e -> controller.sortVolunteers(sortComboBox.getSelectedIndex()));
 
-// LEFT side: label + combo box
+        // LEFT side: label + combo box
         JPanel leftPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
-        leftPanel.setBackground(Color.WHITE);
+        leftPanel.setBackground(new Color(245, 247, 242));
         leftPanel.add(sortLabel);
         leftPanel.add(sortComboBox);
 
-// RIGHT side: search field + button
+        // RIGHT side: search field + button
         JPanel rightPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
-        rightPanel.setBackground(Color.WHITE);
+        rightPanel.setBackground(new Color(245, 247, 242));
 
         searchField = new JTextField(20);
         searchField.setPreferredSize(new Dimension(220, 35));
-        searchField.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        searchField.setFont(new Font("SansSerif", Font.PLAIN, 15));
+        searchField.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
+        searchField.setBackground(Color.WHITE);
 
-        searchBtn = new JButton("\uD83D\uDD0D Search");
-        searchBtn.setBackground(new Color(255, 235, 175));
+        searchBtn = new JButton("🔍");
+        searchBtn.setFont(new Font("SansSerif", Font.BOLD, 20));
+        searchBtn.setPreferredSize(new Dimension(45, 35));
+        searchBtn.setBackground(new Color(255, 203, 5));
+        searchBtn.setBorder(BorderFactory.createEmptyBorder());
         searchBtn.setFocusPainted(false);
-        searchBtn.setFont(new Font("SansSerif", Font.BOLD, 14));
+        searchBtn.setToolTipText("Search");
 
         rightPanel.add(searchField);
         rightPanel.add(searchBtn);
@@ -112,30 +117,40 @@ public class AdminVolunteersView extends JFrame {
         actionPanel.add(leftPanel, BorderLayout.WEST);
         actionPanel.add(rightPanel, BorderLayout.EAST);
 
-        String[] columns = {"Volunteer ID", "Name", "Contact Info", "Age", "Gender", "Address", "Password"};
+        String[] columns = { "Volunteer ID", "Name", "Contact Info", "Age", "Gender", "Address", "Password" };
         tableModel = new DefaultTableModel(columns, 0) {
             public boolean isCellEditable(int row, int column) {
                 return false;
             }
         };
 
-        volunteerTable = new JTable(tableModel);
+        volunteerTable = new JTable(tableModel) {
+            @Override
+            public Component prepareRenderer(javax.swing.table.TableCellRenderer renderer, int row, int column) {
+                Component c = super.prepareRenderer(renderer, row, column);
+                if (!isRowSelected(row)) {
+                    c.setBackground(row % 2 == 0 ? new Color(220, 235, 200) : new Color(245, 247, 242));
+                } else {
+                    c.setBackground(new Color(255, 255, 210));
+                }
+                return c;
+            }
+        };
         volunteerTable.setRowHeight(40);
-        volunteerTable.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        volunteerTable.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 14));
-
-        DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer();
-        centerRenderer.setHorizontalAlignment(JLabel.CENTER);
-        for (int i = 0; i < volunteerTable.getColumnCount(); i++) {
-            volunteerTable.getColumnModel().getColumn(i).setCellRenderer(centerRenderer);
-        }
+        volunteerTable.setFont(new Font("SansSerif", Font.PLAIN, 15));
+        volunteerTable.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 16));
+        volunteerTable.getTableHeader().setBackground(new Color(142, 180, 120));
+        volunteerTable.getTableHeader().setForeground(Color.WHITE);
+        volunteerTable.setSelectionBackground(new Color(255, 255, 210));
+        volunteerTable.setGridColor(Color.WHITE);
+        volunteerTable.setShowGrid(true);
 
         JScrollPane scrollPane = new JScrollPane(volunteerTable);
-        scrollPane.setBorder(BorderFactory.createEmptyBorder(10, 20, 20, 20));
+        scrollPane.setBorder(BorderFactory.createEmptyBorder(0, 40, 30, 40));
 
         JPanel centerPanel = new JPanel();
         centerPanel.setLayout(new BorderLayout());
-        centerPanel.setBackground(Color.WHITE);
+        centerPanel.setBackground(new Color(245, 247, 242));
 
         centerPanel.add(actionPanel, BorderLayout.NORTH);
         centerPanel.add(scrollPane, BorderLayout.CENTER);
@@ -163,14 +178,43 @@ public class AdminVolunteersView extends JFrame {
         tableModel.setRowCount(0);
     }
 
-    public JTable getVolunteerTable() { return volunteerTable; }
-    public DefaultTableModel getTableModel() { return tableModel; }
-    public JTextField getSearchField() { return searchField; }
-    public JButton getSearchBtn() { return searchBtn; }
-    public JButton getServicesButton() { return servicesButton; }
-    public JButton getVolunteersButton() { return volunteersButton; }
-    public JButton getCoordinatorsButton() { return coordinatorsButton; }
-    public JButton getCategoryButton() { return categoryButton; }
-    public JComboBox<String> getSortComboBox() { return sortComboBox; }
-    public JButton getReportButton() {return reportButton;}
+    public JTable getVolunteerTable() {
+        return volunteerTable;
+    }
+
+    public DefaultTableModel getTableModel() {
+        return tableModel;
+    }
+
+    public JTextField getSearchField() {
+        return searchField;
+    }
+
+    public JButton getSearchBtn() {
+        return searchBtn;
+    }
+
+    public JButton getServicesButton() {
+        return servicesButton;
+    }
+
+    public JButton getVolunteersButton() {
+        return volunteersButton;
+    }
+
+    public JButton getCoordinatorsButton() {
+        return coordinatorsButton;
+    }
+
+    public JButton getCategoryButton() {
+        return categoryButton;
+    }
+
+    public JComboBox<String> getSortComboBox() {
+        return sortComboBox;
+    }
+
+    public JButton getReportButton() {
+        return reportButton;
+    }
 }

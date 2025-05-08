@@ -1,6 +1,7 @@
 package admin.controller;
 
 import admin.model.Service;
+import admin.model.Category;
 import admin.view.AdminCategoryMoreView;
 import connection.ClientModel;
 
@@ -16,35 +17,32 @@ public class AdminCategoryMoreController {
     private final int categoryID;
 
     public AdminCategoryMoreController(
-            ClientModel clientModel, String serverIP, int categoryID
-    ) {
+            ClientModel clientModel, String serverIP, int categoryID) {
         this.clientModel = clientModel;
         this.serverIP = serverIP;
         this.categoryID = categoryID;
-        String name = fetchCategoryName(categoryID);
-        this.view = new AdminCategoryMoreView(name);
+        Category cat = fetchCategory(categoryID);
+        this.view = new AdminCategoryMoreView(cat.getCategoryName(), cat.getCategoryID(), cat.getDescription());
 
         loadServices();
         initListeners();
     }
 
-    private String fetchCategoryName(int id) {
+    private Category fetchCategory(int id) {
         try {
             return clientModel.getAdminStub().getCategories().stream()
                     .filter(c -> c.getCategoryID() == id)
-                    .map(c -> c.getCategoryName())
-                    .findFirst().orElse("Category " + id);
+                    .findFirst().orElse(new Category(id, "Category " + id, ""));
         } catch (Exception e) {
-            return "Category " + id;
+            return new Category(id, "Category " + id, "");
         }
     }
 
     private void loadServices() {
         try {
-            List<Service> svcs =
-                    clientModel.getAdminStub().getServicesByCategory(categoryID);
+            List<Service> svcs = clientModel.getAdminStub().getServicesByCategory(categoryID);
             List<Object[]> rows = svcs.stream()
-                    .map(s -> new Object[]{
+                    .map(s -> new Object[] {
                             s.getServiceID(),
                             s.getServiceName(),
                             s.getLocation(),
@@ -55,8 +53,7 @@ public class AdminCategoryMoreController {
         } catch (RemoteException e) {
             JOptionPane.showMessageDialog(
                     view, "Error loading services:\n" + e.getMessage(),
-                    "Error", JOptionPane.ERROR_MESSAGE
-            );
+                    "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -80,6 +77,10 @@ public class AdminCategoryMoreController {
         view.getReportButton().addActionListener(e -> {
             view.dispose();
             new AdminCompletionReportController(clientModel, serverIP);
+        });
+        view.getBackButton().addActionListener(e -> {
+            view.dispose();
+            new AdminCategoryListController(clientModel, serverIP);
         });
     }
 }

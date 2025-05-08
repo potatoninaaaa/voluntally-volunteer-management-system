@@ -226,7 +226,7 @@ public class AdminCoordinatorsController {
             }
 
             AdminCoordinatorServicesView servicesView = new AdminCoordinatorServicesView(coordinatorName,
-                    coordinatorId);
+                    coordinatorId, services);
             servicesView.loadServices(services);
             servicesView.getBackButton().addActionListener(e -> servicesView.dispose());
             // Wire up search bar to filter table
