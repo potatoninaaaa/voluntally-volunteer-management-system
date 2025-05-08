@@ -13,6 +13,8 @@ public class CoordinatorVolunteersListView extends JFrame {
     private Color primaryGreen = new Color(71, 117, 76);
     private Color primaryYellow = new Color(255, 204, 0);
     public JButton servicesLink, logoutLink, history;
+    private JButton backButton;
+    private JButton searchButton;
 
     public CoordinatorVolunteersListView() {
         setTitle("VolunTally");
@@ -36,24 +38,29 @@ public class CoordinatorVolunteersListView extends JFrame {
         JLabel titleLabel = new JLabel("Registered Volunteers on the Specific Service:");
         titleLabel.setFont(new Font("Arial", Font.BOLD, 18));
         topPanel.add(titleLabel, BorderLayout.WEST);
-
-        // Search and sort panel
         JPanel controlsPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        sortByCombo = new JComboBox<>(new String[] { "Sort by: Volunteer ID" });
+        sortByCombo = new JComboBox<>(new String[] {
+                "Sort by: Volunteer ID (A-Z)",
+                "Sort by: Volunteer ID (Z-A)",
+                "Sort by: Name (A-Z)",
+                "Sort by: Name (Z-A)",
+                "Sort by: Age (Youngest first)",
+                "Sort by: Age (Oldest first)",
+                "Sort by: Gender (A-Z)",
+                "Sort by: Address (A-Z)"
+        });
         searchField = new JTextField(20);
         searchField.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(Color.GRAY),
                 BorderFactory.createEmptyBorder(5, 5, 5, 5)));
-        JButton searchButton = new JButton("Search");
+        searchButton = new JButton("Search");
         searchButton.setBackground(primaryYellow);
         searchButton.setFocusPainted(false);
-
         controlsPanel.add(sortByCombo);
         controlsPanel.add(Box.createHorizontalStrut(10));
         controlsPanel.add(searchField);
         controlsPanel.add(searchButton);
         topPanel.add(controlsPanel, BorderLayout.EAST);
-
         mainContent.add(topPanel, BorderLayout.NORTH);
 
         // Table
@@ -74,10 +81,20 @@ public class CoordinatorVolunteersListView extends JFrame {
 
         JScrollPane scrollPane = new JScrollPane(volunteersTable);
         scrollPane.setBorder(BorderFactory.createEmptyBorder());
+
+        // Back button below title and controls
+        JPanel backPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        backButton = new JButton("Back");
+        backButton.setBackground(primaryYellow);
+        backButton.setFocusPainted(false);
+        backPanel.add(backButton);
+        backPanel.setOpaque(false);
+        scrollPane.setAlignmentX(Component.LEFT_ALIGNMENT);
+        scrollPane.setPreferredSize(new Dimension(900, 300));
         mainContent.add(scrollPane, BorderLayout.CENTER);
+        mainContent.add(backPanel, BorderLayout.SOUTH);
 
         add(mainContent, BorderLayout.CENTER);
-
         setVisible(true);
     }
 
@@ -123,5 +140,21 @@ public class CoordinatorVolunteersListView extends JFrame {
         button.setCursor(new Cursor(Cursor.HAND_CURSOR));
         button.setFont(new Font("Arial", Font.BOLD, 14));
         button.setForeground(isActive ? primaryYellow : Color.WHITE);
+    }
+
+    public JComboBox<String> getSortByCombo() {
+        return sortByCombo;
+    }
+
+    public JButton getBackButton() {
+        return backButton;
+    }
+
+    public JButton getSearchButton() {
+        return searchButton;
+    }
+
+    public JTextField getSearchField() {
+        return searchField;
     }
 }
