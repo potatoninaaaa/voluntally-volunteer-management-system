@@ -1,7 +1,10 @@
 package volunteer.view;
 
 import volunteer.controller.VolunteerDashboardController;
+import volunteer.controller.VolunteerServicesController;
 import volunteer.model.Services;
+import volunteer.model.Volunteer;
+import volunteer.model.Beneficiary;
 import volunteer.interfaces.Volunteers;
 
 import javax.swing.*;
@@ -13,6 +16,7 @@ import java.awt.event.MouseEvent;
 import java.rmi.RemoteException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class VolunteerDashboardView extends JFrame {
     private final Volunteers servicesOpportunities;
@@ -108,7 +112,7 @@ public class VolunteerDashboardView extends JFrame {
                 String keyword = searchField.getText().trim().toLowerCase();
                 List<Services> filtered = serviceList.stream()
                         .filter(s -> s.getServiceName().toLowerCase().contains(keyword))
-                        .toList();
+                        .collect(Collectors.toList());
                 try {
                     renderServiceCards(filtered);
                 } catch (RemoteException ex) {
@@ -185,6 +189,7 @@ public class VolunteerDashboardView extends JFrame {
             card.setBorder(BorderFactory.createEmptyBorder(15, 20, 15, 20));
             card.setMaximumSize(new Dimension(800, 110));
             card.setAlignmentX(Component.CENTER_ALIGNMENT);
+            card.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
             JPanel textPanel = new JPanel();
             textPanel.setLayout(new BoxLayout(textPanel, BoxLayout.Y_AXIS));
@@ -201,26 +206,70 @@ public class VolunteerDashboardView extends JFrame {
             }
 
             textPanel.add(name);
+            textPanel.add(Box.createVerticalStrut(5));
             textPanel.add(category);
             textPanel.add(location);
             textPanel.add(beneficiaries);
 
-            RoundedButton volunteerBtn = new RoundedButton("Volunteer");
+            JButton volunteerBtn = new RoundedButton("Volunteer");
+            volunteerBtn.setFont(new Font("Segoe UI", Font.BOLD, 13));
+            volunteerBtn.setBackground(Color.WHITE);
             volunteerBtn.setForeground(Color.BLACK);
+            volunteerBtn.setFocusPainted(false);
+            volunteerBtn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             volunteerBtn.addMouseListener(new MouseAdapter() {
                 public void mouseEntered(MouseEvent e) { volunteerBtn.setForeground(new Color(87, 120, 82)); }
                 public void mouseExited(MouseEvent e)  { volunteerBtn.setForeground(Color.BLACK); }
             });
 
-            volunteerButtons.add(volunteerBtn);
-            card.add(textPanel, BorderLayout.WEST);
+            card.add(textPanel, BorderLayout.CENTER);
             card.add(volunteerBtn, BorderLayout.EAST);
+            volunteerButtons.add(volunteerBtn);
+
+            // Add mouse listener to the entire card
+            card.addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseClicked(MouseEvent e) {
+                    try {
+                        List<Beneficiary> beneficiaries = servicesOpportunities.getAllBeneficiaries(service.getServiceID());
+                        new VolunteerServicesController(VolunteerDashboardView.this, controller.getClientModel(),
+                                controller.getServerIP(), service, beneficiaries, controller.getCurrentVolunteer());
+                    } catch (RemoteException ex) {
+                        ex.printStackTrace();
+                    }
+                }
+            });
+
+            // Add mouse listeners to all child components
+            addMouseListenerToAll(card);
+
             servicePanel.add(card);
-            servicePanel.add(Box.createVerticalStrut(15));
+            servicePanel.add(Box.createVerticalStrut(10));
         }
 
         servicePanel.revalidate();
         servicePanel.repaint();
+    }
+
+    private void addMouseListenerToAll(Container container) {
+        for (Component comp : container.getComponents()) {
+            comp.addMouseListener(new MouseAdapter() {
+                @Override
+                public void mouseClicked(MouseEvent e) {
+                    try {
+                        Services service = serviceList.get(volunteerButtons.indexOf(comp));
+                        List<Beneficiary> beneficiaries = servicesOpportunities.getAllBeneficiaries(service.getServiceID());
+                        new VolunteerServicesController(VolunteerDashboardView.this, controller.getClientModel(),
+                                controller.getServerIP(), service, beneficiaries, controller.getCurrentVolunteer());
+                    } catch (RemoteException ex) {
+                        ex.printStackTrace();
+                    }
+                }
+            });
+            if (comp instanceof Container) {
+                addMouseListenerToAll((Container) comp);
+            }
+        }
     }
 
     public class RoundedButton extends JButton {

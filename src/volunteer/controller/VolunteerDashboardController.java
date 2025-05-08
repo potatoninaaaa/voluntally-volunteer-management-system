@@ -3,6 +3,7 @@ package volunteer.controller;
 import volunteer.interfaces.Volunteers;
 import volunteer.model.Services;
 import volunteer.model.Volunteer;
+import volunteer.model.Beneficiary;
 import volunteer.view.VolunteerDashboardView;
 import connection.ClientModel;
 
@@ -63,7 +64,7 @@ public class VolunteerDashboardController {
             JButton btn = buttons.get(index);
             btn.addActionListener(e -> {
                 try {
-                    var beneficiaries = volunteerService.getAllBeneficiaries(service.getServiceID());
+                    List<Beneficiary> beneficiaries = volunteerService.getAllBeneficiaries(service.getServiceID());
                     new VolunteerServicesController(volunteerDashboardView, clientModel, serverIP, service, beneficiaries, currentVolunteer);
                 } catch (RemoteException ex) {
                     ex.printStackTrace();
@@ -75,14 +76,14 @@ public class VolunteerDashboardController {
 
     private void handleProfile() {
         volunteerDashboardView.dispose();
-        var profileController = new VolunteerProfileController(clientModel, serverIP);
+        VolunteerProfileController profileController = new VolunteerProfileController(clientModel, serverIP);
         profileController.setEmail(email);
         profileController.initialize();
     }
 
     private void handleManage() throws RemoteException {
         volunteerDashboardView.dispose();
-        var manageController = new VolunteerManageController(clientModel, serverIP);
+        VolunteerManageController manageController = new VolunteerManageController(clientModel, serverIP);
         manageController.setEmail(email);
         manageController.initialize();
     }
@@ -101,5 +102,17 @@ public class VolunteerDashboardController {
 
     public void setCurrentVolunteer(Volunteer volunteer) {
         this.currentVolunteer = volunteer;
+    }
+
+    public ClientModel getClientModel() {
+        return clientModel;
+    }
+
+    public String getServerIP() {
+        return serverIP;
+    }
+
+    public Volunteer getCurrentVolunteer() {
+        return currentVolunteer;
     }
 }

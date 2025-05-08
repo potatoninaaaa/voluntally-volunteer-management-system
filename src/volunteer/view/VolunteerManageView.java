@@ -93,6 +93,9 @@ public class VolunteerManageView extends JFrame {
         JScrollPane scrollPane = new JScrollPane(serviceListPanel);
         scrollPane.setBorder(null);
         scrollPane.getVerticalScrollBar().setUnitIncrement(16);
+        scrollPane.setWheelScrollingEnabled(true);
+        scrollPane.setFocusable(false);
+        serviceListPanel.setFocusable(false);
 
         mainPanel.add(scrollPane, BorderLayout.CENTER);
         mainPanel.add(topBar, BorderLayout.NORTH);
