@@ -11,6 +11,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.rmi.RemoteException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 public class CoordinatorHistoryReportController {
@@ -18,6 +19,7 @@ public class CoordinatorHistoryReportController {
     private String serverIP, coordEmail;
     private Coordinator coordinator;
     private CoordinatorHistoryReportView coordinatorHistoryReportView;
+    private List<CompletionReport> reports;
 
     public CoordinatorHistoryReportController(ClientModel clientModel, String serverIP, String coordEmail) {
         this.clientModel = clientModel;
@@ -26,6 +28,7 @@ public class CoordinatorHistoryReportController {
         this.coordEmail = coordEmail;
         this.coordinatorHistoryReportView = new CoordinatorHistoryReportView();
 
+        coordinatorHistoryReportView.setSortListener(e -> applySortAndDisplay());
         loadReports();
         setupNavigation();
     }
@@ -33,15 +36,41 @@ public class CoordinatorHistoryReportController {
     private void loadReports() {
         try {
             int coordID = coordinator.getCoordinatorIDByEmail(coordEmail);
-            List<CompletionReport> completedReports = coordinator.getReportsByCoordinator(coordID);
-
-            System.out.println("Loaded reports: " + completedReports.size());
-            coordinatorHistoryReportView.displayHistory(completedReports);
-
+            reports = coordinator.getReportsByCoordinator(coordID);
+            applySortAndDisplay();
         } catch (RemoteException e) {
             JOptionPane.showMessageDialog(null, "Failed to load reports: " + e.getMessage());
             System.out.println(e.getMessage());
         }
+    }
+
+    private void applySortAndDisplay() {
+        if (reports == null)
+            return;
+        List<CompletionReport> sorted = new ArrayList<>(reports);
+        switch (coordinatorHistoryReportView.getSortIndex()) {
+            case 0: // Category A-Z
+                sorted.sort(Comparator.comparing(CompletionReport::getServiceName, String.CASE_INSENSITIVE_ORDER));
+                break;
+            case 1: // Category Z-A
+                sorted.sort(Comparator.comparing(CompletionReport::getServiceName, String.CASE_INSENSITIVE_ORDER)
+                        .reversed());
+                break;
+            case 2: // End date Newest first
+                sorted.sort(Comparator.comparing(CompletionReport::getEndDate).reversed());
+                break;
+            case 3: // End date Oldest first
+                sorted.sort(Comparator.comparing(CompletionReport::getEndDate));
+                break;
+            case 4: // Service name A-Z
+                sorted.sort(Comparator.comparing(CompletionReport::getServiceName, String.CASE_INSENSITIVE_ORDER));
+                break;
+            case 5: // Service name Z-A
+                sorted.sort(Comparator.comparing(CompletionReport::getServiceName, String.CASE_INSENSITIVE_ORDER)
+                        .reversed());
+                break;
+        }
+        coordinatorHistoryReportView.displayHistory(sorted);
     }
 
     private void setupNavigation() {
@@ -52,7 +81,8 @@ public class CoordinatorHistoryReportController {
         coordinatorHistoryReportView.servicesLink.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 coordinatorHistoryReportView.dispose();
-                CoordinatorServicesAssignedController c = new CoordinatorServicesAssignedController(clientModel, serverIP);
+                CoordinatorServicesAssignedController c = new CoordinatorServicesAssignedController(clientModel,
+                        serverIP);
                 c.setCoordEmail(coordEmail);
             }
         });
@@ -64,8 +94,7 @@ public class CoordinatorHistoryReportController {
                         "Are you sure you want to log out?",
                         "Confirm Logout",
                         JOptionPane.YES_NO_OPTION,
-                        JOptionPane.QUESTION_MESSAGE
-                );
+                        JOptionPane.QUESTION_MESSAGE);
 
                 if (choice == JOptionPane.YES_OPTION) {
                     coordinatorHistoryReportView.dispose();

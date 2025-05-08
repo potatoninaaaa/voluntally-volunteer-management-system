@@ -35,7 +35,14 @@ public class CoordinatorHistoryReportView extends JFrame {
         titlePanel.add(titleLabel, BorderLayout.WEST);
 
         JPanel sortPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        sortCategoryCombo = new JComboBox<>(new String[] {"Sort by category", "Sort by date"});
+        sortCategoryCombo = new JComboBox<>(new String[] {
+                "Sort by category (A-Z)",
+                "Sort by category (Z-A)",
+                "Sort by end date (Newest first)",
+                "Sort by end date (Oldest first)",
+                "Sort by service name (A-Z)",
+                "Sort by service name (Z-A)"
+        });
         sortPanel.add(new JLabel("Sort: "));
         sortPanel.add(sortCategoryCombo);
         titlePanel.add(sortPanel, BorderLayout.EAST);
@@ -140,7 +147,6 @@ public class CoordinatorHistoryReportView extends JFrame {
         historyPanel.repaint();
     }
 
-
     public JComboBox<String> getSortCategoryCombo() {
         return sortCategoryCombo;
     }
@@ -155,5 +161,13 @@ public class CoordinatorHistoryReportView extends JFrame {
 
     public void setHistoryLinkListener(ActionListener listener) {
         history.addActionListener(listener);
+    }
+
+    public void setSortListener(ActionListener listener) {
+        sortCategoryCombo.addActionListener(listener);
+    }
+
+    public int getSortIndex() {
+        return sortCategoryCombo.getSelectedIndex();
     }
 }

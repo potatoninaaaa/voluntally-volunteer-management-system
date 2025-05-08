@@ -8,6 +8,8 @@ import coordinator.view.CoordinatorServicesAssignedView;
 import javax.swing.*;
 import java.rmi.RemoteException;
 import java.util.List;
+import java.util.Comparator;
+import java.util.ArrayList;
 
 public class CoordinatorServicesAssignedController {
     private Coordinator coordinator;
@@ -23,6 +25,7 @@ public class CoordinatorServicesAssignedController {
         this.serverIP = serverIP;
         this.coordinatorServicesAssignedView = new CoordinatorServicesAssignedView();
         initializeViewListeners();
+        coordinatorServicesAssignedView.setSortListener(e -> applySortAndDisplay());
     }
 
     public void setCoordEmail(String coordEmail) {
@@ -45,8 +48,7 @@ public class CoordinatorServicesAssignedController {
                     "Are you sure you want to log out?",
                     "Confirm Logout",
                     JOptionPane.YES_NO_OPTION,
-                    JOptionPane.QUESTION_MESSAGE
-            );
+                    JOptionPane.QUESTION_MESSAGE);
 
             if (choice == JOptionPane.YES_OPTION) {
                 coordinatorServicesAssignedView.dispose();
@@ -62,13 +64,13 @@ public class CoordinatorServicesAssignedController {
                     clientModel,
                     serverIP,
                     coordEmail,
-                    selectedService
-            );
+                    selectedService);
         });
 
         coordinatorServicesAssignedView.history.addActionListener(e -> {
             coordinatorServicesAssignedView.dispose();
-            CoordinatorHistoryReportController coordinatorHistoryReportController = new CoordinatorHistoryReportController(clientModel, serverIP, coordEmail);
+            CoordinatorHistoryReportController coordinatorHistoryReportController = new CoordinatorHistoryReportController(
+                    clientModel, serverIP, coordEmail);
         });
 
     }
@@ -79,7 +81,7 @@ public class CoordinatorServicesAssignedController {
 
             try {
                 services = coordinator.getCoordinatorServices(coordEmail);
-                coordinatorServicesAssignedView.displayServices(services);
+                applySortAndDisplay();
 
                 coordinatorServicesAssignedView.setVolunteersButtonListener(e -> {
                     int serviceIndex = Integer.parseInt(e.getActionCommand());
@@ -95,6 +97,35 @@ public class CoordinatorServicesAssignedController {
         } else {
             JOptionPane.showMessageDialog(null, "Server connection failed: " + serverIP);
         }
+    }
+
+    private void applySortAndDisplay() {
+        if (services == null)
+            return;
+        List<ServiceModel> sorted = new ArrayList<>(services);
+        switch (coordinatorServicesAssignedView.getSortIndex()) {
+            case 0: // Category A-Z
+                sorted.sort(Comparator.comparing(ServiceModel::getCategoryName, String.CASE_INSENSITIVE_ORDER));
+                break;
+            case 1: // Category Z-A
+                sorted.sort(
+                        Comparator.comparing(ServiceModel::getCategoryName, String.CASE_INSENSITIVE_ORDER).reversed());
+                break;
+            case 2: // Start date Newest first
+                sorted.sort(Comparator.comparing(ServiceModel::getStartDate).reversed());
+                break;
+            case 3: // Start date Oldest first
+                sorted.sort(Comparator.comparing(ServiceModel::getStartDate));
+                break;
+            case 4: // Service name A-Z
+                sorted.sort(Comparator.comparing(ServiceModel::getServiceName, String.CASE_INSENSITIVE_ORDER));
+                break;
+            case 5: // Service name Z-A
+                sorted.sort(
+                        Comparator.comparing(ServiceModel::getServiceName, String.CASE_INSENSITIVE_ORDER).reversed());
+                break;
+        }
+        coordinatorServicesAssignedView.displayServices(sorted);
     }
 
     public void setCoordinator(Coordinators coordinator) {

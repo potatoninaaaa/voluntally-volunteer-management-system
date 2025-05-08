@@ -22,8 +22,6 @@ public class CoordinatorServicesAssignedView extends JFrame {
     private ActionListener volunteersButtonListener;
     private ActionListener reportButtonListener;
 
-
-
     public CoordinatorServicesAssignedView() {
         setTitle("VolunTally");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -48,7 +46,14 @@ public class CoordinatorServicesAssignedView extends JFrame {
         titlePanel.add(titleLabel, BorderLayout.WEST);
 
         JPanel sortPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        sortCategoryCombo = new JComboBox<>(new String[] { "Sort per category" });
+        sortCategoryCombo = new JComboBox<>(new String[] {
+                "Sort by category (A-Z)",
+                "Sort by category (Z-A)",
+                "Sort by start date (Newest first)",
+                "Sort by start date (Oldest first)",
+                "Sort by service name (A-Z)",
+                "Sort by service name (Z-A)"
+        });
         sortPanel.add(new JLabel("Sort: "));
         sortPanel.add(sortCategoryCombo);
         titlePanel.add(sortPanel, BorderLayout.EAST);
@@ -92,7 +97,6 @@ public class CoordinatorServicesAssignedView extends JFrame {
         logoutLink = new JButton("Logout");
         styleHeaderButton(logoutLink, false);
 
-
         nav.add(servicesLink);
         nav.add(history);
         nav.add(logoutLink);
@@ -116,11 +120,56 @@ public class CoordinatorServicesAssignedView extends JFrame {
         servicesPanel.removeAll();
         volunteerButtons.clear();
         reportButtons.clear();
+
+        if (services == null || services.isEmpty()) {
+            displayNoServicesMessage();
+            return;
+        }
+
         for (int i = 0; i < services.size(); i++) {
             JPanel card = createServiceCard(services.get(i), i);
             servicesPanel.add(card);
             servicesPanel.add(Box.createRigidArea(new Dimension(0, 20)));
         }
+        servicesPanel.revalidate();
+        servicesPanel.repaint();
+    }
+
+    private void displayNoServicesMessage() {
+        servicesPanel.setLayout(new GridBagLayout()); // Center the message vertically and horizontally
+        JPanel messagePanel = new JPanel();
+        messagePanel.setLayout(new BoxLayout(messagePanel, BoxLayout.Y_AXIS));
+        messagePanel.setBackground(new Color(235, 245, 235)); // Slightly lighter green
+        messagePanel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(180, 200, 170), 2),
+                BorderFactory.createEmptyBorder(40, 40, 40, 40)));
+        messagePanel.setMaximumSize(new Dimension(500, 250));
+        messagePanel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        JLabel iconLabel = new JLabel("\uD83D\uDCCB"); // 📋 emoji
+        iconLabel.setFont(new Font("SansSerif", Font.PLAIN, 48));
+        iconLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        iconLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
+
+        JLabel titleLabel = new JLabel("No Services Assigned");
+        titleLabel.setFont(new Font("SansSerif", Font.BOLD, 28));
+        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        titleLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 20, 0));
+
+        JLabel messageLabel = new JLabel(
+                "<html><div style='text-align: center; line-height: 1.7;'>"
+                        + "You have not been assigned to any services yet.<br>"
+                        + "Please wait for an administrator to assign services to you."
+                        + "</div></html>");
+        messageLabel.setFont(new Font("SansSerif", Font.PLAIN, 18));
+        messageLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        messagePanel.add(iconLabel);
+        messagePanel.add(titleLabel);
+        messagePanel.add(messageLabel);
+
+        servicesPanel.removeAll();
+        servicesPanel.add(messagePanel, new GridBagConstraints());
         servicesPanel.revalidate();
         servicesPanel.repaint();
     }
@@ -131,8 +180,7 @@ public class CoordinatorServicesAssignedView extends JFrame {
         card.setLayout(new BorderLayout(10, 10));
         card.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(new Color(180, 200, 170), 1),
-                BorderFactory.createEmptyBorder(15, 15, 15, 15)
-        ));
+                BorderFactory.createEmptyBorder(15, 15, 15, 15)));
         card.setMaximumSize(new Dimension(Integer.MAX_VALUE, 230));
         card.setAlignmentX(Component.LEFT_ALIGNMENT);
 
@@ -158,9 +206,12 @@ public class CoordinatorServicesAssignedView extends JFrame {
         JPanel infoGrid = new JPanel(new GridLayout(3, 2, 10, 8));
         infoGrid.setOpaque(false);
         infoGrid.add(new JLabel("<html><b>Service ID:</b> " + service.getServiceID() + "</html>"));
-        infoGrid.add(new JLabel("<html><b>Category:</b> " + service.getCategoryName() + "</html>")); // Replace with category name if possible
+        infoGrid.add(new JLabel("<html><b>Category:</b> " + service.getCategoryName() + "</html>")); // Replace with
+                                                                                                     // category name if
+                                                                                                     // possible
         infoGrid.add(new JLabel("<html><b>Location:</b> " + service.getLocation() + "</html>"));
-        infoGrid.add(new JLabel("<html><b>Start:</b> " + service.getStartDate() + " " + service.getStartTime() + "</html>"));
+        infoGrid.add(
+                new JLabel("<html><b>Start:</b> " + service.getStartDate() + " " + service.getStartTime() + "</html>"));
         infoGrid.add(new JLabel("<html><b>End:</b> " + service.getEndDate() + " " + service.getEndTime() + "</html>"));
 
         // BENEFICIARIES
@@ -182,14 +233,16 @@ public class CoordinatorServicesAssignedView extends JFrame {
         volunteersBtn.setBackground(new Color(255, 214, 80));
         volunteersBtn.setFocusPainted(false);
         volunteersBtn.setActionCommand(String.valueOf(index));
-        if (volunteersButtonListener != null) volunteersBtn.addActionListener(volunteersButtonListener);
+        if (volunteersButtonListener != null)
+            volunteersBtn.addActionListener(volunteersButtonListener);
         volunteerButtons.add(volunteersBtn);
 
         JButton reportBtn = new JButton("Completion Report");
         reportBtn.setBackground(new Color(255, 214, 80));
         reportBtn.setFocusPainted(false);
         reportBtn.setActionCommand(String.valueOf(index));
-        if (reportButtonListener != null) reportBtn.addActionListener(reportButtonListener);
+        if (reportButtonListener != null)
+            reportBtn.addActionListener(reportButtonListener);
         reportButtons.add(reportBtn);
 
         buttonPanel.add(volunteersBtn);
@@ -209,13 +262,13 @@ public class CoordinatorServicesAssignedView extends JFrame {
         return card;
     }
 
-
     public void setVolunteersButtonListener(ActionListener listener) {
         this.volunteersButtonListener = listener;
         for (JButton btn : volunteerButtons) {
             btn.addActionListener(listener);
         }
     }
+
     public void setReportButtonListener(ActionListener listener) {
         this.reportButtonListener = e -> {
             // Set the selected index from the button's action command
@@ -227,5 +280,13 @@ public class CoordinatorServicesAssignedView extends JFrame {
         for (JButton btn : reportButtons) {
             btn.addActionListener(reportButtonListener);
         }
+    }
+
+    public void setSortListener(ActionListener listener) {
+        sortCategoryCombo.addActionListener(listener);
+    }
+
+    public int getSortIndex() {
+        return sortCategoryCombo.getSelectedIndex();
     }
 }
