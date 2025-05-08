@@ -33,31 +33,31 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
                 newID = rs.getInt(1) + 1;
             }
 
-            PreparedStatement checkCategory = connection.prepareStatement("SELECT COUNT(*) FROM category WHERE categoryName = ?");
+            PreparedStatement checkCategory = connection
+                    .prepareStatement("SELECT COUNT(*) FROM category WHERE categoryName = ?");
             checkCategory.setString(1, categoryName);
             ResultSet checkCategoryName = checkCategory.executeQuery();
             if (checkCategoryName.next() && checkCategoryName.getInt(1) > 0) {
                 System.out.println("Category Name already exist.");
-                logs.logEvent("Admin","Duplicate Category","Attempt to create duplicate category: " + categoryName);
+                logs.logEvent("Admin", "Duplicate Category", "Attempt to create duplicate category: " + categoryName);
                 return false;
             }
 
             PreparedStatement insertCategory = connection.prepareStatement(
-                    "INSERT INTO category (categoryID, categoryName, description) VALUES (?, ?, ?)"
-            );
+                    "INSERT INTO category (categoryID, categoryName, description) VALUES (?, ?, ?)");
             insertCategory.setInt(1, newID);
             insertCategory.setString(2, categoryName);
             insertCategory.setString(3, description);
 
             int rowsInserted = insertCategory.executeUpdate();
             if (rowsInserted > 0) {
-                logs.logEvent("Admin","New Category","New category created: " + categoryName);
+                logs.logEvent("Admin", "New Category", "New category created: " + categoryName);
             }
             return rowsInserted > 0;
 
         } catch (SQLException exc) {
             exc.printStackTrace();
-            logs.logEvent("Admin","SQL Error Category","SQL error while creating category: " + exc.getMessage());
+            logs.logEvent("Admin", "SQL Error Category", "SQL error while creating category: " + exc.getMessage());
             return false;
         }
     }
@@ -73,11 +73,12 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
 
             int rowsAffected = stmt.executeUpdate();
             if (rowsAffected > 0) {
-                logs.logEvent("Admin","New Coordinator Added","New coordinator added: " + name + " (" + email + ")");
+                logs.logEvent("Admin", "New Coordinator Added", "New coordinator added: " + name + " (" + email + ")");
             }
             return rowsAffected > 0;
         } catch (SQLException e) {
-            logs.logEvent("Admin","SQL Error Adding Coordinator","SQL error while adding coordinator: " + e.getMessage());
+            logs.logEvent("Admin", "SQL Error Adding Coordinator",
+                    "SQL error while adding coordinator: " + e.getMessage());
             throw new RemoteException("Database error", e);
         }
     }
@@ -86,7 +87,9 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
     public List<Service> getServicesByCoordinator(int coordinatorId) throws RemoteException {
         List<Service> services = new ArrayList<>();
         try (Connection conn = MySQLConnection.getConnection()) {
-            String query = "SELECT * FROM services WHERE coordinatorID = ?";
+            String query = "SELECT s.*, c.categoryName FROM services s " +
+                    "JOIN category c ON s.categoryID = c.categoryID " +
+                    "WHERE s.coordinatorID = ?";
             PreparedStatement stmt = conn.prepareStatement(query);
             stmt.setInt(1, coordinatorId);
 
@@ -103,12 +106,13 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
                         rs.getTimestamp("startTime"),
                         rs.getDate("endDate"),
                         rs.getTimestamp("endTime"),
-                        rs.getString("serviceStatus")
-                ));
+                        rs.getString("serviceStatus")));
             }
-            logs.logEvent("Admin","Successfully Fetched Services By Coordinator","Fetched services for coordinator ID: " + coordinatorId);
+            logs.logEvent("Admin", "Successfully Fetched Services By Coordinator",
+                    "Fetched services for coordinator ID: " + coordinatorId);
         } catch (SQLException e) {
-            logs.logEvent("Admin","SQL Error Fetching By Coordinator","SQL error fetching services by coordinator: " + e.getMessage());
+            logs.logEvent("Admin", "SQL Error Fetching By Coordinator",
+                    "SQL error fetching services by coordinator: " + e.getMessage());
             throw new RemoteException("Database error", e);
         }
         return services;
@@ -120,8 +124,8 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
         String query = "SELECT coordinatorID, coordinatorName, coordEmail, coordPassword FROM coordinator";
 
         try (Connection connection = MySQLConnection.getConnection();
-             PreparedStatement preparedStatement = connection.prepareStatement(query);
-             ResultSet rs = preparedStatement.executeQuery()) {
+                PreparedStatement preparedStatement = connection.prepareStatement(query);
+                ResultSet rs = preparedStatement.executeQuery()) {
 
             while (rs.next()) {
                 Coordinators coordinators = new Coordinators(
@@ -131,9 +135,10 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
                         rs.getString("coordPassword"));
                 listOfCoordinators.add(coordinators);
             }
-            logs.logEvent("Admin","Successful Retrieval Coordinator List","Retrieved list of coordinators.");
+            logs.logEvent("Admin", "Successful Retrieval Coordinator List", "Retrieved list of coordinators.");
         } catch (SQLException e) {
-            logs.logEvent("Admin","Failed Retrieval Coordinator List","SQL error fetching coordinators: " + e.getMessage());
+            logs.logEvent("Admin", "Failed Retrieval Coordinator List",
+                    "SQL error fetching coordinators: " + e.getMessage());
             e.printStackTrace();
         }
         return listOfCoordinators;
@@ -145,8 +150,8 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
         String query = "SELECT categoryName FROM category ORDER BY categoryName";
 
         try (Connection conn = MySQLConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(query);
-             ResultSet rs = ps.executeQuery()) {
+                PreparedStatement ps = conn.prepareStatement(query);
+                ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
                 categories.add(rs.getString("categoryName"));
@@ -166,8 +171,8 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
                 "LEFT JOIN category c ON s.categoryID = c.categoryID";
 
         try (Connection conn = MySQLConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(query);
-             ResultSet rs = ps.executeQuery()) {
+                PreparedStatement ps = conn.prepareStatement(query);
+                ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
                 Service service = new Service(
@@ -181,8 +186,7 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
                         rs.getTimestamp("startTime"),
                         rs.getDate("endDate"),
                         rs.getTimestamp("endTime"),
-                        rs.getString("serviceStatus")
-                );
+                        rs.getString("serviceStatus"));
                 services.add(service);
             }
             logs.logEvent("Admin", "Fetch Services", "Retrieved all services");
@@ -195,13 +199,13 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
 
     @Override
     public boolean createService(String name, String category, String location,
-                                 Date startDate, Date endDate) throws RemoteException {
+            Date startDate, Date endDate) throws RemoteException {
         String query = "INSERT INTO services (serviceName, categoryID, location, " +
                 "startDate, endDate, serviceStatus) VALUES (?, " +
                 "(SELECT categoryID FROM category WHERE categoryName = ?), ?, ?, ?, 'Pending')";
 
         try (Connection conn = MySQLConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(query)) {
+                PreparedStatement ps = conn.prepareStatement(query)) {
 
             // Convert java.util.Date to java.sql.Date
             java.sql.Date sqlStartDate = new java.sql.Date(startDate.getTime());
@@ -237,7 +241,7 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
                 "LOWER(c.categoryName) LIKE ?";
 
         try (Connection conn = MySQLConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+                PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, searchQuery);
             ps.setString(2, searchQuery);
@@ -256,29 +260,28 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
                         rs.getTimestamp("startTime"),
                         rs.getDate("endDate"),
                         rs.getTimestamp("endTime"),
-                        rs.getString("serviceStatus")
-                ));
+                        rs.getString("serviceStatus")));
             }
         } catch (SQLException e) {
             throw new RemoteException("Database search error", e);
         }
         return services;
     }
+
     @Override
     public List<Category> getCategories() throws RemoteException {
         List<Category> list = new ArrayList<>();
         String sql = "SELECT categoryID, categoryName, description FROM category";
 
         try (Connection conn = MySQLConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+                PreparedStatement ps = conn.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
                 list.add(new Category(
                         rs.getInt("categoryID"),
                         rs.getString("categoryName"),
-                        rs.getString("description")
-                ));
+                        rs.getString("description")));
             }
             logs.logEvent("Admin", "Fetched Categories", "Retrieved all categories");
         } catch (SQLException e) {
@@ -295,7 +298,7 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
         String sql = "SELECT * FROM services WHERE categoryID = ?";
 
         try (Connection conn = MySQLConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+                PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setInt(1, categoryID);
             try (ResultSet rs = ps.executeQuery()) {
@@ -303,7 +306,7 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
                     list.add(new Service(
                             rs.getInt("serviceID"),
                             rs.getString("serviceName"),
-                            rs.getString("categoryName"),//to fix....
+                            rs.getString("categoryName"), // to fix....
                             rs.getInt("categoryID"),
                             rs.getInt("coordinatorID"),
                             rs.getString("location"),
@@ -311,8 +314,7 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
                             rs.getTimestamp("startTime"),
                             rs.getDate("endDate"),
                             rs.getTimestamp("endTime"),
-                            rs.getString("serviceStatus")
-                    ));
+                            rs.getString("serviceStatus")));
                 }
             }
             logs.logEvent("Admin", "Fetched Services by Category", "CategoryID=" + categoryID);
@@ -326,16 +328,15 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
     @Override
     public List<CompletionReport> getCompletionReports() throws RemoteException {
         List<CompletionReport> list = new ArrayList<>();
-        String sql =
-                "SELECT c.reportID, s.serviceName, co.coordinatorName, " +
-                        "       c.serviceStatus, c.endDate, c.endTime, c.feedback " +
-                        "FROM COMPLREP c " +
-                        "  JOIN services s ON c.serviceID = s.serviceID " +
-                        "  JOIN coordinator co ON c.coordinatorID = co.coordinatorID";
+        String sql = "SELECT c.reportID, s.serviceName, co.coordinatorName, " +
+                "       c.serviceStatus, c.endDate, c.endTime, c.feedback " +
+                "FROM COMPLREP c " +
+                "  JOIN services s ON c.serviceID = s.serviceID " +
+                "  JOIN coordinator co ON c.coordinatorID = co.coordinatorID";
 
         try (Connection conn = MySQLConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+                PreparedStatement ps = conn.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
                 list.add(new CompletionReport(
@@ -345,8 +346,7 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
                         rs.getString("serviceStatus"),
                         rs.getDate("endDate"),
                         rs.getTime("endTime"),
-                        rs.getString("feedback")
-                ));
+                        rs.getString("feedback")));
             }
             logs.logEvent("Admin", "Fetched Completion Reports",
                     "Retrieved all completion reports");

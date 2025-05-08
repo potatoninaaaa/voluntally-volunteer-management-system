@@ -83,10 +83,9 @@ public class AdminCoordinatorsController {
 
             // Filter coordinators by keyword
             List<Coordinators> filtered = allCoordinators.stream()
-                    .filter(coordinator ->
-                            coordinator.getCoordinatorName().toLowerCase().contains(keyword) ||
-                                    coordinator.getCoordEmail().toLowerCase().contains(keyword))
-                    .toList();
+                    .filter(coordinator -> coordinator.getCoordinatorName().toLowerCase().contains(keyword) ||
+                            coordinator.getCoordEmail().toLowerCase().contains(keyword))
+                    .collect(java.util.stream.Collectors.toList());
 
             if (filtered.isEmpty()) {
                 JOptionPane.showMessageDialog(adminCoordinatorsView,
@@ -106,7 +105,6 @@ public class AdminCoordinatorsController {
             e.printStackTrace();
         }
     }
-
 
     private void setupAddCoordinatorButton() {
         adminCoordinatorsView.getAddCoordinatorBtn().addActionListener(new ActionListener() {
@@ -227,17 +225,49 @@ public class AdminCoordinatorsController {
                 return;
             }
 
-            AdminCoordinatorServicesView servicesView = new AdminCoordinatorServicesView(coordinatorName);
+            AdminCoordinatorServicesView servicesView = new AdminCoordinatorServicesView(coordinatorName,
+                    coordinatorId);
             servicesView.loadServices(services);
             servicesView.getBackButton().addActionListener(e -> servicesView.dispose());
-            servicesView.setVisible(true);
+            // Wire up search bar to filter table
+            JTextField searchField = servicesView.getSearchField();
+            JTable servicesTable = servicesView.getServicesTable();
+            searchField.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+                public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                    filter();
+                }
 
+                public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                    filter();
+                }
+
+                public void changedUpdate(javax.swing.event.DocumentEvent e) {
+                    filter();
+                }
+
+                private void filter() {
+                    String keyword = searchField.getText().trim().toLowerCase();
+                    javax.swing.table.DefaultTableModel model = (javax.swing.table.DefaultTableModel) servicesTable
+                            .getModel();
+                    model.setRowCount(0);
+                    for (Service s : services) {
+                        String id = String.valueOf(s.getServiceID()).toLowerCase();
+                        String name = s.getServiceName().toLowerCase();
+                        if (keyword.isEmpty() || id.contains(keyword) || name.contains(keyword)) {
+                            model.addRow(new Object[] { s.getServiceID(), s.getServiceName() });
+                        }
+                    }
+                }
+            });
+            servicesView.setVisible(true);
         } catch (RemoteException e) {
             JOptionPane.showMessageDialog(null,
                     "Error fetching services: " + e.getMessage(),
                     "Database Error",
                     JOptionPane.ERROR_MESSAGE);
             e.printStackTrace();
+        } catch (Exception ex) {
+            ex.printStackTrace();
         }
     }
 }
