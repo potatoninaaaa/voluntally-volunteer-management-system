@@ -219,5 +219,3 @@ public class CoordinatorImpl extends UnicastRemoteObject implements Coordinator 
     }
 
 }
-
-

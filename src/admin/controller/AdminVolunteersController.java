@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 
 public class AdminVolunteersController {
-
     private AdminVolunteersView adminVolunteersView;
     private String serverIP;
     private ClientModel clientModel;

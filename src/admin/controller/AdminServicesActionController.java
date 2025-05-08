@@ -1,0 +1,113 @@
+package admin.controller;
+
+import admin.model.Service;
+import admin.model.ServiceImpl;
+import admin.view.AdminServicesActionView;
+import connection.ClientModel;
+
+import javax.swing.*;
+import java.sql.SQLException;
+import java.util.List;
+
+public class AdminServicesActionController {
+    private final AdminServicesActionView view;
+    private final ClientModel clientModel;
+    private final String serverIP;
+    private final int serviceId;
+    private final ServiceImpl serviceDao;
+
+    public AdminServicesActionController(ClientModel clientModel, String serverIP, int serviceId) {
+        this.clientModel = clientModel;
+        this.serverIP    = serverIP;
+        this.serviceId   = serviceId;
+        this.view        = new AdminServicesActionView();
+        this.serviceDao  = new ServiceImpl();
+
+        loadServiceDetails();
+        setupButtonListeners();
+    }
+
+    private void loadServiceDetails() {
+        try {
+            Service svc = serviceDao.getServiceById(serviceId);
+            if (svc == null) {
+                JOptionPane.showMessageDialog(view,
+                        "Service #" + serviceId + " not found.",
+                        "Error", JOptionPane.ERROR_MESSAGE);
+                view.dispose();
+                return;
+            }
+            List<String> beneficiaries = serviceDao.getBeneficiaries(serviceId);
+
+            String duration = svc.getServiceDuration();
+            int    volCount = svc.getVolunteerCount();
+
+            view.setServiceDetails(
+                    svc.getServiceID(),
+                    svc.getServiceName(),
+                    svc.getServiceStatus(),
+                    svc.getCoordinatorID(),
+                    svc.getCategoryName(),
+                    svc.getLocation(),
+                    svc.getStartDate().toString(),
+                    svc.getStartTime().toLocalDateTime().toLocalTime().toString(),
+                    svc.getEndDate().toString(),
+                    svc.getEndTime().toLocalDateTime().toLocalTime().toString(),
+                    beneficiaries,
+                    duration,
+                    volCount
+            );
+
+        } catch (SQLException ex) {
+            ex.printStackTrace();
+            JOptionPane.showMessageDialog(view,
+                    "Error loading service details:\n" + ex.getMessage(),
+                    "Database Error", JOptionPane.ERROR_MESSAGE);
+            view.dispose();
+        }
+    }
+
+    private void setupButtonListeners() {
+        view.getGoBackButton().addActionListener(e -> {
+            view.dispose();
+            new AdminDashboardController(clientModel, serverIP);
+        });
+//        view.getViewVolunteersBtn().addActionListener(e ->
+//                new AdminViewVolunteerByServiceController(clientModel, serverIP)
+//        );
+//        view.getEditServiceBtn().addActionListener(e ->
+//                new AdminEditServiceController(clientModel, serverIP, serviceId)
+//        );
+        view.getDeleteServiceBtn().addActionListener(e -> {
+            int choice = JOptionPane.showConfirmDialog(
+                    view,
+                    "Delete service #" + serviceId + "?",
+                    "Confirm",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.WARNING_MESSAGE
+            );
+            if (choice == JOptionPane.YES_OPTION) {
+                deleteService();
+            }
+        });
+//        view.getViewReportBtn().addActionListener(e ->
+//                new AdminViewCompletionReportController(clientModel, serverIP)
+//        );
+    }
+
+    private void deleteService() {
+        try {
+            serviceDao.deleteServiceById(serviceId);
+            JOptionPane.showMessageDialog(view,
+                    "Service deleted successfully.",
+                    "Deleted", JOptionPane.INFORMATION_MESSAGE);
+            view.dispose();
+            new AdminDashboardController(clientModel, serverIP);
+        } catch (SQLException ex) {
+            ex.printStackTrace();
+            JOptionPane.showMessageDialog(view,
+                    "Error deleting service:\n" + ex.getMessage(),
+                    "Database Error", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+}

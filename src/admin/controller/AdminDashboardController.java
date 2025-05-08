@@ -2,12 +2,12 @@ package admin.controller;
 
 import admin.model.Service;
 import admin.interfaces.Admin;
+import admin.model.ServiceImpl;
 import admin.view.AdminDashboardView;
 import connection.ClientModel;
 import connection.RoleSelectionController;
 
 import javax.swing.*;
-import java.rmi.RemoteException;
 import java.util.List;
 import java.util.ArrayList;
 
@@ -16,11 +16,13 @@ public class AdminDashboardController {
     private ClientModel clientModel;
     private AdminDashboardView adminDashboardView;
     private String serverIP;
+    private ServiceImpl serviceDao;
 
     public AdminDashboardController(ClientModel clientModel, String serverIP) {
         this.clientModel = clientModel;
         this.serverIP = serverIP;
         this.adminDashboardView = new AdminDashboardView();
+        this.serviceDao = new ServiceImpl();
 
         if (clientModel.connectToServer(serverIP)) {
             this.adminInterface = clientModel.getAdminStub();
@@ -30,6 +32,10 @@ public class AdminDashboardController {
 
         initController();
         loadServices();
+
+        adminDashboardView.addServiceActionListener(serviceId -> {
+            openAdminServicesAction(serviceId);
+        });
     }
 
     private void initController() {
@@ -46,15 +52,35 @@ public class AdminDashboardController {
 
     private void loadServices() {
         try {
-            List<Service> services = clientModel.getAdminStub().getAllServices();
-            List<Object[]> serviceData = convertServicesToObjectArrays(services);
-            adminDashboardView.setServiceData(serviceData);
-        } catch (RemoteException e) {
+            List<Service> bareServices = clientModel.getAdminStub().getAllServices();
+            List<Service> fullServices = new ArrayList<>();
+            for (Service s : bareServices) {
+                Service full = serviceDao.getServiceById(s.getServiceID());
+                fullServices.add(full);
+            }
+
+            List<Object[]> rows = new ArrayList<>();
+            for (Service s : fullServices) {
+                rows.add(new Object[]{
+                        s.getServiceID(),
+                        s.getServiceName(),
+                        s.getVolunteerCount(),
+                        s.getServiceDuration(),
+                        s.getServiceStatus(),
+                        "Manage"
+                });
+            }
+            adminDashboardView.setServiceData(rows);
+        } catch (Exception e) {
             JOptionPane.showMessageDialog(adminDashboardView,
                     "Error loading services: " + e.getMessage(),
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE);
+                    "Error", JOptionPane.ERROR_MESSAGE);
         }
+    }
+
+    private void openAdminServicesAction(int serviceId) {
+        adminDashboardView.dispose();
+        new AdminServicesActionController(clientModel, serverIP, serviceId);
     }
 
     private void createService() {
@@ -94,43 +120,35 @@ public class AdminDashboardController {
 
     private void searchServices() {
         String keyword = adminDashboardView.getSearchField().getText().trim();
-
         try {
-            if (keyword.isEmpty()) {
-                loadServices(); // Reload all services if search is empty
-            } else {
-                List<Service> results = clientModel.getAdminStub().searchServices(keyword);
-                if (results.isEmpty()) {
-                    JOptionPane.showMessageDialog(adminDashboardView,
-                            "No services found matching: " + keyword,
-                            "Search Results",
-                            JOptionPane.INFORMATION_MESSAGE);
-                }
-                List<Object[]> serviceData = convertServicesToObjectArrays(results);
-                adminDashboardView.setServiceData(serviceData);
+            List<Service> results = keyword.isEmpty()
+                    ? clientModel.getAdminStub().getAllServices()
+                    : clientModel.getAdminStub().searchServices(keyword);
+
+            if (results.isEmpty()) {
+                JOptionPane.showMessageDialog(adminDashboardView,
+                        "No services found matching: " + keyword,
+                        "Search Results", JOptionPane.INFORMATION_MESSAGE);
             }
-        } catch (RemoteException e) {
+
+            List<Object[]> rows = new ArrayList<>();
+            for (Service s : results) {
+                Service full = serviceDao.getServiceById(s.getServiceID());
+                rows.add(new Object[]{
+                        full.getServiceID(),
+                        full.getServiceName(),
+                        full.getVolunteerCount(),
+                        full.getServiceDuration(),
+                        full.getServiceStatus(),
+                        "View Details"
+                });
+            }
+            adminDashboardView.setServiceData(rows);
+        } catch (Exception e) {
             JOptionPane.showMessageDialog(adminDashboardView,
                     "Search failed: " + e.getMessage(),
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE);
+                    "Error", JOptionPane.ERROR_MESSAGE);
         }
-    }
-
-    private List<Object[]> convertServicesToObjectArrays(List<Service> services) {
-        List<Object[]> serviceData = new ArrayList<>();
-        for (Service service : services) {
-            Object[] row = {
-                    service.getServiceID(),
-                    service.getServiceName(),
-                    service.getVolunteerCount(),
-                    service.getServiceDuration(),
-                    service.getServiceStatus(),
-                    "Manage"
-            };
-            serviceData.add(row);
-        }
-        return serviceData;
     }
 
     private void logout() {

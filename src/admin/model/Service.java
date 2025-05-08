@@ -5,7 +5,6 @@ import java.sql.Date;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 
 public class Service implements Serializable {
     private int serviceID;
@@ -20,8 +19,8 @@ public class Service implements Serializable {
     private Timestamp endTime;
     private String serviceStatus;
     private int volunteerCount;
+    private String serviceDuration;
 
-    // Constructor
     public Service(int serviceID, String serviceName, String categoryName,
                    int categoryID, int coordinatorID, String location,
                    Date startDate, Timestamp startTime, Date endDate,
@@ -37,7 +36,6 @@ public class Service implements Serializable {
         this.endDate = endDate;
         this.endTime = endTime;
         this.serviceStatus = serviceStatus;
-        this.volunteerCount = 0;
     }
 
     // Getters
@@ -52,38 +50,10 @@ public class Service implements Serializable {
     public Date getEndDate() { return endDate; }
     public Timestamp getEndTime() { return endTime; }
     public String getServiceStatus() { return serviceStatus; }
+
     public int getVolunteerCount() { return volunteerCount; }
+    public void setVolunteerCount(int volunteerCount) { this.volunteerCount = volunteerCount; }
 
-    public void setVolunteerCount(int count) {
-        this.volunteerCount = count;
-    }
-
-    public String getServiceDuration() {
-        if (startDate == null || endDate == null || startTime == null || endTime == null) {
-            return "N/A";
-        }
-
-        LocalDateTime start = LocalDateTime.of(
-                startDate.toLocalDate(),
-                startTime.toLocalDateTime().toLocalTime()
-        );
-        LocalDateTime end = LocalDateTime.of(
-                endDate.toLocalDate(),
-                endTime.toLocalDateTime().toLocalTime()
-        );
-
-        Duration duration = Duration.between(start, end);
-
-        long days = duration.toDays();
-        long hours = duration.toHours() % 24;
-        long minutes = duration.toMinutes() % 60;
-
-        if (days > 0) {
-            return String.format("%d days %d hrs", days, hours);
-        } else if (hours > 0) {
-            return String.format("%d hrs %d min", hours, minutes);
-        } else {
-            return String.format("%d min", minutes);
-        }
-    }
+    public String getServiceDuration() { return serviceDuration; }
+    public void setServiceDuration(String serviceDuration) { this.serviceDuration = serviceDuration; }
 }
