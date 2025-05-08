@@ -1,7 +1,7 @@
 package admin.controller;
 
-import admin.view.AdminServicesView;
 import admin.model.Service;
+import admin.view.AdminServicesView;
 import connection.ClientModel;
 
 import javax.swing.*;
@@ -13,13 +13,16 @@ import java.util.Comparator;
 public class AdminServicesController {
     private AdminServicesView view;
     private ClientModel clientModel;
+    private String serverIP;
 
-    public AdminServicesController(ClientModel clientModel) {
+    public AdminServicesController(ClientModel clientModel, String serverIP) {
         this.clientModel = clientModel;
-        this.view = new AdminServicesView();
+        this.serverIP = serverIP;
+        this.view = new AdminServicesView(this);
 
         setupEventListeners();
         loadServices();
+        setupNavigationButtons();
     }
 
     private void setupEventListeners() {
@@ -28,12 +31,41 @@ public class AdminServicesController {
         view.getSortComboBox().addActionListener(e -> sortServices());
     }
 
+    private void setupNavigationButtons() {
+        view.getServicesButton().addActionListener(e -> {
+            JOptionPane.showMessageDialog(view,
+                    "You are already on the Services page",
+                    "Navigation",
+                    JOptionPane.INFORMATION_MESSAGE);
+        });
+
+        view.getVolunteersButton().addActionListener(e -> {
+            view.dispose();
+            new AdminVolunteersController(clientModel, serverIP);
+        });
+
+        view.getCoordinatorsButton().addActionListener(e -> {
+            view.dispose();
+            new AdminCoordinatorsController(clientModel, serverIP);
+        });
+
+        view.getCategoryButton().addActionListener(e -> {
+            view.dispose();
+            new AdminCategoryListController(clientModel, serverIP);
+        });
+
+        view.getReportButton().addActionListener(e -> {
+            view.dispose();
+            new AdminCompletionReportController(clientModel, serverIP);
+        });
+    }
+
     private void loadServices() {
         try {
             List<Service> services = clientModel.getAdminStub().getAllServices();
             view.loadServices(services);
         } catch (RemoteException e) {
-            JOptionPane.showMessageDialog(view, "Error loading services");
+            JOptionPane.showMessageDialog(view, "Error loading services: " + e.getMessage());
         }
     }
 

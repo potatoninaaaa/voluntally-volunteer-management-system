@@ -148,5 +148,4 @@ public class AdminDashboardView extends JFrame {
     }
 
     public JButton getLogoutButton() { return logoutButton; }
-
 }
