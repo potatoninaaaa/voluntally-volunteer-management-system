@@ -1600,5 +1600,41 @@
     "actor": "Admin",
     "action": "Fetch Categories",
     "details": "Retrieved categories"
+  },
+  {
+    "timestamp": "2025-05-09 04:17:08",
+    "actor": "Server",
+    "action": "UIStarted",
+    "details": "Server control panel is visible"
+  },
+  {
+    "timestamp": "2025-05-09 04:17:14",
+    "actor": "Server",
+    "action": "RMI Bound",
+    "details": "IP = 192.168.1.35"
+  },
+  {
+    "timestamp": "2025-05-09 04:17:14",
+    "actor": "Server",
+    "action": "Started",
+    "details": "IP = 192.168.1.35"
+  },
+  {
+    "timestamp": "2025-05-09 04:20:21",
+    "actor": "Admin",
+    "action": "Admin Login Successful",
+    "details": "Admin login successful: admin@voluntally.ph"
+  },
+  {
+    "timestamp": "2025-05-09 04:20:22",
+    "actor": "Admin",
+    "action": "Fetch Services",
+    "details": "Retrieved all services"
+  },
+  {
+    "timestamp": "2025-05-09 04:21:02",
+    "actor": "Admin",
+    "action": "Fetch Services",
+    "details": "Retrieved all services"
   }
 ]
