@@ -263,7 +263,6 @@ INSERT INTO `volassignment` (`volunteerID`, `serviceID`, `serviceStatus`) VALUES
 (111003, 222015, 'Active'),
 (111004, 222006, 'Completed'),
 (111004, 222016, 'Pending'),
-(111005, 222007, 'Cancelled'),
 (111005, 222017, 'Pending'),
 (111006, 222008, 'Pending'),
 (111006, 222018, 'Pending'),

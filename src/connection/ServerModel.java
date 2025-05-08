@@ -7,13 +7,13 @@ import admin.model.AdminImpl;
 import admin.model.AdminLoginImpl;
 
 // Coordinators
-
-// Volunteers
 import admin.model.Coordinators;
 import coordinator.interfaces.Coordinator;
 import coordinator.interfaces.CoordinatorLogin;
 import coordinator.model.CoordinatorImpl;
 import coordinator.model.CoordinatorLoginImpl;
+
+// Volunteers
 import volunteer.interfaces.VolunteerLogin;
 import volunteer.interfaces.Volunteers;
 import volunteer.model.VolunteerLoginImpl;
@@ -53,7 +53,6 @@ public class ServerModel {
             Admin adminStub = new AdminImpl(logs);
             Coordinator coordStub = new CoordinatorImpl();
             CoordinatorLogin coordLoginStub = new CoordinatorLoginImpl(logs);
-            // ?? PAAYOS PLS HAHA pati naming conventions ng coordinator files gfjamkgf
 
             // Start RMI registry on port 1099
             registry = LocateRegistry.createRegistry(1099);

@@ -2,8 +2,10 @@ package admin.view;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableCellRenderer;
 import java.awt.*;
 import java.util.List;
+import java.util.ArrayList;
 
 public class AdminDashboardView extends JFrame {
     private JTable serviceTable;
@@ -11,6 +13,15 @@ public class AdminDashboardView extends JFrame {
     private JTextField searchField;
     private JButton createServiceBtn, createCategoryBtn, logoutButton;
     private JButton servicesButton, volunteersButton, coordinatorsButton, categoryButton, reportButton;
+
+    public interface ServiceActionListener {
+        void onActionClicked(int serviceId);
+    }
+    private List<ServiceActionListener> actionListeners = new ArrayList<>();
+
+    public void addServiceActionListener(ServiceActionListener l) {
+        actionListeners.add(l);
+    }
 
     public AdminDashboardView() {
         setTitle("VolunTally - Admin Dashboard");
@@ -95,7 +106,7 @@ public class AdminDashboardView extends JFrame {
         tableModel = new DefaultTableModel(columns, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
-                return false; // non‐editable
+                return column == 5;
             }
         };
         serviceTable = new JTable(tableModel);
@@ -103,6 +114,10 @@ public class AdminDashboardView extends JFrame {
         serviceTable.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 16));
         serviceTable.setFont(new Font("SansSerif", Font.PLAIN, 14));
         serviceTable.setSelectionBackground(new Color(220, 240, 220));
+        serviceTable.getColumnModel().getColumn(5)
+                .setCellRenderer(new ButtonRenderer());
+        serviceTable.getColumnModel().getColumn(5)
+                .setCellEditor(new ButtonEditor());
 
         JScrollPane scrollPane = new JScrollPane(serviceTable);
         scrollPane.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
@@ -117,6 +132,47 @@ public class AdminDashboardView extends JFrame {
         add(centerPanel, BorderLayout.CENTER);
 
         setVisible(true);
+    }
+
+    private void notifyActionClicked(int serviceId) {
+        actionListeners.forEach(l -> l.onActionClicked(serviceId));
+    }
+
+    private class ButtonRenderer extends JButton implements TableCellRenderer {
+        public ButtonRenderer() { setOpaque(true); }
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value,
+                                                       boolean isSelected, boolean hasFocus, int row, int col) {
+            setText(value == null ? "" : value.toString());
+            return this;
+        }
+    }
+
+    private class ButtonEditor extends DefaultCellEditor {
+        private JButton button = new JButton();
+        private int serviceId;
+
+        public ButtonEditor() {
+            super(new JCheckBox());
+            button.setOpaque(true);
+            button.addActionListener(e -> fireEditingStopped());
+        }
+
+        @Override
+        public Component getTableCellEditorComponent(JTable table, Object value,
+                                                     boolean isSelected, int row, int col) {
+            // grab the ID from column 0
+            serviceId = Integer.parseInt(table.getValueAt(row, 0).toString());
+            button.setText(value == null ? "" : value.toString());
+            return button;
+        }
+
+        @Override
+        public Object getCellEditorValue() {
+            // when the user clicks “Manage”, this is fired
+            SwingUtilities.invokeLater(() -> notifyActionClicked(serviceId));
+            return button.getText();
+        }
     }
 
     private JButton createNavButton(String text, Color fg) {
