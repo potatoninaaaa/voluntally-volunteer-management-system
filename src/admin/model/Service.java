@@ -3,8 +3,6 @@ package admin.model;
 import java.io.Serializable;
 import java.sql.Date;
 import java.sql.Timestamp;
-import java.time.Duration;
-import java.time.LocalDateTime;
 
 public class Service implements Serializable {
     private int serviceID;

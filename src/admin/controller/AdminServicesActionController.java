@@ -39,9 +39,6 @@ public class AdminServicesActionController {
             }
             List<String> beneficiaries = serviceDao.getBeneficiaries(serviceId);
 
-            String duration = svc.getServiceDuration();
-            int    volCount = svc.getVolunteerCount();
-
             view.setServiceDetails(
                     svc.getServiceID(),
                     svc.getServiceName(),
@@ -54,10 +51,9 @@ public class AdminServicesActionController {
                     svc.getEndDate().toString(),
                     svc.getEndTime().toLocalDateTime().toLocalTime().toString(),
                     beneficiaries,
-                    duration,
-                    volCount
+                    svc.getServiceDuration(),
+                    svc.getVolunteerCount()
             );
-
         } catch (SQLException ex) {
             ex.printStackTrace();
             JOptionPane.showMessageDialog(view,
@@ -72,12 +68,16 @@ public class AdminServicesActionController {
             view.dispose();
             new AdminDashboardController(clientModel, serverIP);
         });
-//        view.getViewVolunteersBtn().addActionListener(e ->
-//                new AdminViewVolunteerByServiceController(clientModel, serverIP)
-//        );
-//        view.getEditServiceBtn().addActionListener(e ->
-//                new AdminEditServiceController(clientModel, serverIP, serviceId)
-//        );
+
+        // View volunteers *for this* service
+        view.getViewVolunteersBtn().addActionListener(e -> {
+            view.dispose();
+            new AdminViewVolunteerByServiceController(
+                    clientModel, serverIP, serviceId
+            );
+        });
+
+        // Delete service
         view.getDeleteServiceBtn().addActionListener(e -> {
             int choice = JOptionPane.showConfirmDialog(
                     view,
@@ -86,13 +86,36 @@ public class AdminServicesActionController {
                     JOptionPane.YES_NO_OPTION,
                     JOptionPane.WARNING_MESSAGE
             );
-            if (choice == JOptionPane.YES_OPTION) {
-                deleteService();
-            }
+            if (choice == JOptionPane.YES_OPTION) deleteService();
         });
-//        view.getViewReportBtn().addActionListener(e ->
-//                new AdminViewCompletionReportController(clientModel, serverIP)
-//        );
+
+        view.getServicesButton().addActionListener(e -> {
+            view.dispose();
+            new AdminDashboardController(clientModel, serverIP);
+        });
+
+        view.getVolunteersButton().addActionListener(e -> {
+            view.dispose();
+            new AdminVolunteersController(clientModel, serverIP);
+        });
+
+        // Coordinators
+        view.getCoordinatorsButton().addActionListener(e -> {
+            view.dispose();
+            new AdminCoordinatorsController(clientModel, serverIP);
+        });
+
+        // Category
+        view.getCategoryButton().addActionListener(e -> {
+            view.dispose();
+            new AdminCategoryListController(clientModel, serverIP);
+        });
+
+        // Completion Report
+        view.getReportButton().addActionListener(e -> {
+            view.dispose();
+            new AdminCompletionReportController(clientModel, serverIP);
+        });
     }
 
     private void deleteService() {

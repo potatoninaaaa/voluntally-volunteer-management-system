@@ -133,4 +133,38 @@ public class ServiceImpl {
             conn.setAutoCommit(oldAuto);
         }
     }
+
+    public List<Volunteers> fetchVolunteersByService(int serviceId) throws SQLException {
+        String sql =
+                "SELECT v.volunteerID,\n" +
+                        "       v.volunteerName,\n" +
+                        "       v.contactInfo,\n" +
+                        "       v.age,\n" +
+                        "       v.gender,\n" +
+                        "       v.address,\n" +
+                        "       v.password\n" +
+                        "FROM volunteer v\n" +
+                        "JOIN volassignment a ON v.volunteerID = a.volunteerID\n" +
+                        "WHERE a.serviceID = ?\n" +
+                        "ORDER BY v.volunteerID";
+
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, serviceId);
+            try (ResultSet rs = ps.executeQuery()) {
+                List<Volunteers> list = new ArrayList<>();
+                while (rs.next()) {
+                    list.add(new Volunteers(
+                            rs.getInt("volunteerID"),
+                            rs.getString("volunteerName"),
+                            rs.getString("contactInfo"),
+                            rs.getInt("age"),
+                            rs.getString("gender"),
+                            rs.getString("address"),
+                            rs.getString("password")
+                    ));
+                }
+                return list;
+            }
+        }
+    }
 }

@@ -15,18 +15,18 @@ public class AdminServicesActionView extends JFrame {
     private JLabel durationLabel, volunteersCountLabel;
 
     // Right panel buttons
-    private JButton viewVolunteersBtn;
-    private JButton editServiceBtn;
-    private JButton deleteServiceBtn;
-    private JButton viewReportBtn;
+    private JButton viewVolunteersBtn, editServiceBtn, deleteServiceBtn, viewReportBtn;
+    // Nav bar buttons
+    private JButton servicesButton, volunteersButton, coordinatorsButton, categoryButton, reportButton;
 
     public AdminServicesActionView() {
         setTitle("VolunTally - Service Details");
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        setSize(900, 600);
+        setSize(1100, 700);
         setLocationRelativeTo(null);
+        setLayout(new BorderLayout());
 
-        // ── Top: Go Back ──
+        // ── Top: Go Back + Nav Bar ──
         goBackButton = new JButton("←  Go Back");
         goBackButton.setBackground(new Color(63, 94, 56));
         goBackButton.setForeground(Color.WHITE);
@@ -34,8 +34,30 @@ public class AdminServicesActionView extends JFrame {
         goBackButton.setFocusPainted(false);
         goBackButton.setBorder(BorderFactory.createEmptyBorder(8, 15, 8, 15));
 
-        JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        topPanel.add(goBackButton);
+        JPanel topPanel = new JPanel(new BorderLayout());
+        topPanel.setBackground(new Color(63, 94, 56));
+        topPanel.setPreferredSize(new Dimension(1100, 70));
+
+        JPanel leftTop = new JPanel(new FlowLayout(FlowLayout.LEFT, 20, 20));
+        leftTop.setOpaque(false);
+        leftTop.add(goBackButton);
+
+        JPanel navPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 20, 20));
+        navPanel.setOpaque(false);
+        servicesButton      = createNavButton("Services",      new Color(255, 203, 5));
+        volunteersButton    = createNavButton("Volunteers",    Color.WHITE);
+        coordinatorsButton  = createNavButton("Coordinators",  Color.WHITE);
+        categoryButton      = createNavButton("Category",      Color.WHITE);
+        reportButton        = createNavButton("Completion Report", Color.WHITE);
+        navPanel.add(servicesButton);
+        navPanel.add(volunteersButton);
+        navPanel.add(coordinatorsButton);
+        navPanel.add(categoryButton);
+        navPanel.add(reportButton);
+
+        topPanel.add(leftTop, BorderLayout.WEST);
+        topPanel.add(navPanel, BorderLayout.EAST);
+        add(topPanel, BorderLayout.NORTH);
 
         // ── Left detail panel ──
         JPanel detailPanel = new JPanel(new GridBagLayout());
@@ -55,7 +77,6 @@ public class AdminServicesActionView extends JFrame {
         statusLabel.setFont(statusLabel.getFont().deriveFont(Font.ITALIC, 14f));
         detailPanel.add(statusLabel, gbc);
 
-        // move to row 2, two columns
         gbc.gridwidth = 1;
         gbc.gridy++; gbc.gridx = 0;
         detailPanel.add(new JLabel("Service ID:"), gbc);
@@ -81,7 +102,6 @@ public class AdminServicesActionView extends JFrame {
         locationLabel = new JLabel();
         detailPanel.add(locationLabel, gbc);
 
-        // START / END
         gbc.gridy++; gbc.gridx = 0;
         detailPanel.add(new JLabel("START Date:"), gbc);
         gbc.gridx = 1;
@@ -106,9 +126,7 @@ public class AdminServicesActionView extends JFrame {
         endTimeLabel = new JLabel();
         detailPanel.add(endTimeLabel, gbc);
 
-        // Beneficiaries (multi‐line)
-        gbc.gridy++; gbc.gridx = 0;
-        gbc.gridwidth = 2;
+        gbc.gridy++; gbc.gridx = 0; gbc.gridwidth = 2;
         detailPanel.add(new JLabel("Beneficiaries:"), gbc);
 
         gbc.gridy++;
@@ -119,7 +137,6 @@ public class AdminServicesActionView extends JFrame {
         beneficiariesArea.setBackground(detailPanel.getBackground());
         detailPanel.add(new JScrollPane(beneficiariesArea), gbc);
 
-        // Duration / volunteers
         gbc.gridy++; gbc.gridwidth = 1; gbc.gridx = 0;
         detailPanel.add(new JLabel("Service Duration:"), gbc);
         gbc.gridx = 1;
@@ -132,8 +149,7 @@ public class AdminServicesActionView extends JFrame {
         volunteersCountLabel = new JLabel();
         detailPanel.add(volunteersCountLabel, gbc);
 
-
-        // ── Right button panel ──
+        // ── Right action panel ──
         JPanel buttonPanel = new JPanel();
         buttonPanel.setLayout(new BoxLayout(buttonPanel, BoxLayout.Y_AXIS));
         buttonPanel.setBorder(new EmptyBorder(50, 20, 20, 20));
@@ -157,16 +173,24 @@ public class AdminServicesActionView extends JFrame {
         buttonPanel.add(Box.createRigidArea(new Dimension(0,15)));
         buttonPanel.add(viewReportBtn);
 
-        // ── Put it all together ──
+        // ── Assemble main ──
         JPanel main = new JPanel(new BorderLayout());
         main.add(detailPanel, BorderLayout.CENTER);
         main.add(buttonPanel, BorderLayout.EAST);
 
-        setLayout(new BorderLayout());
-        add(topPanel, BorderLayout.NORTH);
-        add(main,     BorderLayout.CENTER);
-
+        add(main, BorderLayout.CENTER);
         setVisible(true);
+    }
+
+    private JButton createNavButton(String text, Color fg) {
+        JButton btn = new JButton(text);
+        btn.setForeground(fg);
+        btn.setBackground(new Color(63, 94, 56));
+        btn.setFont(new Font("SansSerif", Font.BOLD, 16));
+        btn.setFocusPainted(false);
+        btn.setBorderPainted(false);
+        btn.setContentAreaFilled(false);
+        return btn;
     }
 
     private JButton createActionButton(String text, Color bg) {
@@ -181,12 +205,17 @@ public class AdminServicesActionView extends JFrame {
     }
 
     // ── Getters for controller ──
-
     public JButton getGoBackButton()             { return goBackButton; }
     public JButton getViewVolunteersBtn()        { return viewVolunteersBtn; }
     public JButton getEditServiceBtn()           { return editServiceBtn; }
     public JButton getDeleteServiceBtn()         { return deleteServiceBtn; }
     public JButton getViewReportBtn()            { return viewReportBtn; }
+
+    public JButton getServicesButton()     { return servicesButton; }
+    public JButton getVolunteersButton()   { return volunteersButton; }
+    public JButton getCoordinatorsButton() { return coordinatorsButton; }
+    public JButton getCategoryButton()     { return categoryButton; }
+    public JButton getReportButton()       { return reportButton; }
 
     public void setServiceDetails(
             int serviceId,
@@ -212,10 +241,9 @@ public class AdminServicesActionView extends JFrame {
         endDateLabel.setText(endDate);
         endTimeLabel.setText(endTime);
 
-        // join beneficiaries into numbered list
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < beneficiaries.size(); i++) {
-            sb.append(i+1).append(". ").append(beneficiaries.get(i)).append("\n");
+            sb.append(i + 1).append(". ").append(beneficiaries.get(i)).append("\n");
         }
         beneficiariesArea.setText(sb.toString());
 

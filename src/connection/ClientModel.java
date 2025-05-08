@@ -4,7 +4,6 @@ import admin.interfaces.Admin;
 import admin.interfaces.AdminLogin;
 import coordinator.interfaces.Coordinator;
 import coordinator.interfaces.CoordinatorLogin;
-import coordinator.model.Coordinators;
 import volunteer.interfaces.VolunteerLogin;
 import volunteer.interfaces.Volunteers;
 
