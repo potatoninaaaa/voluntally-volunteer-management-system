@@ -8,13 +8,14 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 
 public class LogManager {
     private final LogView view;
     private final DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-    private final String logFilePath = "logs.json";
-    private final Gson gson = new Gson();
+    private final String logFilePath = "src/logs.json";
+    private final Gson gson = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
 
     public LogManager(LogView view) {
         this.view = view;
@@ -38,8 +39,9 @@ public class LogManager {
         List<LogEntry> logs = new ArrayList<>();
 
         try {
-            if (Files.exists(Paths.get(logFilePath))) {
-                String content = Files.readString(Paths.get(logFilePath));
+            Path path = Paths.get(logFilePath);
+            if (Files.exists(path)) {
+                String content = Files.readString(path);
                 if (!content.isBlank()) {
                     logs = gson.fromJson(content, new TypeToken<List<LogEntry>>() {}.getType());
                 }
@@ -47,7 +49,6 @@ public class LogManager {
         } catch (IOException e) {
             e.printStackTrace();
         }
-
         logs.add(entry);
 
         try (FileWriter writer = new FileWriter(logFilePath)) {
