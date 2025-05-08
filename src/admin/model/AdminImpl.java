@@ -295,7 +295,9 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
     @Override
     public List<Service> getServicesByCategory(int categoryID) throws RemoteException {
         List<Service> list = new ArrayList<>();
-        String sql = "SELECT * FROM services WHERE categoryID = ?";
+        String sql = "SELECT s.*, c.categoryName FROM services s " +
+                "JOIN category c ON s.categoryID = c.categoryID " +
+                "WHERE s.categoryID = ?";
 
         try (Connection conn = MySQLConnection.getConnection();
                 PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -306,7 +308,7 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
                     list.add(new Service(
                             rs.getInt("serviceID"),
                             rs.getString("serviceName"),
-                            rs.getString("categoryName"), // to fix....
+                            rs.getString("categoryName"),
                             rs.getInt("categoryID"),
                             rs.getInt("coordinatorID"),
                             rs.getString("location"),

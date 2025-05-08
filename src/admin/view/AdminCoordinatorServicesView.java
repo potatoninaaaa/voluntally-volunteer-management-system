@@ -6,6 +6,7 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.util.List;
 import javax.swing.border.EmptyBorder;
+import admin.view.AdminServiceDetailsView;
 
 public class AdminCoordinatorServicesView extends JFrame {
     private JTable servicesTable;
@@ -13,8 +14,10 @@ public class AdminCoordinatorServicesView extends JFrame {
     private JTextField searchField;
     private JLabel nameLabel;
     private JLabel idLabel;
+    private List<Service> allServices;
 
-    public AdminCoordinatorServicesView(String coordinatorName, int coordinatorId) {
+    public AdminCoordinatorServicesView(String coordinatorName, int coordinatorId, List<Service> allServices) {
+        this.allServices = allServices;
         setTitle("VolunTally - Coordinator Details");
         setSize(900, 600);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
@@ -116,19 +119,13 @@ public class AdminCoordinatorServicesView extends JFrame {
         add(mainPanel);
     }
 
-    public void loadServices(List<Service> services) { // Use java.util.List
+    public void loadServices(List<Service> services) {
         DefaultTableModel model = (DefaultTableModel) servicesTable.getModel();
         model.setRowCount(0);
-
         for (Service service : services) {
             Object[] row = {
                     service.getServiceID(),
-                    service.getServiceName(),
-                    service.getCategoryID(),
-                    service.getLocation(),
-                    service.getStartDate(),
-                    service.getEndDate(),
-                    service.getServiceStatus()
+                    service.getServiceName()
             };
             model.addRow(row);
         }

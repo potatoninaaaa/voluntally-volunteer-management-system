@@ -32,8 +32,7 @@ public class AdminCompletionReportView extends JFrame {
         branding.setBorder(BorderFactory.createEmptyBorder(0, 20, 0, 0));
         JLabel titleLabel = new JLabel(
                 "<html><span style='color:white;'>Volun</span>"
-                        + "<span style='color:#FFCB05;'>Tally</span></html>"
-        );
+                        + "<span style='color:#FFCB05;'>Tally</span></html>");
         titleLabel.setFont(new Font("SansSerif", Font.BOLD, 28));
         JLabel subtitleLabel = new JLabel("Admin");
         subtitleLabel.setFont(new Font("SansSerif", Font.ITALIC, 14));
@@ -44,24 +43,24 @@ public class AdminCompletionReportView extends JFrame {
 
         JPanel navPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 20, 20));
         navPanel.setOpaque(false);
-        servicesButton     = createNavButton("Services",          Color.WHITE);
-        volunteersButton   = createNavButton("Volunteers",        Color.WHITE);
-        coordinatorsButton = createNavButton("Coordinators",      Color.WHITE);
-        categoryButton     = createNavButton("Category",          Color.WHITE);
-        reportButton       = createNavButton("Completion Report", new Color(255, 203, 5));
+        servicesButton = createNavButton("Services", Color.WHITE);
+        volunteersButton = createNavButton("Volunteers", Color.WHITE);
+        coordinatorsButton = createNavButton("Coordinators", Color.WHITE);
+        categoryButton = createNavButton("Category", Color.WHITE);
+        reportButton = createNavButton("Completion Report", new Color(255, 203, 5));
         navPanel.add(servicesButton);
         navPanel.add(volunteersButton);
         navPanel.add(coordinatorsButton);
         navPanel.add(categoryButton);
         navPanel.add(reportButton);
 
-        topPanel.add(branding,  BorderLayout.WEST);
-        topPanel.add(navPanel,  BorderLayout.EAST);
+        topPanel.add(branding, BorderLayout.WEST);
+        topPanel.add(navPanel, BorderLayout.EAST);
         add(topPanel, BorderLayout.NORTH);
 
         JPanel action = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 10));
-        action.setBackground(Color.WHITE);
-        action.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
+        action.setBackground(new Color(245, 247, 242));
+        action.setBorder(BorderFactory.createEmptyBorder(20, 40, 20, 40));
         add(action, BorderLayout.CENTER);
 
         JLabel lbl = new JLabel("Search Reports:");
@@ -69,13 +68,18 @@ public class AdminCompletionReportView extends JFrame {
         action.add(lbl);
 
         searchField = new JTextField(20);
-        searchField.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        searchField.setFont(new Font("SansSerif", Font.PLAIN, 15));
+        searchField.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
+        searchField.setBackground(Color.WHITE);
         action.add(searchField);
 
-        JButton searchBtn = new JButton("🔍 Search");
-        searchBtn.setBackground(new Color(255, 235, 175));
-        searchBtn.setFont(new Font("SansSerif", Font.BOLD, 14));
+        JButton searchBtn = new JButton("🔍");
+        searchBtn.setFont(new Font("SansSerif", Font.BOLD, 20));
+        searchBtn.setPreferredSize(new Dimension(45, 35));
+        searchBtn.setBackground(new Color(255, 203, 5));
+        searchBtn.setBorder(BorderFactory.createEmptyBorder());
         searchBtn.setFocusPainted(false);
+        searchBtn.setToolTipText("Search");
         action.add(searchBtn);
 
         String[] cols = {
@@ -83,16 +87,34 @@ public class AdminCompletionReportView extends JFrame {
                 "Status", "End Date", "End Time", "Feedback"
         };
         model = new DefaultTableModel(cols, 0) {
-            @Override public boolean isCellEditable(int r, int c) { return false; }
+            @Override
+            public boolean isCellEditable(int r, int c) {
+                return false;
+            }
         };
-        table = new JTable(model);
-        table.setRowHeight(35);
+        table = new JTable(model) {
+            @Override
+            public Component prepareRenderer(javax.swing.table.TableCellRenderer renderer, int row, int column) {
+                Component c = super.prepareRenderer(renderer, row, column);
+                if (!isRowSelected(row)) {
+                    c.setBackground(row % 2 == 0 ? new Color(220, 235, 200) : new Color(245, 247, 242));
+                } else {
+                    c.setBackground(new Color(255, 255, 210));
+                }
+                return c;
+            }
+        };
+        table.setRowHeight(40);
+        table.setFont(new Font("SansSerif", Font.PLAIN, 15));
         table.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 16));
-        table.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        table.setSelectionBackground(new Color(220, 240, 220));
+        table.getTableHeader().setBackground(new Color(142, 180, 120));
+        table.getTableHeader().setForeground(Color.WHITE);
+        table.setSelectionBackground(new Color(255, 255, 210));
+        table.setGridColor(Color.WHITE);
+        table.setShowGrid(true);
 
         JScrollPane scroll = new JScrollPane(table);
-        scroll.setBorder(BorderFactory.createEmptyBorder(0, 20, 20, 20));
+        scroll.setBorder(BorderFactory.createEmptyBorder(0, 40, 30, 40));
         add(scroll, BorderLayout.SOUTH);
     }
 
@@ -107,14 +129,37 @@ public class AdminCompletionReportView extends JFrame {
         return btn;
     }
 
-    public JTable getTable()               { return table; }
-    public DefaultTableModel getModel()    { return model; }
-    public JTextField getSearchField()     { return searchField; }
-    public JButton getServicesButton()     { return servicesButton; }
-    public JButton getVolunteersButton()   { return volunteersButton; }
-    public JButton getCoordinatorsButton() { return coordinatorsButton; }
-    public JButton getCategoryButton()     { return categoryButton; }
-    public JButton getReportButton()       { return reportButton; }
+    public JTable getTable() {
+        return table;
+    }
+
+    public DefaultTableModel getModel() {
+        return model;
+    }
+
+    public JTextField getSearchField() {
+        return searchField;
+    }
+
+    public JButton getServicesButton() {
+        return servicesButton;
+    }
+
+    public JButton getVolunteersButton() {
+        return volunteersButton;
+    }
+
+    public JButton getCoordinatorsButton() {
+        return coordinatorsButton;
+    }
+
+    public JButton getCategoryButton() {
+        return categoryButton;
+    }
+
+    public JButton getReportButton() {
+        return reportButton;
+    }
 
     public void setData(java.util.List<Object[]> rows) {
         model.setRowCount(0);

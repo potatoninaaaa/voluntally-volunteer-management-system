@@ -22,8 +22,8 @@ public class AdminCategoryListController {
 
     public AdminCategoryListController(ClientModel clientModel, String serverIP) {
         this.clientModel = clientModel;
-        this.serverIP    = serverIP;
-        this.view        = new AdminCategoryListView();
+        this.serverIP = serverIP;
+        this.view = new AdminCategoryListView();
 
         sorter = new TableRowSorter<>(view.getTableModel());
         view.getCategoryTable().setRowSorter(sorter);
@@ -36,7 +36,7 @@ public class AdminCategoryListController {
         try {
             List<Category> cats = clientModel.getAdminStub().getCategories();
             List<Object[]> rows = cats.stream()
-                    .map(c -> new Object[]{ c.getCategoryID(),
+                    .map(c -> new Object[] { c.getCategoryID(),
                             c.getCategoryName(),
                             c.getDescription() })
                     .collect(Collectors.toList());
@@ -76,12 +76,20 @@ public class AdminCategoryListController {
                 sorter.setRowFilter(
                         txt.trim().isEmpty()
                                 ? null
-                                : RowFilter.regexFilter("(?i)" + txt)
-                );
+                                : RowFilter.regexFilter("(?i)" + txt));
             }
-            public void insertUpdate(DocumentEvent e) { update(); }
-            public void removeUpdate(DocumentEvent e) { update(); }
-            public void changedUpdate(DocumentEvent e) { update(); }
+
+            public void insertUpdate(DocumentEvent e) {
+                update();
+            }
+
+            public void removeUpdate(DocumentEvent e) {
+                update();
+            }
+
+            public void changedUpdate(DocumentEvent e) {
+                update();
+            }
         });
 
         view.getCategoryTable().addMouseListener(new MouseAdapter() {
@@ -95,11 +103,17 @@ public class AdminCategoryListController {
                                 .getValueAt(modelRow, 0);
                         view.dispose();
                         new AdminCategoryMoreController(
-                                clientModel, serverIP, categoryID
-                        );
+                                clientModel, serverIP, categoryID);
                     }
                 }
             }
+        });
+
+        view.setViewDetailsListener(rowIndex -> {
+            int modelRow = view.getCategoryTable().convertRowIndexToModel(rowIndex);
+            int categoryID = (int) view.getTableModel().getValueAt(modelRow, 0);
+            view.dispose();
+            new AdminCategoryMoreController(clientModel, serverIP, categoryID);
         });
     }
 }

@@ -43,7 +43,8 @@ public class AdminCoordinatorsView extends JFrame {
         branding.setLayout(new BoxLayout(branding, BoxLayout.Y_AXIS));
         branding.setBorder(BorderFactory.createEmptyBorder(0, 20, 0, 0));
 
-        JLabel titleLabel = new JLabel("<html><span style='color:white;'>Volun</span><span style='color:#FFCB05;'>Tally</span></html>");
+        JLabel titleLabel = new JLabel(
+                "<html><span style='color:white;'>Volun</span><span style='color:#FFCB05;'>Tally</span></html>");
         titleLabel.setFont(new Font("SansSerif", Font.BOLD, 28));
         titleLabel.setForeground(new Color(255, 215, 0));
 
@@ -75,16 +76,16 @@ public class AdminCoordinatorsView extends JFrame {
         add(topPanel, BorderLayout.NORTH);
 
         JPanel actionPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 10));
-        actionPanel.setBackground(Color.WHITE);
-        actionPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
+        actionPanel.setBackground(new Color(245, 247, 242));
+        actionPanel.setBorder(BorderFactory.createEmptyBorder(20, 40, 20, 40));
 
         // Sorting panel with combo box
         JLabel sortLabel = new JLabel("All Coordinators:   Sort by: ");
         sortLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
 
         // ComboBox for sort options (ID and Email)
-        sortByComboBox = new JComboBox<>(new String[]{"Coordinator ID", "Coordinator Email"});
-        sortByComboBox.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        sortByComboBox = new JComboBox<>(new String[] { "Coordinator ID", "Coordinator Email" });
+        sortByComboBox.setFont(new Font("SansSerif", Font.PLAIN, 15));
         sortByComboBox.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -94,18 +95,24 @@ public class AdminCoordinatorsView extends JFrame {
 
         searchField = new JTextField(20);
         searchField.setPreferredSize(new Dimension(220, 35));
-        searchField.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        searchField.setFont(new Font("SansSerif", Font.PLAIN, 15));
+        searchField.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
+        searchField.setBackground(Color.WHITE);
 
-        searchBtn = new JButton("\uD83D\uDD0D Search");
-        searchBtn.setBackground(new Color(255, 235, 175));
+        searchBtn = new JButton("🔍");
+        searchBtn.setFont(new Font("SansSerif", Font.BOLD, 20));
+        searchBtn.setPreferredSize(new Dimension(45, 35));
+        searchBtn.setBackground(new Color(255, 203, 5));
+        searchBtn.setBorder(BorderFactory.createEmptyBorder());
         searchBtn.setFocusPainted(false);
-        searchBtn.setFont(new Font("SansSerif", Font.BOLD, 14));
+        searchBtn.setToolTipText("Search");
 
         addCoordinatorBtn = new JButton("Add Coordinator");
         addCoordinatorBtn.setBackground(new Color(63, 94, 56));
         addCoordinatorBtn.setForeground(Color.WHITE);
+        addCoordinatorBtn.setFont(new Font("SansSerif", Font.BOLD, 15));
         addCoordinatorBtn.setFocusPainted(false);
-        addCoordinatorBtn.setFont(new Font("SansSerif", Font.BOLD, 14));
+        addCoordinatorBtn.setBorder(BorderFactory.createEmptyBorder(8, 18, 8, 18));
 
         actionPanel.add(sortLabel);
         actionPanel.add(sortByComboBox);
@@ -115,19 +122,37 @@ public class AdminCoordinatorsView extends JFrame {
 
         // Create a main content panel that will hold both actionPanel and table
         JPanel contentPanel = new JPanel(new BorderLayout());
+        contentPanel.setBackground(new Color(245, 247, 242));
         contentPanel.add(actionPanel, BorderLayout.NORTH);
 
-        String[] columns = {"Coordinator ID", "Coordinator Name", "Coordinator Email", "Coordinator Password", "Action"};
+        String[] columns = { "Coordinator ID", "Coordinator Name", "Coordinator Email", "Coordinator Password",
+                "Action" };
         tableModel = new DefaultTableModel(columns, 0) {
             public boolean isCellEditable(int row, int column) {
                 return column == 4;
             }
         };
 
-        coordinatorTable = new JTable(tableModel);
+        coordinatorTable = new JTable(tableModel) {
+            @Override
+            public Component prepareRenderer(javax.swing.table.TableCellRenderer renderer, int row, int column) {
+                Component c = super.prepareRenderer(renderer, row, column);
+                if (!isRowSelected(row)) {
+                    c.setBackground(row % 2 == 0 ? new Color(220, 235, 200) : new Color(245, 247, 242));
+                } else {
+                    c.setBackground(new Color(255, 255, 210));
+                }
+                return c;
+            }
+        };
         coordinatorTable.setRowHeight(40);
-        coordinatorTable.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        coordinatorTable.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 14));
+        coordinatorTable.setFont(new Font("SansSerif", Font.PLAIN, 15));
+        coordinatorTable.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 16));
+        coordinatorTable.getTableHeader().setBackground(new Color(142, 180, 120));
+        coordinatorTable.getTableHeader().setForeground(Color.WHITE);
+        coordinatorTable.setSelectionBackground(new Color(255, 255, 210));
+        coordinatorTable.setGridColor(Color.WHITE);
+        coordinatorTable.setShowGrid(true);
         coordinatorTable.getColumn("Action").setCellRenderer(new ButtonRenderer());
         coordinatorTable.getColumn("Action").setCellEditor(new ButtonEditor(new JCheckBox(), controller));
 
@@ -139,7 +164,7 @@ public class AdminCoordinatorsView extends JFrame {
         coordinatorTable.getColumnModel().getColumn(3).setCellRenderer(centerRenderer);
 
         JScrollPane scrollPane = new JScrollPane(coordinatorTable);
-        scrollPane.setBorder(BorderFactory.createEmptyBorder(10, 20, 20, 20));
+        scrollPane.setBorder(BorderFactory.createEmptyBorder(0, 40, 30, 40));
         contentPanel.add(scrollPane, BorderLayout.CENTER);
 
         // Add the combined content panel to the frame
@@ -173,16 +198,45 @@ public class AdminCoordinatorsView extends JFrame {
         return button;
     }
 
-    public JTable getCoordinatorTable() { return coordinatorTable; }
-    public DefaultTableModel getTableModel() { return tableModel; }
-    public JTextField getSearchField() { return searchField; }
-    public JButton getAddCoordinatorBtn() { return addCoordinatorBtn; }
-    public JButton getSearchBtn() { return searchBtn; }
-    public JButton getServicesButton() { return servicesButton; }
-    public JButton getCoordinatorsButton() { return coordinatorsButton; }
-    public JButton getCategoryButton() { return categoryButton; }
-    public JButton getVolunteersButton() { return volunteersButton; }
-    public JButton getReportButton() {return reportButton; }
+    public JTable getCoordinatorTable() {
+        return coordinatorTable;
+    }
+
+    public DefaultTableModel getTableModel() {
+        return tableModel;
+    }
+
+    public JTextField getSearchField() {
+        return searchField;
+    }
+
+    public JButton getAddCoordinatorBtn() {
+        return addCoordinatorBtn;
+    }
+
+    public JButton getSearchBtn() {
+        return searchBtn;
+    }
+
+    public JButton getServicesButton() {
+        return servicesButton;
+    }
+
+    public JButton getCoordinatorsButton() {
+        return coordinatorsButton;
+    }
+
+    public JButton getCategoryButton() {
+        return categoryButton;
+    }
+
+    public JButton getVolunteersButton() {
+        return volunteersButton;
+    }
+
+    public JButton getReportButton() {
+        return reportButton;
+    }
 
     public void loadCoordinators(List<Coordinators> coordinatorsList) {
         tableModel.setRowCount(0); // Clear existing rows
@@ -199,8 +253,12 @@ public class AdminCoordinatorsView extends JFrame {
     }
 
     class ButtonRenderer extends JButton implements TableCellRenderer {
-        public ButtonRenderer() { setOpaque(true); }
-        public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
+        public ButtonRenderer() {
+            setOpaque(true);
+        }
+
+        public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus,
+                int row, int column) {
             setText((value == null) ? "View Services" : value.toString());
             return this;
         }
@@ -219,7 +277,7 @@ public class AdminCoordinatorsView extends JFrame {
         }
 
         public Component getTableCellEditorComponent(JTable table, Object value,
-                                                     boolean isSelected, int row, int column) {
+                boolean isSelected, int row, int column) {
             label = (value == null) ? "View Services" : value.toString();
             button.setText(label);
             isPushed = true;
