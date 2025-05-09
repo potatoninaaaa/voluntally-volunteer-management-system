@@ -19,6 +19,10 @@ public class CoordinatorServicesAssignedView extends JFrame {
     private ActionListener volunteersButtonListener;
     private ActionListener reportButtonListener;
 
+    private JComboBox<String> searchByCombo;
+    private JTextField searchField;
+    private JButton searchButton;
+
     private Color headerGreen = new Color(71, 117, 76); // #47754C
     private Color headerYellow = new Color(255, 204, 0); // #FFCC00
     private Color cardShadow = new Color(180, 200, 170, 80); // subtle shadow
@@ -46,6 +50,30 @@ public class CoordinatorServicesAssignedView extends JFrame {
         titleLabel.setFont(poppinsRegular.deriveFont(Font.PLAIN, 15f));
         titleLabel.setForeground(sectionGray);
         titlePanel.add(titleLabel, BorderLayout.WEST);
+
+        JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        searchPanel.setBackground(mainBg);
+
+        searchByCombo = new JComboBox<>(new String[]{"ID", "Name", "Category", "Location"});
+        searchByCombo.setFont(new Font("Arial", Font.PLAIN, 14));
+        searchByCombo.setPreferredSize(new Dimension(100, 32));
+
+        searchField = new JTextField();
+        searchField.setFont(new Font("Arial", Font.PLAIN, 14));
+        searchField.setPreferredSize(new Dimension(200, 32));
+
+        searchButton = new JButton("Search");
+        searchButton.setFont(new Font("Arial", Font.BOLD, 14));
+        searchButton.setBackground(headerYellow);
+        searchButton.setForeground(headerGreen);
+        searchButton.setFocusPainted(false);
+
+        searchPanel.add(searchByCombo);
+        searchPanel.add(searchField);
+        searchPanel.add(searchButton);
+        titlePanel.add(searchPanel, BorderLayout.CENTER);
+
+        mainContent.add(titlePanel, BorderLayout.NORTH);
 
         JPanel sortPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         sortPanel.setBackground(mainBg);
@@ -435,4 +463,7 @@ public class CoordinatorServicesAssignedView extends JFrame {
     public int getSortIndex() {
         return sortCategoryCombo.getSelectedIndex();
     }
+    public JComboBox<String> getSearchByCombo() { return searchByCombo; }
+    public JTextField   getSearchField()   { return searchField;   }
+    public JButton      getSearchButton()  { return searchButton;  }
 }
