@@ -327,7 +327,7 @@ public class AdminServicesView extends JFrame {
                 JOptionPane.showMessageDialog(button,
                         "View Details clicked for Service ID: " + currentService.getServiceID());
                 if (currentService != null) {
-                    new AdminServiceDetailsView(currentService).setVisible(true);
+                    new AdminServicesActionView().setVisible(true);
                 }
                 fireEditingStopped();
             });

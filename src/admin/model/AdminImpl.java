@@ -359,5 +359,4 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
         }
         return list;
     }
-
 }

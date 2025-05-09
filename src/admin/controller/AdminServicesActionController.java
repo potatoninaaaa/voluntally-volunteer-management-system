@@ -72,10 +72,15 @@ public class AdminServicesActionController {
         // View volunteers *for this* service
         view.getViewVolunteersBtn().addActionListener(e -> {
             view.dispose();
-            new AdminViewVolunteerByServiceController(
-                    clientModel, serverIP, serviceId
-            );
+            new AdminViewVolunteerByServiceController(clientModel, serverIP, serviceId);
         });
+        view.getEditServiceBtn().addActionListener(e -> {
+            view.dispose();
+            new AdminEditServiceController(clientModel, serverIP, serviceId);
+        });
+//        view.getViewReportBtn().addActionListener(e ->
+//                new AdminViewCompletionReportController(clientModel, serverIP)
+//        );
 
         // Delete service
         view.getDeleteServiceBtn().addActionListener(e -> {

@@ -167,4 +167,88 @@ public class ServiceImpl {
             }
         }
     }
+
+    public void updateService(
+            int serviceId,
+            String name,
+            int categoryID,
+            int coordinatorID,
+            String location,
+            String startDate,    // in "YYYY-MM-DD"
+            String startTime,    // in "HH:mm:ss"
+            String endDate,      // in "YYYY-MM-DD"
+            String endTime,      // in "HH:mm:ss"
+            String status
+    ) throws SQLException {
+        String sql = """
+        UPDATE services
+           SET serviceName    = ?,
+               categoryID     = ?,
+               coordinatorID  = ?,
+               location       = ?,
+               startDate      = ?,
+               startTime      = ?,
+               endDate        = ?,
+               endTime        = ?,
+               serviceStatus  = ?
+         WHERE serviceID     = ?
+        """;
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, name);
+            ps.setInt(2, categoryID);
+            ps.setInt(3, coordinatorID);
+            ps.setString(4, location);
+            ps.setDate(5, Date.valueOf(startDate));
+            ps.setTime(6, Time.valueOf(startTime));
+            ps.setDate(7, Date.valueOf(endDate));
+            ps.setTime(8, Time.valueOf(endTime));
+            ps.setString(9, status);
+            ps.setInt(10, serviceId);
+            ps.executeUpdate();
+        }
+    }
+
+    public void replaceBeneficiaries(int serviceId, List<String> beneficiaries) throws SQLException {
+        boolean oldAuto = conn.getAutoCommit();
+        conn.setAutoCommit(false);
+        try (
+                PreparedStatement deletePs = conn.prepareStatement(
+                        "DELETE FROM beneficiary WHERE serviceID = ?"
+                );
+                PreparedStatement insertPs = conn.prepareStatement(
+                        "INSERT INTO beneficiary (serviceID, beneficiaryName, type) VALUES (?, ?, '')"
+                )
+        ) {
+            // delete old beneficiaries
+            deletePs.setInt(1, serviceId);
+            deletePs.executeUpdate();
+
+            // insert new beneficiaries
+            for (String name : beneficiaries) {
+                insertPs.setInt(1, serviceId);
+                insertPs.setString(2, name);
+                insertPs.addBatch();
+            }
+            insertPs.executeBatch();
+
+            conn.commit();
+        } catch (SQLException e) {
+            conn.rollback();
+            throw e;
+        } finally {
+            conn.setAutoCommit(oldAuto);
+        }
+    }
+
+    public List<String> getAllBeneficiaryNames() throws SQLException {
+        List<String> names = new ArrayList<>();
+        String sql = "SELECT DISTINCT beneficiaryName FROM beneficiary ORDER BY beneficiaryName";
+        try (PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                names.add(rs.getString("beneficiaryName"));
+            }
+        }
+        return names;
+    }
 }
