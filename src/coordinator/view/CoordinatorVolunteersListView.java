@@ -75,6 +75,8 @@ public class CoordinatorVolunteersListView extends JFrame {
         volunteersTable.setRowHeight(35);
         volunteersTable.setBackground(new Color(144, 190, 144));
         volunteersTable.setGridColor(Color.WHITE);
+        volunteersTable.setForeground(Color.WHITE);
+        volunteersTable.setFont(new Font("Arial", Font.PLAIN, 14));
         volunteersTable.getTableHeader().setBackground(primaryGreen);
         volunteersTable.getTableHeader().setForeground(Color.WHITE);
         volunteersTable.getTableHeader().setFont(new Font("Arial", Font.BOLD, 12));

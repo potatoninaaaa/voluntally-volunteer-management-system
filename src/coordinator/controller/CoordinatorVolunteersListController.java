@@ -12,6 +12,8 @@ import java.util.stream.Collectors;
 import java.util.Comparator;
 import java.util.ArrayList;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 
 public class CoordinatorVolunteersListController {
     private CoordinatorVolunteersListView volunteersListView;
@@ -65,13 +67,36 @@ public class CoordinatorVolunteersListController {
                     clientModel, serverIP);
             servicesController.setCoordEmail(coordEmail);
         });
-        // Add search button listener
+        // Add search button listener (keep for manual search)
         volunteersListView.getSearchButton().addActionListener(e -> {
             String keyword = volunteersListView.getSearchField().getText().trim();
             if (!keyword.isEmpty()) {
                 performSearch(keyword);
             } else {
                 applySortAndDisplay(); // Show all if search is empty
+            }
+        });
+        // Add automatic search as user types
+        volunteersListView.getSearchField().getDocument().addDocumentListener(new DocumentListener() {
+            public void insertUpdate(DocumentEvent e) {
+                searchLive();
+            }
+
+            public void removeUpdate(DocumentEvent e) {
+                searchLive();
+            }
+
+            public void changedUpdate(DocumentEvent e) {
+                searchLive();
+            }
+
+            private void searchLive() {
+                String keyword = volunteersListView.getSearchField().getText().trim();
+                if (!keyword.isEmpty()) {
+                    performSearch(keyword);
+                } else {
+                    applySortAndDisplay();
+                }
             }
         });
     }
@@ -130,7 +155,10 @@ public class CoordinatorVolunteersListController {
         List<Volunteer> filtered = volunteers.stream()
                 .filter(v -> v.getVolunteerName().toLowerCase().contains(lowerKeyword)
                         || String.valueOf(v.getVolunteerID()).contains(lowerKeyword)
-                        || v.getContactInfo().toLowerCase().contains(lowerKeyword))
+                        || v.getContactInfo().toLowerCase().contains(lowerKeyword)
+                        || String.valueOf(v.getAge()).contains(lowerKeyword)
+                        || v.getGender().equalsIgnoreCase(keyword)
+                        || v.getAddress().toLowerCase().contains(lowerKeyword))
                 .collect(Collectors.toList());
         populateTable(filtered);
     }
