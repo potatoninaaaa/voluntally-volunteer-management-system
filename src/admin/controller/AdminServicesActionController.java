@@ -68,8 +68,6 @@ public class AdminServicesActionController {
             view.dispose();
             new AdminDashboardController(clientModel, serverIP);
         });
-
-        // View volunteers *for this* service
         view.getViewVolunteersBtn().addActionListener(e -> {
             view.dispose();
             new AdminViewVolunteerByServiceController(clientModel, serverIP, serviceId);
@@ -86,12 +84,14 @@ public class AdminServicesActionController {
         view.getDeleteServiceBtn().addActionListener(e -> {
             int choice = JOptionPane.showConfirmDialog(
                     view,
-                    "Delete service #" + serviceId + "?",
-                    "Confirm",
+                    "Delete service #" + serviceId + "? \n Note: This is irreversible and permanent.",
+                    "Confirm Deletion",
                     JOptionPane.YES_NO_OPTION,
                     JOptionPane.WARNING_MESSAGE
             );
-            if (choice == JOptionPane.YES_OPTION) deleteService();
+            if (choice == JOptionPane.YES_OPTION) {
+                deleteService();
+            }
         });
 
         view.getServicesButton().addActionListener(e -> {
@@ -125,12 +125,26 @@ public class AdminServicesActionController {
 
     private void deleteService() {
         try {
-            serviceDao.deleteServiceById(serviceId);
+            boolean deleted = serviceDao.deleteServiceById(serviceId);
+            if (deleted) {
+                JOptionPane.showMessageDialog(view,
+                        "Service deleted successfully.",
+                        "Deleted", JOptionPane.INFORMATION_MESSAGE);
+                view.dispose();
+                // back to the services list
+                new AdminDashboardController(clientModel, serverIP);
+            } else {
+                // unlikely: service not found or zero rows
+                JOptionPane.showMessageDialog(view,
+                        "Service could not be deleted.",
+                        "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        } catch (IllegalStateException ise) {
+            // thrown when there are active volunteers or service is not Completed/Cancelled
             JOptionPane.showMessageDialog(view,
-                    "Service deleted successfully.",
-                    "Deleted", JOptionPane.INFORMATION_MESSAGE);
-            view.dispose();
-            new AdminDashboardController(clientModel, serverIP);
+                    ise.getMessage(),
+                    "Cannot Delete Service",
+                    JOptionPane.WARNING_MESSAGE);
         } catch (SQLException ex) {
             ex.printStackTrace();
             JOptionPane.showMessageDialog(view,
