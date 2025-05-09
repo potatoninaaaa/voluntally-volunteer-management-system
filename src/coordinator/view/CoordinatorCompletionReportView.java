@@ -120,7 +120,7 @@ public class CoordinatorCompletionReportView extends JFrame {
         g.gridy = 3;
         grid.add(categoryNameField, g);
         // Service Status
-        addField(grid, g, "Service Status", 0, 4);
+        addField(grid, g, "Actual Service Status", 0, 4);
         String[] statuses = { "Pending", "Active", "Completed", "Cancelled" };
         statusComboBox = new JComboBox<>(statuses);
         statusComboBox.setFont(new Font("SansSerif", Font.PLAIN, 16));
@@ -131,13 +131,13 @@ public class CoordinatorCompletionReportView extends JFrame {
         g.gridy = 5;
         grid.add(statusComboBox, g);
         // End Date
-        addField(grid, g, "End Date", 1, 4);
+        addField(grid, g, "Actual End Date", 1, 4);
         endDateField = createField(true);
         g.gridx = 1;
         g.gridy = 5;
         grid.add(endDateField, g);
         // End Time
-        addField(grid, g, "End Time", 2, 4);
+        addField(grid, g, "Actual End Time", 2, 4);
         endTimeField = createField(true);
         g.gridx = 2;
         g.gridy = 5;

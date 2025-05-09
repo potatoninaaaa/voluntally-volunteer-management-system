@@ -29,6 +29,7 @@ public class CoordinatorHistoryReportController {
         this.coordinatorHistoryReportView = new CoordinatorHistoryReportView();
 
         coordinatorHistoryReportView.setSortListener(e -> applySortAndDisplay());
+        coordinatorHistoryReportView.setSearchListener();
         loadReports();
         setupNavigation();
     }

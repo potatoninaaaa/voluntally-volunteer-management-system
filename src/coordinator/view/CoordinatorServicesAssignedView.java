@@ -197,6 +197,36 @@ public class CoordinatorServicesAssignedView extends JFrame {
         servicesPanel.repaint();
     }
 
+    // Add this custom panel for 3D effect
+    private static class RoundedPanel extends JPanel {
+        private final int cornerRadius = 16;
+        private final Color bgColor;
+
+        public RoundedPanel(Color bgColor) {
+            super();
+            this.bgColor = bgColor;
+            setOpaque(false);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            // Draw drop shadow
+            Color shadowColor = new Color(0, 0, 0, 40);
+            int shadowOffset = 6;
+            g2.setColor(shadowColor);
+            g2.fillRoundRect(shadowOffset, shadowOffset, getWidth() - shadowOffset * 2, getHeight() - shadowOffset * 2,
+                    cornerRadius, cornerRadius);
+            // Draw gradient background
+            GradientPaint gp = new GradientPaint(0, 0, bgColor.brighter(), 0, getHeight(), bgColor.darker());
+            g2.setPaint(gp);
+            g2.fillRoundRect(0, 0, getWidth() - shadowOffset, getHeight() - shadowOffset, cornerRadius, cornerRadius);
+            g2.dispose();
+        }
+    }
+
     private JPanel createServiceCard(ServiceModel service, int index) {
         Color cardBg = new Color(172, 202, 151);
         Color statusBg = new Color(120, 180, 100);
@@ -206,15 +236,7 @@ public class CoordinatorServicesAssignedView extends JFrame {
         Font labelFont = new Font("Arial", Font.BOLD, 14);
         Font valueFont = new Font("Arial", Font.PLAIN, 14);
 
-        JPanel card = new JPanel() {
-            protected void paintComponent(Graphics g) {
-                super.paintComponent(g);
-                Graphics2D g2 = (Graphics2D) g;
-                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-                g2.setColor(cardBg);
-                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 16, 16);
-            }
-        };
+        JPanel card = new RoundedPanel(cardBg);
         card.setLayout(new GridBagLayout());
         card.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
         card.setMaximumSize(new Dimension(Integer.MAX_VALUE, 240));

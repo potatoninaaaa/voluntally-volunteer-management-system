@@ -5494,5 +5494,65 @@
     "actor": "Connection",
     "action": "CoordinatorLoginAttempt",
     "details": "email=coordinator05@voluntally.ph"
+  },
+  {
+    "timestamp": "2025-05-10 07:11:52",
+    "actor": "Server",
+    "action": "UIStarted",
+    "details": "Server control panel is visible"
+  },
+  {
+    "timestamp": "2025-05-10 07:11:53",
+    "actor": "Server",
+    "action": "RMI Bound",
+    "details": "IP = 192.168.0.103"
+  },
+  {
+    "timestamp": "2025-05-10 07:11:53",
+    "actor": "Server",
+    "action": "Started",
+    "details": "IP = 192.168.0.103"
+  },
+  {
+    "timestamp": "2025-05-10 07:12:30",
+    "actor": "Connection",
+    "action": "CoordinatorLoginAttempt",
+    "details": "email=coordinator05@voluntally.ph"
+  },
+  {
+    "timestamp": "2025-05-10 07:14:08",
+    "actor": "Connection",
+    "action": "CoordinatorLoginAttempt",
+    "details": "email=coordinator05@voluntally.ph"
+  },
+  {
+    "timestamp": "2025-05-10 07:23:06",
+    "actor": "Connection",
+    "action": "CoordinatorLoginAttempt",
+    "details": "email=coordinator05@voluntally.ph"
+  },
+  {
+    "timestamp": "2025-05-10 07:25:51",
+    "actor": "Connection",
+    "action": "CoordinatorLoginAttempt",
+    "details": "email=coordinator05@voluntally.ph"
+  },
+  {
+    "timestamp": "2025-05-10 07:32:23",
+    "actor": "Connection",
+    "action": "CoordinatorLoginAttempt",
+    "details": "email=coordinator05@voluntally.ph"
+  },
+  {
+    "timestamp": "2025-05-10 07:35:58",
+    "actor": "Connection",
+    "action": "CoordinatorLoginAttempt",
+    "details": "email=coordinator05@voluntally.ph"
+  },
+  {
+    "timestamp": "2025-05-10 07:38:46",
+    "actor": "Connection",
+    "action": "CoordinatorLoginAttempt",
+    "details": "email=coordinator05@voluntally.ph"
   }
 ]
