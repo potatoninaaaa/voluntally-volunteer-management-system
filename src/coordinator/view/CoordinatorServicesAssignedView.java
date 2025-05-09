@@ -125,7 +125,6 @@ public class CoordinatorServicesAssignedView extends JFrame {
         topPanel.setBackground(new Color(63, 94, 56));
         topPanel.setPreferredSize(new Dimension( getWidth(), 70 ));
 
-        // ── Branding ──
         JPanel branding = new JPanel();
         branding.setBackground(new Color(63, 94, 56));
         branding.setLayout(new BoxLayout(branding, BoxLayout.Y_AXIS));
@@ -142,7 +141,6 @@ public class CoordinatorServicesAssignedView extends JFrame {
         branding.add(titleLabel);
         branding.add(subtitleLabel);
 
-        // ── Navigation ──
         JPanel navPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 20, 20));
         navPanel.setOpaque(false);
         servicesLink = createNavButton("Services Assigned",   new Color(255, 203, 5));
@@ -263,7 +261,6 @@ public class CoordinatorServicesAssignedView extends JFrame {
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.fill = GridBagConstraints.BOTH;
 
-        // Top left: Title
         JLabel title = new JLabel(service.getServiceName());
         title.setFont(titleFont);
         title.setForeground(white);
@@ -275,7 +272,6 @@ public class CoordinatorServicesAssignedView extends JFrame {
         gbc.insets = new Insets(0, 0, 8, 0);
         card.add(title, gbc);
 
-        // Top right: Completed pill
         JLabel status = new JLabel("Completed");
         status.setOpaque(true);
         status.setBackground(statusBg);
@@ -321,7 +317,6 @@ public class CoordinatorServicesAssignedView extends JFrame {
         gbc.insets = new Insets(0, 0, 12, 24);
         card.add(infoPanel, gbc);
 
-        // Beneficiaries (right, aligned with title)
         JPanel rightPanel = new JPanel();
         rightPanel.setOpaque(false);
         rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
@@ -347,7 +342,6 @@ public class CoordinatorServicesAssignedView extends JFrame {
         gbc.insets = new Insets(0, 24, 12, 0);
         card.add(rightPanel, gbc);
 
-        // START/END rectangles (left, below service info)
         JPanel startEndPanel = new JPanel(new GridLayout(1, 2, 16, 0));
         startEndPanel.setOpaque(false);
         JPanel startPanel = new JPanel();
@@ -396,7 +390,6 @@ public class CoordinatorServicesAssignedView extends JFrame {
         gbc.insets = new Insets(0, 0, 0, 24);
         card.add(startEndPanel, gbc);
 
-        // Buttons (right, below beneficiaries, bigger)
         JPanel buttonPanel = new JPanel();
         buttonPanel.setOpaque(false);
         buttonPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 18, 0));
@@ -446,11 +439,8 @@ public class CoordinatorServicesAssignedView extends JFrame {
 
     public void setReportButtonListener(ActionListener listener) {
         this.reportButtonListener = e -> {
-            // Set the selected index from the button's action command
             listener.actionPerformed(e);
         };
-
-        // Apply to existing buttons
         for (JButton btn : reportButtons) {
             btn.addActionListener(reportButtonListener);
         }
