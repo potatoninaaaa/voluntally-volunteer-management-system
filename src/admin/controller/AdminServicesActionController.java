@@ -76,10 +76,10 @@ public class AdminServicesActionController {
             view.dispose();
             new AdminEditServiceController(clientModel, serverIP, serviceId);
         });
-//        view.getViewReportBtn().addActionListener(e ->
-//                new AdminViewCompletionReportController(clientModel, serverIP)
-//        );
-
+        view.getViewReportBtn().addActionListener(e ->{
+            view.dispose();
+                new AdminViewCompletionReportController(clientModel, serverIP, serviceId);
+        });
         // Delete service
         view.getDeleteServiceBtn().addActionListener(e -> {
             int choice = JOptionPane.showConfirmDialog(

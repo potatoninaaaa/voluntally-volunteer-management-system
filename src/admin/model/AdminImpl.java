@@ -330,31 +330,38 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
     @Override
     public List<CompletionReport> getCompletionReports() throws RemoteException {
         List<CompletionReport> list = new ArrayList<>();
-        String sql = "SELECT c.reportID, s.serviceName, co.coordinatorName, " +
-                "       c.serviceStatus, c.endDate, c.endTime, c.feedback " +
-                "FROM COMPLREP c " +
-                "  JOIN services s ON c.serviceID = s.serviceID " +
-                "  JOIN coordinator co ON c.coordinatorID = co.coordinatorID";
+        String sql =
+                "SELECT c.reportID, "
+                        + "       c.serviceID, "
+                        + "       c.coordinatorID, "
+                        + "       s.serviceName, "
+                        + "       co.coordinatorName,"
+                        + "       c.serviceStatus, "
+                        + "       c.endDate, "
+                        + "       c.endTime, "
+                        + "       c.feedback "
+                        + "FROM complrep c "
+                        + "JOIN services    s  ON c.serviceID      = s.serviceID "
+                        + "JOIN coordinator co ON c.coordinatorID = co.coordinatorID";
 
-        try (Connection conn = MySQLConnection.getConnection();
-                PreparedStatement ps = conn.prepareStatement(sql);
-                ResultSet rs = ps.executeQuery()) {
+        try ( Connection conn = MySQLConnection.getConnection();
+              PreparedStatement ps = conn.prepareStatement(sql);
+              ResultSet rs = ps.executeQuery() ) {
 
             while (rs.next()) {
                 list.add(new CompletionReport(
-                        rs.getInt("reportID"),
+                        rs.getInt   ("reportID"),
+                        rs.getInt   ("serviceID"),
+                        rs.getInt   ("coordinatorID"),
                         rs.getString("serviceName"),
-                        rs.getString("coordinatorName"),
+                        rs.getString("coordinatorName"),  // now available
                         rs.getString("serviceStatus"),
-                        rs.getDate("endDate"),
-                        rs.getTime("endTime"),
-                        rs.getString("feedback")));
+                        rs.getDate  ("endDate"),
+                        rs.getTime  ("endTime"),
+                        rs.getString("feedback")
+                ));
             }
-            logs.logEvent("Admin", "Fetched Completion Reports",
-                    "Retrieved all completion reports");
         } catch (SQLException e) {
-            logs.logEvent("Admin", "SQL Error Fetching Completion Reports",
-                    e.getMessage());
             throw new RemoteException("Database error", e);
         }
         return list;
