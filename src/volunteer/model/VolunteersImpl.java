@@ -3,6 +3,7 @@ package volunteer.model;
 import connection.LogManager;
 import connection.MySQLConnection;
 import volunteer.interfaces.Volunteers;
+import java.sql.SQLIntegrityConstraintViolationException;
 
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
@@ -152,6 +153,7 @@ public class VolunteersImpl extends UnicastRemoteObject implements Volunteers {
     public boolean volunteerToService(int serviceId, int volunteerID) throws RemoteException {
         logs.logEvent("Volunteer", "VolunteerToServiceAttempt",
                 "volID=" + volunteerID + "; svcID=" + serviceId);
+
         String insertSql = ""
                 + "INSERT INTO VOLASSIGNMENT (volunteerID, serviceID, serviceStatus) "
                 + "SELECT ?, serviceID, serviceStatus FROM SERVICES WHERE serviceID = ?";
@@ -161,17 +163,43 @@ public class VolunteersImpl extends UnicastRemoteObject implements Volunteers {
 
             st.setInt(1, volunteerID);
             st.setInt(2, serviceId);
-            boolean ok = st.executeUpdate() > 0;
+            int rows = st.executeUpdate();
+            boolean ok = rows > 0;
             logs.logEvent("Volunteer",
                     ok ? "VolunteerToServiceSuccess" : "VolunteerToServiceFailed",
                     "volID=" + volunteerID + "; svcID=" + serviceId);
             return ok;
+
+        } catch (SQLIntegrityConstraintViolationException dup) {
+            // this means the (volunteerID, serviceID) pair already exists
+            logs.logEvent("Volunteer", "VolunteerToServiceDuplicate",
+                    "volID=" + volunteerID + "; svcID=" + serviceId);
+            return false;
+
         } catch (SQLException e) {
             logs.logEvent("Volunteer", "VolunteerToServiceError", e.getMessage());
             throw new RemoteException("Error assigning volunteer to service", e);
         }
     }
 
+    @Override
+    public String getVolunteerAssignmentStatus(int volunteerID, int serviceID) throws RemoteException {
+        String sql = "SELECT serviceStatus FROM VOLASSIGNMENT WHERE volunteerID = ? AND serviceID = ?";
+        try (Connection conn = MySQLConnection.getConnection();
+             PreparedStatement st = conn.prepareStatement(sql)) {
+            st.setInt(1, volunteerID);
+            st.setInt(2, serviceID);
+            try (ResultSet rs = st.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getString("serviceStatus");
+                }
+            }
+        } catch (SQLException e) {
+            logs.logEvent("Volunteer", "GetAssignmentStatusError", e.getMessage());
+            throw new RemoteException("Error fetching assignment status", e);
+        }
+        return null;
+    }
     @Override
     public int countVolunteersForService(int serviceID) throws RemoteException {
         logs.logEvent("Volunteer", "CountVolunteersForService", "serviceID=" + serviceID);

@@ -6,7 +6,6 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.util.List;
 import javax.swing.border.EmptyBorder;
-import admin.view.AdminServiceDetailsView;
 
 public class AdminCoordinatorServicesView extends JFrame {
     private JTable servicesTable;

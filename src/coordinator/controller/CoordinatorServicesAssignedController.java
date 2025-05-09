@@ -10,6 +10,7 @@ import java.rmi.RemoteException;
 import java.util.List;
 import java.util.Comparator;
 import java.util.ArrayList;
+import java.util.stream.Collectors;
 
 public class CoordinatorServicesAssignedController {
     private Coordinator coordinator;
@@ -26,6 +27,11 @@ public class CoordinatorServicesAssignedController {
         this.coordinatorServicesAssignedView = new CoordinatorServicesAssignedView();
         initializeViewListeners();
         coordinatorServicesAssignedView.setSortListener(e -> applySortAndDisplay());
+
+        coordinatorServicesAssignedView.getSearchButton()
+                .addActionListener(e -> applySearch());
+        coordinatorServicesAssignedView.getSearchField()
+                .addActionListener(e -> applySearch());
     }
 
     public void setCoordEmail(String coordEmail) {
@@ -97,6 +103,27 @@ public class CoordinatorServicesAssignedController {
         } else {
             JOptionPane.showMessageDialog(null, "Server connection failed: " + serverIP);
         }
+    }
+
+    private void applySearch() {
+        String txt    = coordinatorServicesAssignedView.getSearchField().getText().trim().toLowerCase();
+        String by     = (String)coordinatorServicesAssignedView.getSearchByCombo().getSelectedItem();
+        if (txt.isEmpty()) {
+            applySortAndDisplay();
+            return;
+        }
+        List<ServiceModel> filtered = services.stream()
+                .filter(svc -> {
+                    switch (by) {
+                        case "ID":       return String.valueOf(svc.getServiceId()).contains(txt);
+                        case "Name":     return svc.getServiceName().toLowerCase().contains(txt);
+                        case "Category": return svc.getCategoryName().toLowerCase().contains(txt);
+                        case "Location": return svc.getLocation().toLowerCase().contains(txt);
+                        default:         return false;
+                    }
+                })
+                .collect(Collectors.toList());
+        coordinatorServicesAssignedView.displayServices(filtered);
     }
 
     private void applySortAndDisplay() {

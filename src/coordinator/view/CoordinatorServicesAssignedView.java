@@ -7,6 +7,7 @@ import java.awt.*;
 import java.awt.event.ActionListener;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.border.EmptyBorder;
 
 public class CoordinatorServicesAssignedView extends JFrame {
     private JPanel servicesPanel;
@@ -18,7 +19,10 @@ public class CoordinatorServicesAssignedView extends JFrame {
     private ActionListener volunteersButtonListener;
     private ActionListener reportButtonListener;
 
-    // --- HEADER COLORS AND FONTS ---
+    private JComboBox<String> searchByCombo;
+    private JTextField searchField;
+    private JButton searchButton;
+
     private Color headerGreen = new Color(71, 117, 76); // #47754C
     private Color headerYellow = new Color(255, 204, 0); // #FFCC00
     private Color cardShadow = new Color(180, 200, 170, 80); // subtle shadow
@@ -47,7 +51,30 @@ public class CoordinatorServicesAssignedView extends JFrame {
         titleLabel.setForeground(sectionGray);
         titlePanel.add(titleLabel, BorderLayout.WEST);
 
-        // Improved sort panel
+        JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        searchPanel.setBackground(mainBg);
+
+        searchByCombo = new JComboBox<>(new String[]{"ID", "Name", "Category", "Location"});
+        searchByCombo.setFont(new Font("Arial", Font.PLAIN, 14));
+        searchByCombo.setPreferredSize(new Dimension(100, 32));
+
+        searchField = new JTextField();
+        searchField.setFont(new Font("Arial", Font.PLAIN, 14));
+        searchField.setPreferredSize(new Dimension(200, 32));
+
+        searchButton = new JButton("Search");
+        searchButton.setFont(new Font("Arial", Font.BOLD, 14));
+        searchButton.setBackground(headerYellow);
+        searchButton.setForeground(headerGreen);
+        searchButton.setFocusPainted(false);
+
+        searchPanel.add(searchByCombo);
+        searchPanel.add(searchField);
+        searchPanel.add(searchButton);
+        titlePanel.add(searchPanel, BorderLayout.CENTER);
+
+        mainContent.add(titlePanel, BorderLayout.NORTH);
+
         JPanel sortPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         sortPanel.setBackground(mainBg);
         JLabel sortLabel = new JLabel("Sort by:");
@@ -94,40 +121,51 @@ public class CoordinatorServicesAssignedView extends JFrame {
     }
 
     private JPanel createHeader() {
-        JPanel header = new JPanel(new BorderLayout());
-        header.setBackground(headerGreen);
-        header.setPreferredSize(new Dimension(getWidth(), 70));
-        header.setBorder(BorderFactory.createMatteBorder(0, 0, 4, 0, new Color(40, 60, 40)));
-        // Logo and subtitle
-        JPanel logoPanel = new JPanel();
-        logoPanel.setOpaque(false);
-        logoPanel.setLayout(new BoxLayout(logoPanel, BoxLayout.Y_AXIS));
-        JLabel logo = new JLabel();
-        logo.setText(
-                "<html><span style='color:#fff;font-weight:600;font-size:30px;'>Volun</span><span style='color:#FFCC00;font-weight:600;font-size:30px;'>Tally</span></html>");
-        logo.setFont(poppinsBold.deriveFont(28f));
-        logo.setForeground(Color.WHITE);
-        JLabel subtitle = new JLabel("Coordinator");
-        subtitle.setFont(poppinsSmall.deriveFont(Font.ITALIC, 13f));
-        subtitle.setForeground(Color.WHITE);
-        logoPanel.add(logo);
-        logoPanel.add(subtitle);
-        header.add(logoPanel, BorderLayout.WEST);
-        // Navigation
-        JPanel nav = new JPanel(new FlowLayout(FlowLayout.RIGHT, 30, 10));
-        nav.setOpaque(false);
-        servicesLink = new JButton("Services Assigned");
-        styleHeaderButton(servicesLink, true);
-        history = new JButton("History");
-        styleHeaderButton(history, false);
-        logoutLink = new JButton("Logout");
-        styleHeaderButton(logoutLink, false);
-        nav.add(servicesLink);
-        nav.add(history);
-        nav.add(logoutLink);
-        header.add(nav, BorderLayout.EAST);
-        return header;
+        JPanel topPanel = new JPanel(new BorderLayout());
+        topPanel.setBackground(new Color(63, 94, 56));
+        topPanel.setPreferredSize(new Dimension( getWidth(), 70 ));
+
+        JPanel branding = new JPanel();
+        branding.setBackground(new Color(63, 94, 56));
+        branding.setLayout(new BoxLayout(branding, BoxLayout.Y_AXIS));
+        branding.setBorder(new EmptyBorder(0, 20, 0, 0));
+        JLabel titleLabel = new JLabel(
+                "<html><span style='color:white;'>Volun</span>"
+                        + "<span style='color:#FFCB05;'>Tally</span></html>"
+        );
+        titleLabel.setFont(new Font("SansSerif", Font.BOLD, 28));
+        JLabel subtitleLabel = new JLabel("Coordinator");
+        subtitleLabel.setFont(new Font("SansSerif", Font.ITALIC, 14));
+        subtitleLabel.setForeground(Color.WHITE);
+        subtitleLabel.setBorder(new EmptyBorder(0, 5, 0, 0));
+        branding.add(titleLabel);
+        branding.add(subtitleLabel);
+
+        JPanel navPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 20, 20));
+        navPanel.setOpaque(false);
+        servicesLink = createNavButton("Services Assigned",   new Color(255, 203, 5));
+        history      = createNavButton("History",             Color.WHITE);
+        logoutLink   = createNavButton("Logout",              Color.WHITE);
+        navPanel.add(servicesLink);
+        navPanel.add(history);
+        navPanel.add(logoutLink);
+
+        topPanel.add(branding, BorderLayout.WEST);
+        topPanel.add(navPanel, BorderLayout.EAST);
+        return topPanel;
     }
+
+    private JButton createNavButton(String text, Color fg) {
+        JButton btn = new JButton(text);
+        btn.setForeground(fg);
+        btn.setFont(new Font("SansSerif", Font.BOLD, 16));
+        btn.setBackground(new Color(63, 94, 56));
+        btn.setFocusPainted(false);
+        btn.setBorderPainted(false);
+        btn.setContentAreaFilled(false);
+        return btn;
+    }
+
 
     private void styleHeaderButton(JButton button, boolean isActive) {
         button.setFocusPainted(false);
@@ -245,7 +283,6 @@ public class CoordinatorServicesAssignedView extends JFrame {
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.fill = GridBagConstraints.BOTH;
 
-        // Top left: Title
         JLabel title = new JLabel(service.getServiceName());
         title.setFont(titleFont);
         title.setForeground(white);
@@ -257,7 +294,6 @@ public class CoordinatorServicesAssignedView extends JFrame {
         gbc.insets = new Insets(0, 0, 8, 0);
         card.add(title, gbc);
 
-        // Top right: Completed pill
         JLabel status = new JLabel("Completed");
         status.setOpaque(true);
         status.setBackground(statusBg);
@@ -303,7 +339,6 @@ public class CoordinatorServicesAssignedView extends JFrame {
         gbc.insets = new Insets(0, 0, 12, 24);
         card.add(infoPanel, gbc);
 
-        // Beneficiaries (right, aligned with title)
         JPanel rightPanel = new JPanel();
         rightPanel.setOpaque(false);
         rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
@@ -329,7 +364,6 @@ public class CoordinatorServicesAssignedView extends JFrame {
         gbc.insets = new Insets(0, 24, 12, 0);
         card.add(rightPanel, gbc);
 
-        // START/END rectangles (left, below service info)
         JPanel startEndPanel = new JPanel(new GridLayout(1, 2, 16, 0));
         startEndPanel.setOpaque(false);
         JPanel startPanel = new JPanel();
@@ -378,7 +412,6 @@ public class CoordinatorServicesAssignedView extends JFrame {
         gbc.insets = new Insets(0, 0, 0, 24);
         card.add(startEndPanel, gbc);
 
-        // Buttons (right, below beneficiaries, bigger)
         JPanel buttonPanel = new JPanel();
         buttonPanel.setOpaque(false);
         buttonPanel.setLayout(new FlowLayout(FlowLayout.CENTER, 18, 0));
@@ -428,11 +461,8 @@ public class CoordinatorServicesAssignedView extends JFrame {
 
     public void setReportButtonListener(ActionListener listener) {
         this.reportButtonListener = e -> {
-            // Set the selected index from the button's action command
             listener.actionPerformed(e);
         };
-
-        // Apply to existing buttons
         for (JButton btn : reportButtons) {
             btn.addActionListener(reportButtonListener);
         }
@@ -445,4 +475,7 @@ public class CoordinatorServicesAssignedView extends JFrame {
     public int getSortIndex() {
         return sortCategoryCombo.getSelectedIndex();
     }
+    public JComboBox<String> getSearchByCombo() { return searchByCombo; }
+    public JTextField   getSearchField()   { return searchField;   }
+    public JButton      getSearchButton()  { return searchButton;  }
 }

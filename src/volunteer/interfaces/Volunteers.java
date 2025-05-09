@@ -19,6 +19,7 @@ public interface Volunteers extends Remote {
     public List<Beneficiary> getAllBeneficiaries(int serviceID) throws RemoteException;
     public boolean volunteerToService(int serviceId, int volunteerID) throws RemoteException;
     public int countVolunteersForService(int serviceID) throws RemoteException;
+    String getVolunteerAssignmentStatus(int volunteerID, int serviceID) throws RemoteException;
 
     //manage nav bar
     Volunteer getVolunteerByID(int volunteerID) throws RemoteException;
@@ -26,5 +27,4 @@ public interface Volunteers extends Remote {
     boolean canDeleteVolunteer(int volunteerID) throws RemoteException;
     boolean deleteVolunteer(int volunteerID) throws RemoteException;
     List<ServiceCardData> getVolunteeredServicesByEmail(String email) throws RemoteException;
-
 }

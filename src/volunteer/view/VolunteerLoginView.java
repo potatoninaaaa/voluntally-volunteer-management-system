@@ -55,7 +55,7 @@ public class VolunteerLoginView extends JFrame {
         JLabel loginTitle = new JLabel("Login to your Volunteer Account!");
         loginTitle.setFont(new Font("Segoe UI", Font.BOLD, 22));
         loginTitle.setForeground(new Color(47, 97, 57));
-        loginTitle.setBounds(500, 90, 350, 30);
+        loginTitle.setBounds(500, 90, 400, 30);
         add(loginTitle);
 
         // Email Field

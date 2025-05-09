@@ -74,10 +74,20 @@ public class VolunteerServicesController {
                         JOptionPane.INFORMATION_MESSAGE);
                 volunteerServicesView.dispose();
             } else {
-                JOptionPane.showMessageDialog(volunteerServicesView,
-                        "You have already registered for this service.",
+                String status = volunteersStub.getVolunteerAssignmentStatus(
+                        currentVolunteer.getVolunteerID(),
+                        service.getServiceID());
+                String message = String.format(
+                        "You have already registered for this service.%n" +
+                                "Current status: %s",
+                        status != null ? status : "Unknown"
+                );
+                JOptionPane.showMessageDialog(
+                        volunteerServicesView,
+                        message,
                         "Duplicate Registration",
-                        JOptionPane.WARNING_MESSAGE);
+                        JOptionPane.WARNING_MESSAGE
+                );
             }
 
         } catch (IllegalStateException e) {
