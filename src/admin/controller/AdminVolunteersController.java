@@ -37,7 +37,8 @@ public class AdminVolunteersController {
                         v.getAge(),
                         v.getGender(),
                         v.getAddress(),
-                        v.getPassword()
+                        v.getPassword(),
+                        "Delete"
                 });
             }
         } catch (RemoteException e) {
@@ -76,7 +77,8 @@ public class AdminVolunteersController {
                         v.getAge(),
                         v.getGender(),
                         v.getAddress(),
-                        v.getPassword()
+                        v.getPassword(),
+                        "Delete"
                 });
             }
         } catch (RemoteException e) {
@@ -112,5 +114,45 @@ public class AdminVolunteersController {
             adminVolunteersView.dispose();
             new AdminCompletionReportController(clientModel, serverIP);
         });
+    }
+
+    // Handle delete volunteer action from the view
+    public void handleDeleteVolunteer(int volunteerID, int row) {
+        try {
+            volunteer.interfaces.Volunteers volunteersStub = clientModel.getVolunteersStub();
+            boolean canDelete = volunteersStub.canDeleteVolunteer(volunteerID);
+            if (!canDelete) {
+                JOptionPane.showMessageDialog(adminVolunteersView,
+                        "This volunteer cannot be deleted because they are still assigned to a service.",
+                        "Delete Not Allowed",
+                        JOptionPane.WARNING_MESSAGE);
+                return;
+            }
+            int confirm = JOptionPane.showConfirmDialog(adminVolunteersView,
+                    "Are you sure you want to delete this volunteer?",
+                    "Confirm Delete",
+                    JOptionPane.YES_NO_OPTION);
+            if (confirm == JOptionPane.YES_OPTION) {
+                boolean deleted = volunteersStub.deleteVolunteer(volunteerID);
+                if (deleted) {
+                    JOptionPane.showMessageDialog(adminVolunteersView,
+                            "Volunteer deleted successfully.",
+                            "Delete Success",
+                            JOptionPane.INFORMATION_MESSAGE);
+                    loadVolunteers();
+                } else {
+                    JOptionPane.showMessageDialog(adminVolunteersView,
+                            "Failed to delete volunteer.",
+                            "Delete Failed",
+                            JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(adminVolunteersView,
+                    "Error deleting volunteer: " + e.getMessage(),
+                    "Delete Error",
+                    JOptionPane.ERROR_MESSAGE);
+        }
     }
 }

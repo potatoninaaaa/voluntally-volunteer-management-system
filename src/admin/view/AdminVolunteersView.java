@@ -97,10 +97,10 @@ public class AdminVolunteersView extends JFrame {
 
         actionPanel.add(rightPanel, BorderLayout.EAST);
 
-        String[] columns = { "Volunteer ID", "Name", "Contact Info", "Age", "Gender", "Address", "Password" };
+        String[] columns = { "Volunteer ID", "Name", "Contact Info", "Age", "Gender", "Address", "Password", "Delete" };
         tableModel = new DefaultTableModel(columns, 0) {
             public boolean isCellEditable(int row, int column) {
-                return false;
+                return column == 7; // Only 'Delete' column is editable for button
             }
         };
 
@@ -124,6 +124,9 @@ public class AdminVolunteersView extends JFrame {
         volunteerTable.setSelectionBackground(new Color(255, 255, 210));
         volunteerTable.setGridColor(Color.WHITE);
         volunteerTable.setShowGrid(true);
+
+        volunteerTable.getColumn("Delete").setCellRenderer(new DeleteButtonRenderer());
+        volunteerTable.getColumn("Delete").setCellEditor(new DeleteButtonEditor(new JCheckBox(), controller, this));
 
         JScrollPane scrollPane = new JScrollPane(volunteerTable);
         scrollPane.setBorder(BorderFactory.createEmptyBorder(0, 40, 30, 40));
@@ -222,5 +225,59 @@ public class AdminVolunteersView extends JFrame {
 
     public JButton getReportButton() {
         return reportButton;
+    }
+}
+
+class DeleteButtonRenderer extends JButton implements javax.swing.table.TableCellRenderer {
+    public DeleteButtonRenderer() {
+        setOpaque(true);
+        setBackground(new Color(185, 50, 50));
+        setForeground(Color.WHITE);
+        setFont(new Font("SansSerif", Font.BOLD, 14));
+        setText("Delete");
+        setFocusPainted(false);
+        setBorderPainted(false);
+        setContentAreaFilled(true);
+    }
+    public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
+        return this;
+    }
+}
+
+class DeleteButtonEditor extends DefaultCellEditor {
+    private JButton button;
+    private boolean isPushed;
+    private AdminVolunteersController controller;
+    private AdminVolunteersView view;
+    private int selectedRow;
+    public DeleteButtonEditor(JCheckBox checkBox, AdminVolunteersController controller, AdminVolunteersView view) {
+        super(checkBox);
+        this.controller = controller;
+        this.view = view;
+        button = new JButton("Delete");
+        button.setBackground(new Color(185, 50, 50));
+        button.setForeground(Color.WHITE);
+        button.setFont(new Font("SansSerif", Font.BOLD, 14));
+        button.setFocusPainted(false);
+        button.setBorderPainted(false);
+        button.setContentAreaFilled(true);
+        button.addActionListener(e -> fireEditingStopped());
+    }
+    public Component getTableCellEditorComponent(JTable table, Object value, boolean isSelected, int row, int column) {
+        selectedRow = row;
+        isPushed = true;
+        return button;
+    }
+    public Object getCellEditorValue() {
+        if (isPushed) {
+            int volunteerID = (int) view.getVolunteerTable().getValueAt(selectedRow, 0);
+            controller.handleDeleteVolunteer(volunteerID, selectedRow);
+        }
+        isPushed = false;
+        return "Delete";
+    }
+    public boolean stopCellEditing() {
+        isPushed = true;
+        return super.stopCellEditing();
     }
 }

@@ -302,21 +302,28 @@ public class VolunteersImpl extends UnicastRemoteObject implements Volunteers {
     @Override
     public boolean deleteVolunteer(int volunteerID) throws RemoteException {
         logs.logEvent("Volunteer", "DeleteVolunteerAttempt", "id=" + volunteerID);
+        System.out.println("[DEBUG] deleteVolunteer called with volunteerID: " + volunteerID);
         if (!canDeleteVolunteer(volunteerID)) {
             logs.logEvent("Volunteer", "DeleteVolunteerBlocked", "id=" + volunteerID);
+            System.out.println("[DEBUG] Cannot delete volunteer: assigned to a service");
             return false;
         }
         String sql = "DELETE FROM VOLUNTEER WHERE volunteerID=?";
+        System.out.println("[DEBUG] SQL: " + sql);
         try (Connection conn = MySQLConnection.getConnection();
              PreparedStatement st = conn.prepareStatement(sql)) {
 
+            st.setInt(1, volunteerID); // Set the parameter!
+            System.out.println("[DEBUG] Set parameter 1 to: " + volunteerID);
             boolean ok = st.executeUpdate() > 0;
             logs.logEvent("Volunteer",
                     ok ? "DeleteVolunteerSuccess" : "DeleteVolunteerFailed",
                     "id=" + volunteerID);
+            System.out.println("[DEBUG] Delete executed, success: " + ok);
             return ok;
         } catch (SQLException e) {
             logs.logEvent("Volunteer", "DeleteVolunteerError", e.getMessage());
+            System.out.println("[DEBUG] SQLException: " + e.getMessage());
             throw new RemoteException("Error deleting volunteer", e);
         }
     }
