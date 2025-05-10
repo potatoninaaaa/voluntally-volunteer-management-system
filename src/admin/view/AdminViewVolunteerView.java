@@ -19,7 +19,6 @@ public class AdminViewVolunteerView extends JFrame {
     private DefaultTableModel tableModel;
     private JTextField searchField;
     private JButton searchBtn;
-    private JComboBox<String> sortByComboBox;
     private TableRowSorter<DefaultTableModel> sorter;
     private JButton servicesButton, volunteersButton, coordinatorsButton, categoryButton, reportButton;
     private AdminViewVolunteerByServiceController controller;
@@ -82,15 +81,6 @@ public class AdminViewVolunteerView extends JFrame {
         heading.setFont(new Font("SansSerif", Font.BOLD, 18));
         actionPanel.add(heading);
 
-        JLabel sortLabel = new JLabel("Sort by: ");
-        sortLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
-        actionPanel.add(sortLabel);
-
-        sortByComboBox = new JComboBox<>(new String[]{"Volunteer ID", "First Name", "Last Name"});
-        sortByComboBox.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        sortByComboBox.addActionListener(e -> updateSortOrder());
-        actionPanel.add(sortByComboBox);
-
         searchField = new JTextField(20);
         searchField.setPreferredSize(new Dimension(220, 35));
         searchField.setFont(new Font("SansSerif", Font.PLAIN, 14));
@@ -147,11 +137,6 @@ public class AdminViewVolunteerView extends JFrame {
         setVisible(true);
     }
 
-    private void updateSortOrder() {
-        sorter.setComparator(0, Comparator.comparingInt(o -> Integer.parseInt(o.toString())));
-        sorter.sort();
-    }
-
     private JButton createNavButton(String text, Color foreground) {
         JButton button = new JButton(text);
         button.setForeground(foreground);
@@ -166,7 +151,6 @@ public class AdminViewVolunteerView extends JFrame {
     // Public getters for controller wiring
     public JTextField getSearchField() { return searchField; }
     public JButton getSearchBtn() { return searchBtn; }
-    public JComboBox<String> getSortByComboBox() { return sortByComboBox; }
     public JButton getServicesButton() { return servicesButton; }
     public JButton getVolunteersButton() { return volunteersButton; }
     public JButton getCoordinatorsButton() { return coordinatorsButton; }

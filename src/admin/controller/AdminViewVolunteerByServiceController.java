@@ -10,6 +10,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class AdminViewVolunteerByServiceController {
     private AdminViewVolunteerView view;
@@ -52,10 +53,6 @@ public class AdminViewVolunteerByServiceController {
         this.workingList = new ArrayList<>(masterList);
 
         this.view = new AdminViewVolunteerView(this);
-        view.getSortByComboBox().removeAllItems();
-        view.getSortByComboBox().addItem("Volunteer ID");
-        view.getSortByComboBox().addItem("First Name");
-        view.getSortByComboBox().addItem("Last Name");
         view.loadVolunteers(workingList);
 
         initController();
@@ -63,7 +60,6 @@ public class AdminViewVolunteerByServiceController {
 
     private void initController() {
         view.getSearchBtn().addActionListener(e -> applySearch());
-        view.getSortByComboBox().addActionListener(e -> applySort());
         view.getServicesButton().addActionListener(e -> {
             view.dispose();
             new AdminServicesController(clientModel, serverIP);
@@ -95,27 +91,8 @@ public class AdminViewVolunteerByServiceController {
                             String.valueOf(v.getAge()).matches(regex) ||
                             v.getGender().matches(regex) ||
                             v.getAddress().matches(regex))
-                    .toList();
+                    .collect(Collectors.toList());
         }
-        view.loadVolunteers(workingList);
-    }
-
-    private void applySort() {
-        String criterion = (String) view.getSortByComboBox().getSelectedItem();
-        Comparator<Volunteers> cmp;
-
-        switch (criterion) {
-            case "First Name" -> cmp = Comparator.comparing(
-                    v -> getNamePart(v.getVolunteerName(), 0),
-                    String.CASE_INSENSITIVE_ORDER);
-            case "Last Name" -> cmp = Comparator.comparing(
-                    v -> getNamePart(v.getVolunteerName(),
-                            v.getVolunteerName().trim().split("\\s+").length - 1),
-                    String.CASE_INSENSITIVE_ORDER);
-            default /* Volunteer ID */ -> cmp = Comparator.comparingInt(Volunteers::getVolunteerID);
-        }
-
-        workingList.sort(cmp);
         view.loadVolunteers(workingList);
     }
 

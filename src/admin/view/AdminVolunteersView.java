@@ -17,7 +17,6 @@ public class AdminVolunteersView extends JFrame {
     private DefaultTableModel tableModel;
     private JTextField searchField;
     private JButton searchBtn;
-    private JComboBox<String> sortComboBox;
     private JButton servicesButton, volunteersButton, coordinatorsButton, categoryButton, reportButton;
     private AdminVolunteersController controller;
 
@@ -75,28 +74,6 @@ public class AdminVolunteersView extends JFrame {
         actionPanel.setBackground(new Color(245, 247, 242));
         actionPanel.setBorder(BorderFactory.createEmptyBorder(20, 40, 20, 40));
 
-        JLabel sortLabel = new JLabel("All Registered Volunteers:");
-        sortLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
-
-        // Sort options
-        String[] sortOptions = {
-                "Volunteer ID Ascending",
-                "Volunteer ID Descending",
-                "Volunteer Name Ascending",
-                "Volunteer Name Descending"
-        };
-
-        sortComboBox = new JComboBox<>(sortOptions);
-        sortComboBox.setFont(new Font("SansSerif", Font.PLAIN, 15));
-        sortComboBox.setPreferredSize(new Dimension(220, 35));
-        sortComboBox.addActionListener(e -> controller.sortVolunteers(sortComboBox.getSelectedIndex()));
-
-        // LEFT side: label + combo box
-        JPanel leftPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
-        leftPanel.setBackground(new Color(245, 247, 242));
-        leftPanel.add(sortLabel);
-        leftPanel.add(sortComboBox);
-
         // RIGHT side: search field + button
         JPanel rightPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         rightPanel.setBackground(new Color(245, 247, 242));
@@ -118,7 +95,6 @@ public class AdminVolunteersView extends JFrame {
         rightPanel.add(searchField);
         rightPanel.add(searchBtn);
 
-        actionPanel.add(leftPanel, BorderLayout.WEST);
         actionPanel.add(rightPanel, BorderLayout.EAST);
 
         String[] columns = { "Volunteer ID", "Name", "Contact Info", "Age", "Gender", "Address", "Password" };
@@ -242,10 +218,6 @@ public class AdminVolunteersView extends JFrame {
 
     public JButton getCategoryButton() {
         return categoryButton;
-    }
-
-    public JComboBox<String> getSortComboBox() {
-        return sortComboBox;
     }
 
     public JButton getReportButton() {
