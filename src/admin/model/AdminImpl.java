@@ -4,6 +4,7 @@ import admin.interfaces.Admin;
 import connection.LogManager;
 import connection.MySQLConnection;
 import admin.model.Category;
+import volunteer.model.Volunteer;
 
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
@@ -366,4 +367,34 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
         }
         return list;
     }
+
+    @Override
+    public List<Volunteers> getAllVolunteers() throws RemoteException {
+        List<Volunteers> list = new ArrayList<>();
+        String sql = "SELECT * FROM volunteer";
+
+        try (Connection conn = MySQLConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+
+            while (rs.next()) {
+                Volunteers v = new Volunteers(
+                        rs.getInt("volunteerID"),
+                        rs.getString("volunteerName"),
+                        rs.getString("contactInfo"),
+                        rs.getInt("age"),
+                        rs.getString("gender"),
+                        rs.getString("address"),
+                        rs.getString("password")
+                );
+                list.add(v);
+            }
+        } catch (SQLException e) {
+            throw new RemoteException("Database error fetching volunteers", e);
+        }
+
+        return list;
+    }
+
+
 }

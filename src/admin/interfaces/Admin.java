@@ -1,9 +1,7 @@
 package admin.interfaces;
 
-import admin.model.Coordinators;
-import admin.model.Service;
-import admin.model.Category;
-import admin.model.CompletionReport;
+import admin.model.*;
+import volunteer.model.Volunteer;
 
 import java.rmi.Remote;
 import java.rmi.RemoteException;
@@ -22,6 +20,5 @@ public interface Admin extends Remote {
     List<Category> getCategories() throws RemoteException;
     List<Service> getServicesByCategory(int categoryID) throws RemoteException;
     List<CompletionReport> getCompletionReports() throws RemoteException;
-
-
+    List<Volunteers> getAllVolunteers() throws RemoteException;
 }
