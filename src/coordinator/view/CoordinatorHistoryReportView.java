@@ -4,6 +4,7 @@ import coordinator.model.CompletionReport;
 import coordinator.model.ServiceModel;
 
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyAdapter;
@@ -15,9 +16,16 @@ public class CoordinatorHistoryReportView extends JFrame {
     private JPanel historyPanel;
     private JComboBox<String> sortCategoryCombo;
     private JTextField searchField;
-    private Color primaryGreen = new Color(71, 117, 76);
-    private Color primaryYellow = new Color(255, 204, 0);
-    private Color cardGreen = new Color(167, 204, 153);
+    private JComboBox<String> searchByCombo;
+    private JButton searchButton;
+    private Color headerGreen = new Color(71, 117, 76); // #47754C
+    private Color headerYellow = new Color(255, 204, 0); // #FFCC00
+    private Color cardShadow = new Color(180, 200, 170, 80); // subtle shadow
+    private Color mainBg = new Color(250, 252, 247); // almost white
+    private Color sectionGray = new Color(120, 120, 120); // for section titles
+    private Font poppinsBold = new Font("Arial", Font.BOLD, 22); // Use Arial as fallback
+    private Font poppinsRegular = new Font("Arial", Font.PLAIN, 16);
+    private Font poppinsSmall = new Font("Arial", Font.PLAIN, 13);
     public JButton servicesLink, logoutLink, history;
     private List<CompletionReport> allReports;
 
@@ -32,95 +40,142 @@ public class CoordinatorHistoryReportView extends JFrame {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(1000, 700);
         setLocationRelativeTo(null);
+        getContentPane().setBackground(mainBg);
         setLayout(new BorderLayout());
+
+        add(createHeader(), BorderLayout.NORTH);
 
         JPanel headerPanel = createHeader();
         add(headerPanel, BorderLayout.NORTH);
 
         JPanel mainContent = new JPanel(new BorderLayout());
+        mainContent.setBackground(mainBg);
         mainContent.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-        mainContent.setBackground(new Color(250, 252, 247));
 
         JPanel titlePanel = new JPanel(new BorderLayout());
-        titlePanel.setBackground(new Color(250, 252, 247));
-        JLabel titleLabel = new JLabel("Service Completion Reports:");
-        titleLabel.setFont(new Font("Arial", Font.BOLD, 15));
-        titleLabel.setForeground(new Color(120, 120, 120));
+        titlePanel.setBackground(mainBg);
+        JLabel titleLabel = new JLabel("Services Completion Reports:");
+        titleLabel.setFont(poppinsRegular.deriveFont(Font.PLAIN, 22f));
+        titleLabel.setForeground(sectionGray);
         titlePanel.add(titleLabel, BorderLayout.WEST);
 
         // Add search field
         JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        searchPanel.setBackground(new Color(250, 252, 247));
-        searchField = new JTextField(20);
-        searchField.setPreferredSize(new Dimension(250, 30));
-        searchField.setFont(new Font("Arial", Font.PLAIN, 14));
-        searchField.putClientProperty("JTextField.placeholderText",
-                "Search by title, service, location, date, time...");
-        searchPanel.add(new JLabel("Search: ")).setFont(new Font("Arial", Font.BOLD, 14));
-        searchPanel.add(searchField);
-        titlePanel.add(searchPanel, BorderLayout.CENTER);
+        searchPanel.setBackground(mainBg);
 
-        JPanel sortPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        sortPanel.setBackground(new Color(250, 252, 247));
-        sortCategoryCombo = new JComboBox<>(new String[] {
-                "Sort by category (A-Z)",
-                "Sort by category (Z-A)",
-                "Sort by end date (Newest first)",
-                "Sort by end date (Oldest first)",
-                "Sort by service name (A-Z)",
-                "Sort by service name (Z-A)"
-        });
-        sortPanel.add(new JLabel("Sort: ")).setFont(new Font("Arial", Font.PLAIN, 14));
-        sortPanel.add(sortCategoryCombo);
-        titlePanel.add(sortPanel, BorderLayout.EAST);
+        searchByCombo = new JComboBox<>(new String[]{"ID", "Service Name", "Location"});
+        searchByCombo.setFont(new Font("Arial", Font.PLAIN, 14));
+        searchByCombo.setPreferredSize(new Dimension(100, 32));
+
+        searchField = new JTextField();
+        searchField.setFont(new Font("Arial", Font.PLAIN, 14));
+        searchField.setPreferredSize(new Dimension(200, 32));
+
+        searchButton = new JButton("Search");
+        searchButton.setFont(new Font("Arial", Font.BOLD, 14));
+        searchButton.setBackground(headerYellow);
+        searchButton.setForeground(headerGreen);
+        searchButton.setFocusPainted(false);
+
+        searchPanel.add(searchByCombo);
+        searchPanel.add(searchField);
+        searchPanel.add(searchButton);
+        titlePanel.add(searchPanel, BorderLayout.CENTER);
 
         mainContent.add(titlePanel, BorderLayout.NORTH);
 
+        JPanel sortPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        sortPanel.setBackground(mainBg);
+        JLabel sortLabel = new JLabel("Sort by:");
+        sortLabel.setFont(new Font("Arial", Font.PLAIN, 14));
+        sortLabel.setForeground(new Color(80, 80, 80));
+        String[] sortOptions = {
+                "Category (A–Z)",
+                "Category (Z–A)",
+                "Start Date (Newest)",
+                "Start Date (Oldest)",
+                "Service Name (A–Z)",
+                "Service Name (Z–A)"
+        };
+        sortCategoryCombo = new JComboBox<>(sortOptions);
+        sortCategoryCombo.setFont(new Font("Arial", Font.PLAIN, 14));
+        sortCategoryCombo.setPreferredSize(new Dimension(200, 32));
+        sortCategoryCombo.setBackground(Color.WHITE);
+        sortCategoryCombo.setBorder(BorderFactory.createLineBorder(new Color(200, 200, 200), 1, true));
+        sortCategoryCombo.setToolTipText("Sort the list by category, date, or name");
+        sortCategoryCombo.setRenderer(new DefaultListCellRenderer() {
+            @Override
+            public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected,
+                                                          boolean cellHasFocus) {
+                JLabel label = (JLabel) super.getListCellRendererComponent(list, value, index, isSelected,
+                        cellHasFocus);
+                label.setBorder(BorderFactory.createEmptyBorder(6, 12, 6, 12));
+                label.setFont(new Font("Arial", Font.PLAIN, 14));
+                return label;
+            }
+        });
+        sortPanel.add(sortLabel);
+        sortPanel.add(sortCategoryCombo);
+
         historyPanel = new JPanel();
         historyPanel.setLayout(new BoxLayout(historyPanel, BoxLayout.Y_AXIS));
-        historyPanel.setBackground(new Color(250, 252, 247));
-        JScrollPane scrollPane = new JScrollPane(historyPanel,
-                JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED,
-                JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
-        scrollPane.setBorder(null);
-        scrollPane.getViewport().setBackground(new Color(250, 252, 247));
-        mainContent.add(scrollPane, BorderLayout.CENTER);
+        historyPanel.setBackground(mainBg); // or any color you prefer
+        JScrollPane scrollPane = new JScrollPane(historyPanel);
+        scrollPane.setBorder(BorderFactory.createEmptyBorder());
+        scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+        scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 
+        mainContent.add(scrollPane, BorderLayout.CENTER);
         add(mainContent, BorderLayout.CENTER);
-        setMinimumSize(new Dimension(700, 400));
         setVisible(true);
     }
 
     private JPanel createHeader() {
-        JPanel header = new JPanel(new BorderLayout());
-        header.setBackground(primaryGreen);
-        header.setPreferredSize(new Dimension(getWidth(), 60));
-        header.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
+        JPanel topPanel = new JPanel(new BorderLayout());
+        topPanel.setBackground(new Color(63, 94, 56));
+        topPanel.setPreferredSize(new Dimension( getWidth(), 70 ));
 
-        JLabel logo = new JLabel("VolunTally");
-        logo.setFont(new Font("Arial", Font.BOLD, 24));
-        logo.setForeground(Color.WHITE);
-        header.add(logo, BorderLayout.WEST);
+        JPanel branding = new JPanel();
+        branding.setBackground(new Color(63, 94, 56));
+        branding.setLayout(new BoxLayout(branding, BoxLayout.Y_AXIS));
+        branding.setBorder(new EmptyBorder(0, 20, 0, 0));
+        JLabel titleLabel = new JLabel(
+                "<html><span style='color:white;'>Volun</span>"
+                        + "<span style='color:#FFCB05;'>Tally</span></html>"
+        );
+        titleLabel.setFont(new Font("SansSerif", Font.BOLD, 28));
+        JLabel subtitleLabel = new JLabel("Coordinator");
+        subtitleLabel.setFont(new Font("SansSerif", Font.ITALIC, 14));
+        subtitleLabel.setForeground(Color.WHITE);
+        subtitleLabel.setBorder(new EmptyBorder(0, 5, 0, 0));
+        branding.add(titleLabel);
+        branding.add(subtitleLabel);
 
-        JPanel nav = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        nav.setBackground(primaryGreen);
+        JPanel navPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 20, 20));
+        navPanel.setOpaque(false);
+        servicesLink = createNavButton("Services Assigned",   Color.white);
+        history      = createNavButton("History",             new Color(255, 203, 5));
+        logoutLink   = createNavButton("Logout",              Color.WHITE);
+        navPanel.add(servicesLink);
+        navPanel.add(history);
+        navPanel.add(logoutLink);
 
-        servicesLink = new JButton("Services Assigned");
-        styleHeaderButton(servicesLink, false);
-
-        history = new JButton("History");
-        styleHeaderButton(history, true);
-
-        logoutLink = new JButton("Logout");
-        styleHeaderButton(logoutLink, false);
-
-        nav.add(servicesLink);
-        nav.add(history);
-        nav.add(logoutLink);
-
-        header.add(nav, BorderLayout.EAST);
-        return header;
+        topPanel.add(branding, BorderLayout.WEST);
+        topPanel.add(navPanel, BorderLayout.EAST);
+        return topPanel;
     }
+
+    private JButton createNavButton(String text, Color fg) {
+        JButton btn = new JButton(text);
+        btn.setForeground(fg);
+        btn.setFont(new Font("SansSerif", Font.BOLD, 16));
+        btn.setBackground(new Color(63, 94, 56));
+        btn.setFocusPainted(false);
+        btn.setBorderPainted(false);
+        btn.setContentAreaFilled(false);
+        return btn;
+    }
+
 
     private void styleHeaderButton(JButton button, boolean isActive) {
         button.setFocusPainted(false);
@@ -128,13 +183,17 @@ public class CoordinatorHistoryReportView extends JFrame {
         button.setBorderPainted(false);
         button.setOpaque(false);
         button.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        button.setFont(new Font("Arial", Font.BOLD, 14));
-        button.setForeground(isActive ? primaryYellow : Color.WHITE);
+        button.setFont(poppinsBold.deriveFont(16f));
+        button.setForeground(isActive ? headerYellow : Color.WHITE);
     }
 
     public void displayHistory(List<CompletionReport> reports) {
         this.allReports = reports;
-        filterAndDisplayReports("");
+        if (searchField != null) {
+            filterAndDisplayReports(searchField.getText());
+        } else {
+            filterAndDisplayReports("");
+        }
     }
 
     private static class RoundedPanel extends JPanel {
@@ -153,13 +212,11 @@ public class CoordinatorHistoryReportView extends JFrame {
             super.paintComponent(g);
             Graphics2D g2 = (Graphics2D) g.create();
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            // Draw drop shadow
             Color shadowColor = new Color(0, 0, 0, 40);
             int shadowOffset = 6;
             g2.setColor(shadowColor);
             g2.fillRoundRect(shadowOffset, shadowOffset, getWidth() - shadowOffset * 2, getHeight() - shadowOffset * 2,
                     cornerRadius, cornerRadius);
-            // Draw gradient background
             GradientPaint gp = new GradientPaint(0, 0, bgColor.brighter(), 0, getHeight(), bgColor.darker());
             g2.setPaint(gp);
             g2.fillRoundRect(0, 0, getWidth() - shadowOffset, getHeight() - shadowOffset, cornerRadius, cornerRadius);
@@ -169,125 +226,69 @@ public class CoordinatorHistoryReportView extends JFrame {
 
     private void filterAndDisplayReports(String searchText) {
         historyPanel.removeAll();
-        searchText = searchText.toLowerCase();
+        if (allReports == null) return;
 
-        for (CompletionReport report : allReports) {
-            if ("Cancelled".equalsIgnoreCase(report.getServiceStatus())) {
-                continue;
-            }
+        for (CompletionReport r : allReports) {
+            if ("Cancelled".equalsIgnoreCase(r.getServiceStatus())) continue;
 
-            boolean matches = searchText.isEmpty() ||
-                    report.getServiceName().toLowerCase().contains(searchText) ||
-                    String.valueOf(report.getServiceID()).toLowerCase().contains(searchText) ||
-                    report.getLocation().toLowerCase().contains(searchText) ||
-                    report.getEndDate().toLowerCase().contains(searchText) ||
-                    report.getEndTime().toLowerCase().contains(searchText);
-
-            if (!matches) {
-                continue;
-            }
-
-            JPanel card = new RoundedPanel(32, cardGreen);
+            JPanel card = new JPanel() {
+                @Override protected void paintComponent(Graphics g) {
+                    super.paintComponent(g);
+                    Graphics2D g2 = (Graphics2D)g;
+                    g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
+                            RenderingHints.VALUE_ANTIALIAS_ON);
+                    g2.setColor(new Color(167,204,153));
+                    g2.fillRoundRect(0,0,getWidth(),getHeight(),16,16);
+                }
+            };
             card.setLayout(new GridBagLayout());
-            card.setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
-            card.setMaximumSize(new Dimension(Integer.MAX_VALUE, 240));
             card.setOpaque(false);
+            card.setBorder(BorderFactory.createEmptyBorder(16,16,16,16));
+            card.setMaximumSize(new Dimension(Integer.MAX_VALUE,140));
 
             GridBagConstraints gbc = new GridBagConstraints();
             gbc.fill = GridBagConstraints.BOTH;
 
-            // Title
-            JLabel serviceTitle = new JLabel(report.getServiceName());
-            serviceTitle.setFont(titleFont);
-            serviceTitle.setForeground(white);
-            gbc.gridx = 0;
-            gbc.gridy = 0;
-            gbc.gridwidth = 1;
-            gbc.weightx = 1;
-            gbc.anchor = GridBagConstraints.NORTHWEST;
-            gbc.insets = new Insets(0, 0, 8, 0);
-            card.add(serviceTitle, gbc);
+            JLabel lblTitle = new JLabel(r.getServiceName());
+            lblTitle.setFont(titleFont);
+            gbc.gridx=0; gbc.gridy=0; gbc.weightx=1; gbc.insets=new Insets(0,0,8,0);
+            card.add(lblTitle, gbc);
 
-            // Status (top right)
-            JLabel serviceStatus = new JLabel(report.getServiceStatus());
-            serviceStatus.setFont(new Font("Arial", Font.BOLD, 18));
-            serviceStatus.setForeground(white);
-            serviceStatus.setHorizontalAlignment(SwingConstants.CENTER);
-            serviceStatus.setOpaque(false);
-            gbc.gridx = 1;
-            gbc.gridy = 0;
-            gbc.gridwidth = 1;
-            gbc.weightx = 1;
-            gbc.anchor = GridBagConstraints.NORTH;
-            gbc.insets = new Insets(0, 0, 8, 0);
-            card.add(serviceStatus, gbc);
+            JLabel lblStatus = new JLabel("Service status: " + r.getServiceStatus());
+            lblStatus.setFont(labelFont);
+            lblStatus.setForeground(white);
+            lblStatus.setHorizontalAlignment(SwingConstants.RIGHT);
+            gbc.gridx=2; gbc.gridy=0; gbc.weightx=0;
+            gbc.insets=new Insets(0,0,8,0);
+            card.add(lblStatus, gbc);
 
-            // Info left
-            JPanel infoPanel = new JPanel();
-            infoPanel.setOpaque(false);
-            infoPanel.setLayout(new BoxLayout(infoPanel, BoxLayout.Y_AXIS));
-            infoPanel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 0));
-            JLabel idLabel = new JLabel("<html><b>Service ID:</b> <span style='font-weight:normal;'>"
-                    + report.getServiceID() + "</span></html>");
-            idLabel.setFont(labelFont);
-            idLabel.setForeground(white);
-            infoPanel.add(idLabel);
-            JLabel locLabel = new JLabel("<html><b>Location:</b> <span style='font-weight:normal;'>"
-                    + report.getLocation() + "</span></html>");
-            locLabel.setFont(labelFont);
-            locLabel.setForeground(white);
-            infoPanel.add(locLabel);
-            gbc.gridx = 0;
-            gbc.gridy = 1;
-            gbc.gridwidth = 1;
-            gbc.weightx = 1;
-            gbc.anchor = GridBagConstraints.NORTHWEST;
-            gbc.insets = new Insets(0, 0, 12, 24);
-            card.add(infoPanel, gbc);
-
-            // Info right
-            JPanel rightPanel = new JPanel();
-            rightPanel.setOpaque(false);
-            rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
-            rightPanel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 0));
-            JLabel endDateLabel = new JLabel("<html><b>End Date:</b> <span style='font-weight:normal;'>"
-                    + report.getEndDate() + "</span></html>");
-            endDateLabel.setFont(labelFont);
-            endDateLabel.setForeground(white);
-            rightPanel.add(endDateLabel);
-            JLabel endTimeLabel = new JLabel("<html><b>End Time:</b> <span style='font-weight:normal;'>"
-                    + report.getEndTime() + "</span></html>");
-            endTimeLabel.setFont(labelFont);
-            endTimeLabel.setForeground(white);
-            rightPanel.add(endTimeLabel);
-            gbc.gridx = 1;
-            gbc.gridy = 1;
-            gbc.gridwidth = 1;
-            gbc.weightx = 1;
-            gbc.anchor = GridBagConstraints.NORTH;
-            gbc.insets = new Insets(0, 24, 12, 0);
-            card.add(rightPanel, gbc);
-
-            // Feedback (bottom, spanning both columns)
-            JLabel feedbackLabel = new JLabel("<html><b>Feedback:</b> <span style='font-weight:normal;'>"
-                    + report.getFeedback() + "</span></html>");
-            feedbackLabel.setFont(labelFont);
-            feedbackLabel.setForeground(white);
-            gbc.gridx = 0;
-            gbc.gridy = 2;
-            gbc.gridwidth = 2;
-            gbc.weightx = 1;
-            gbc.anchor = GridBagConstraints.WEST;
-            gbc.insets = new Insets(0, 0, 0, 0);
-            card.add(feedbackLabel, gbc);
+            JPanel info = new JPanel(new GridLayout(3,2,8,4));
+            info.setOpaque(false);
+            info.add(new JLabel("<html><b>Service ID:</b> "+r.getServiceID()+"</html>"));
+            info.add(new JLabel("<html><b>Location:</b> "+r.getLocation()+"</html>"));
+            info.add(new JLabel("<html><b>Actual End Date:</b> "+r.getEndDate()+"</html>"));
+            info.add(new JLabel("<html><b>Actual End Time:</b> "+r.getEndTime()+"</html>"));
+            info.add(new JLabel("<html><b>Feedback:</b> "+r.getFeedback()+"</html>"));
+            gbc.gridx=0; gbc.gridy=1; gbc.gridwidth=3;
+            gbc.insets=new Insets(0,0,0,0);
+            card.add(info, gbc);
 
             historyPanel.add(card);
-            historyPanel.add(Box.createRigidArea(new Dimension(0, 20)));
+            historyPanel.add(Box.createRigidArea(new Dimension(0,12)));
         }
 
         historyPanel.revalidate();
         historyPanel.repaint();
     }
+
+    private JLabel makeStyledLabel(String label, String value) {
+        JLabel lbl = new JLabel("<html><b>" + label + ":</b> <span style='font-weight:normal;'>"
+                + value + "</span></html>");
+        lbl.setFont(labelFont);
+        lbl.setForeground(white);
+        return lbl;
+    }
+
 
     public JComboBox<String> getSortCategoryCombo() {
         return sortCategoryCombo;
@@ -321,4 +322,8 @@ public class CoordinatorHistoryReportView extends JFrame {
             }
         });
     }
+    public JComboBox<String> getSearchByCombo()   { return searchByCombo; }
+    public JTextField       getSearchField()      { return searchField;  }
+    public JButton          getSearchButton()     { return searchButton; }
+
 }

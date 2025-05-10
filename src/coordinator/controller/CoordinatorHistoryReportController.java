@@ -3,110 +3,125 @@ package coordinator.controller;
 import connection.ClientModel;
 import coordinator.interfaces.Coordinator;
 import coordinator.model.CompletionReport;
-import coordinator.model.ServiceModel;
 import coordinator.view.CoordinatorHistoryReportView;
 
 import javax.swing.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
+import java.awt.event.*;
 import java.rmi.RemoteException;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
+import java.util.*;
+import java.util.stream.*;
 
 public class CoordinatorHistoryReportController {
-    private ClientModel clientModel;
-    private String serverIP, coordEmail;
-    private Coordinator coordinator;
-    private CoordinatorHistoryReportView coordinatorHistoryReportView;
-    private List<CompletionReport> reports;
+    private final ClientModel clientModel;
+    private final String      serverIP, coordEmail;
+    private final Coordinator coordinator;
+    private final CoordinatorHistoryReportView view;
+    private List<CompletionReport> reports = Collections.emptyList();
 
-    public CoordinatorHistoryReportController(ClientModel clientModel, String serverIP, String coordEmail) {
+    public CoordinatorHistoryReportController(
+            ClientModel clientModel,
+            String      serverIP,
+            String      coordEmail
+    ) {
         this.clientModel = clientModel;
-        this.serverIP = serverIP;
+        this.serverIP    = serverIP;
+        this.coordEmail  = coordEmail;
         this.coordinator = clientModel.getCoordinator();
-        this.coordEmail = coordEmail;
-        this.coordinatorHistoryReportView = new CoordinatorHistoryReportView();
+        this.view        = new CoordinatorHistoryReportView();
 
-        coordinatorHistoryReportView.setSortListener(e -> applySortAndDisplay());
-        coordinatorHistoryReportView.setSearchListener();
+        // hook up Search button + Enter key
+        view.getSearchButton().addActionListener(e -> applySearchAndSort());
+        view.getSearchField().addActionListener(e -> applySearchAndSort());
+
+        // hook up Sort combo
+        view.getSortCategoryCombo().addActionListener(e -> applySearchAndSort());
+
         loadReports();
         setupNavigation();
     }
 
     private void loadReports() {
         try {
-            int coordID = coordinator.getCoordinatorIDByEmail(coordEmail);
-            reports = coordinator.getReportsByCoordinator(coordID);
-            applySortAndDisplay();
-        } catch (RemoteException e) {
-            JOptionPane.showMessageDialog(null, "Failed to load reports: " + e.getMessage());
-            System.out.println(e.getMessage());
+            int id = coordinator.getCoordinatorIDByEmail(coordEmail);
+            reports = coordinator.getReportsByCoordinator(id);
+        } catch(RemoteException e) {
+            JOptionPane.showMessageDialog(
+                    null, "Failed to load reports: "+e.getMessage()
+            );
         }
+        applySearchAndSort();
     }
 
-    private void applySortAndDisplay() {
-        if (reports == null)
-            return;
-        List<CompletionReport> sorted = new ArrayList<>(reports);
-        switch (coordinatorHistoryReportView.getSortIndex()) {
-            case 0: // Category A-Z
-                sorted.sort(Comparator.comparing(CompletionReport::getServiceName, String.CASE_INSENSITIVE_ORDER));
-                break;
-            case 1: // Category Z-A
-                sorted.sort(Comparator.comparing(CompletionReport::getServiceName, String.CASE_INSENSITIVE_ORDER)
-                        .reversed());
-                break;
-            case 2: // End date Newest first
-                sorted.sort(Comparator.comparing(CompletionReport::getEndDate).reversed());
-                break;
-            case 3: // End date Oldest first
-                sorted.sort(Comparator.comparing(CompletionReport::getEndDate));
-                break;
-            case 4: // Service name A-Z
-                sorted.sort(Comparator.comparing(CompletionReport::getServiceName, String.CASE_INSENSITIVE_ORDER));
-                break;
-            case 5: // Service name Z-A
-                sorted.sort(Comparator.comparing(CompletionReport::getServiceName, String.CASE_INSENSITIVE_ORDER)
-                        .reversed());
-                break;
+    private void applySearchAndSort() {
+        // 1) filter (case-sensitive)
+        String txt = view.getSearchField().getText().trim();
+        String by  = (String)view.getSearchByCombo().getSelectedItem();
+        List<CompletionReport> filtered = reports.stream()
+                .filter(r -> {
+                    if (txt.isEmpty()) return true;
+                    switch(by) {
+                        case "ID":       return String.valueOf(r.getServiceID()).contains(txt);
+                        case "Name":     return r.getServiceName().contains(txt);
+                        case "Category": return r.getServiceStatus().contains(txt); // or getCategoryName() if you added it
+                        case "Location": return r.getLocation().contains(txt);
+                        default:         return true;
+                    }
+                })
+                .collect(Collectors.toList());
+
+        // 2) sort
+        switch(view.getSortCategoryCombo().getSelectedIndex()) {
+            case 0: filtered.sort(
+                    Comparator.comparing(CompletionReport::getServiceStatus, String.CASE_INSENSITIVE_ORDER)
+            ); break;
+            case 1: filtered.sort(
+                    Comparator.comparing(CompletionReport::getServiceStatus, String.CASE_INSENSITIVE_ORDER)
+                            .reversed()
+            ); break;
+            case 2: filtered.sort(
+                    Comparator.comparing(CompletionReport::getEndDate).reversed()
+            ); break;
+            case 3: filtered.sort(
+                    Comparator.comparing(CompletionReport::getEndDate)
+            ); break;
+            case 4: filtered.sort(
+                    Comparator.comparing(CompletionReport::getServiceName, String.CASE_INSENSITIVE_ORDER)
+            ); break;
+            case 5: filtered.sort(
+                    Comparator.comparing(CompletionReport::getServiceName, String.CASE_INSENSITIVE_ORDER)
+                            .reversed()
+            ); break;
         }
-        coordinatorHistoryReportView.displayHistory(sorted);
+
+        // 3) redisplay
+        view.displayHistory(filtered);
     }
 
     private void setupNavigation() {
-        coordinatorHistoryReportView.history.addActionListener(e -> {
-            JOptionPane.showMessageDialog(null, "You are already in your Completion History Report.");
+        view.history.addActionListener(e ->
+                JOptionPane.showMessageDialog(view, "You are already viewing History.")
+        );
 
+        view.servicesLink.addActionListener(e -> {
+            view.dispose();
+            var svc = new CoordinatorServicesAssignedController(
+                    clientModel, serverIP
+            );
+            svc.setCoordEmail(coordEmail);
         });
-        coordinatorHistoryReportView.servicesLink.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                coordinatorHistoryReportView.dispose();
-                CoordinatorServicesAssignedController c = new CoordinatorServicesAssignedController(clientModel,
-                        serverIP);
-                c.setCoordEmail(coordEmail);
+
+        view.logoutLink.addActionListener(e -> {
+            int c = JOptionPane.showConfirmDialog(
+                    view,
+                    "Are you sure you want to log out?",
+                    "Confirm Logout",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.QUESTION_MESSAGE
+            );
+            if (c == JOptionPane.YES_OPTION) {
+                view.dispose();
+                new CoordinatorLoginController(clientModel, serverIP);
             }
         });
-
-        coordinatorHistoryReportView.logoutLink.addActionListener(new ActionListener() {
-            public void actionPerformed(ActionEvent e) {
-                int choice = JOptionPane.showConfirmDialog(
-                        coordinatorHistoryReportView,
-                        "Are you sure you want to log out?",
-                        "Confirm Logout",
-                        JOptionPane.YES_NO_OPTION,
-                        JOptionPane.QUESTION_MESSAGE);
-
-                if (choice == JOptionPane.YES_OPTION) {
-                    coordinatorHistoryReportView.dispose();
-                    new CoordinatorLoginController(clientModel, serverIP);
-                }
-            }
-        });
-    }
-
-    public void setCoordEmail(String coordEmail) {
-        this.coordEmail = coordEmail;
-
     }
 }
