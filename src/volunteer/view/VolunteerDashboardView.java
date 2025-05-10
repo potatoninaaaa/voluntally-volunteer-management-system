@@ -87,8 +87,7 @@ public class VolunteerDashboardView extends JFrame {
     }
 
     private void initMainContentPanel() {
-        JPanel mainPanel = new JPanel();
-        mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.Y_AXIS));
+        JPanel mainPanel = new JPanel(new BorderLayout());
         mainPanel.setBackground(Color.WHITE);
 
         JPanel toolsPanel = new JPanel(new BorderLayout());
@@ -166,8 +165,8 @@ public class VolunteerDashboardView extends JFrame {
         scrollPane.setBorder(null);
         scrollPane.getVerticalScrollBar().setUnitIncrement(16);
 
-        mainPanel.add(toolsPanel);
-        mainPanel.add(scrollPane);
+        mainPanel.add(toolsPanel, BorderLayout.NORTH);
+        mainPanel.add(scrollPane, BorderLayout.CENTER);
         add(mainPanel, BorderLayout.CENTER);
     }
 
@@ -177,74 +176,104 @@ public class VolunteerDashboardView extends JFrame {
         renderServiceCards(serviceList);
     }
 
-    private void renderServiceCards(List<Services> services) throws RemoteException {
+    
+
+    public void renderServiceCards(List<Services> services) throws RemoteException {
         servicePanel.removeAll();
         volunteerButtons.clear();
 
+        // Filter out cancelled and completed services
+        List<Services> filtered = new ArrayList<>();
         for (Services service : services) {
-            if ("Cancelled".equalsIgnoreCase(service.getServiceStatus())) continue;
-
-            JPanel card = new JPanel(new BorderLayout());
-            card.setBackground(new Color(161, 200, 143));
-            card.setBorder(BorderFactory.createEmptyBorder(15, 20, 15, 20));
-            card.setMaximumSize(new Dimension(800, 110));
-            card.setAlignmentX(Component.CENTER_ALIGNMENT);
-            card.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-
-            JPanel textPanel = new JPanel();
-            textPanel.setLayout(new BoxLayout(textPanel, BoxLayout.Y_AXIS));
-            textPanel.setBackground(new Color(161, 200, 143));
-
-            JLabel name = new JLabel(service.getServiceName());
-            name.setFont(new Font("Segoe UI", Font.BOLD, 16));
-            JLabel category = new JLabel("Category: " + service.getCategoryName());
-            JLabel location = new JLabel("Location: " + service.getLocation());
-            int count = servicesOpportunities.getAllBeneficiaries(service.getServiceID()).size();
-            JLabel beneficiaries = new JLabel("Beneficiaries: " + count);
-            for (JLabel lbl : new JLabel[]{category, location, beneficiaries}) {
-                lbl.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+            if (!"Cancelled".equalsIgnoreCase(service.getServiceStatus()) &&
+                    !"Completed".equalsIgnoreCase(service.getServiceStatus())) {
+                filtered.add(service);
             }
+        }
 
-            textPanel.add(name);
-            textPanel.add(Box.createVerticalStrut(5));
-            textPanel.add(category);
-            textPanel.add(location);
-            textPanel.add(beneficiaries);
-
-            JButton volunteerBtn = new RoundedButton("Volunteer");
-            volunteerBtn.setFont(new Font("Segoe UI", Font.BOLD, 13));
-            volunteerBtn.setBackground(Color.WHITE);
-            volunteerBtn.setForeground(Color.BLACK);
-            volunteerBtn.setFocusPainted(false);
-            volunteerBtn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-            volunteerBtn.addMouseListener(new MouseAdapter() {
-                public void mouseEntered(MouseEvent e) { volunteerBtn.setForeground(new Color(87, 120, 82)); }
-                public void mouseExited(MouseEvent e)  { volunteerBtn.setForeground(Color.BLACK); }
-            });
-
-            card.add(textPanel, BorderLayout.CENTER);
-            card.add(volunteerBtn, BorderLayout.EAST);
-            volunteerButtons.add(volunteerBtn);
-
-            // Add mouse listener to the entire card
-            card.addMouseListener(new MouseAdapter() {
-                @Override
-                public void mouseClicked(MouseEvent e) {
-                    try {
-                        List<Beneficiary> beneficiaries = servicesOpportunities.getAllBeneficiaries(service.getServiceID());
-                        new VolunteerServicesController(VolunteerDashboardView.this, controller.getClientModel(),
-                                controller.getServerIP(), service, beneficiaries, controller.getCurrentVolunteer());
-                    } catch (RemoteException ex) {
-                        ex.printStackTrace();
-                    }
+        if (filtered.isEmpty()) {
+            JLabel noServicesLabel = new JLabel("No available service opportunities at the moment.");
+            noServicesLabel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+            noServicesLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+            servicePanel.add(noServicesLabel);
+        } else {
+            boolean first = true;
+            for (Services service : filtered) {
+                if (!first) {
+                    servicePanel.add(Box.createVerticalStrut(10));
                 }
-            });
+                first = false;
+                JPanel card = new JPanel(new BorderLayout());
+                card.setBackground(new Color(161, 200, 143));
+                card.setBorder(BorderFactory.createEmptyBorder(15, 20, 15, 20));
+                card.setMaximumSize(new Dimension(800, 110));
+                card.setAlignmentX(Component.CENTER_ALIGNMENT);
+                card.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
-            // Add mouse listeners to all child components
-            addMouseListenerToAll(card);
+                JPanel textPanel = new JPanel();
+                textPanel.setLayout(new BoxLayout(textPanel, BoxLayout.Y_AXIS));
+                textPanel.setBackground(new Color(161, 200, 143));
 
-            servicePanel.add(card);
-            servicePanel.add(Box.createVerticalStrut(10));
+                JLabel name = new JLabel(service.getServiceName());
+                name.setFont(new Font("Segoe UI", Font.BOLD, 16));
+                JLabel category = new JLabel("Category: " + service.getCategoryName());
+                JLabel location = new JLabel("Location: " + service.getLocation());
+                int count = servicesOpportunities.getAllBeneficiaries(service.getServiceID()).size();
+                JLabel beneficiaries = new JLabel("Beneficiaries: " + count);
+
+                // Add status label with appropriate color
+                JLabel statusLabel = new JLabel("Status: " + service.getServiceStatus());
+                statusLabel.setFont(new Font("Segoe UI", Font.BOLD, 13));
+                Color statusColor = "Ongoing".equalsIgnoreCase(service.getServiceStatus()) ?
+                        new Color(0, 128, 0) : // Green for ongoing
+                        new Color(255, 140, 0); // Orange for upcoming
+                statusLabel.setForeground(statusColor);
+
+                for (JLabel lbl : new JLabel[]{category, location, beneficiaries}) {
+                    lbl.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+                }
+
+                textPanel.add(name);
+                textPanel.add(Box.createVerticalStrut(5));
+                textPanel.add(category);
+                textPanel.add(location);
+                textPanel.add(beneficiaries);
+                textPanel.add(statusLabel);
+
+                JButton volunteerBtn = new RoundedButton("Volunteer");
+                volunteerBtn.setFont(new Font("Segoe UI", Font.BOLD, 13));
+                volunteerBtn.setBackground(Color.WHITE);
+                volunteerBtn.setForeground(Color.BLACK);
+                volunteerBtn.setFocusPainted(false);
+                volunteerBtn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+                volunteerBtn.addMouseListener(new MouseAdapter() {
+                    public void mouseEntered(MouseEvent e) { volunteerBtn.setForeground(new Color(87, 120, 82)); }
+                    public void mouseExited(MouseEvent e)  { volunteerBtn.setForeground(Color.BLACK); }
+                });
+
+                card.add(textPanel, BorderLayout.CENTER);
+                card.add(volunteerBtn, BorderLayout.EAST);
+                volunteerButtons.add(volunteerBtn);
+
+                // Add mouse listener to the entire card
+                card.addMouseListener(new MouseAdapter() {
+                    @Override
+                    public void mouseClicked(MouseEvent e) {
+                        try {
+                            List<Beneficiary> beneficiaries = servicesOpportunities.getAllBeneficiaries(service.getServiceID());
+                            new VolunteerServicesController(VolunteerDashboardView.this, controller.getClientModel(),
+                                    controller.getServerIP(), service, beneficiaries, controller.getCurrentVolunteer());
+                        } catch (RemoteException ex) {
+                            ex.printStackTrace();
+                        }
+                    }
+                });
+
+                // Add mouse listeners to all child components
+                addMouseListenerToAll(card);
+
+                servicePanel.add(card);
+            }
         }
 
         servicePanel.revalidate();
@@ -308,4 +337,8 @@ public class VolunteerDashboardView extends JFrame {
     public List<Services> getServiceList() { return serviceList; }
     public JComboBox<String> getSortCombo() { return sortCombo; }
     public void setController(VolunteerDashboardController controller) { this.controller = controller; }
+
+    public void setServiceList(List<Services> services) {
+        this.serviceList = services;
+    }
 }

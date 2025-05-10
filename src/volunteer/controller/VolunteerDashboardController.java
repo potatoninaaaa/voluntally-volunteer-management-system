@@ -98,6 +98,18 @@ public class VolunteerDashboardController {
 
     public void setVolunteerID(int volunteerID) {
         this.volunteerID = volunteerID;
+        try {
+            // Refresh the services list with the volunteer ID
+            displayServices();
+        } catch (RemoteException e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void displayServices() throws RemoteException {
+        List<Services> services = volunteerService.getAllServices();
+        volunteerDashboardView.setServiceList(services);
+        volunteerDashboardView.renderServiceCards(services);
     }
 
     public void setCurrentVolunteer(Volunteer volunteer) {

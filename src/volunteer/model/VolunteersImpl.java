@@ -96,10 +96,12 @@ public class VolunteersImpl extends UnicastRemoteObject implements Volunteers {
     public List<Services> getAllServices() throws RemoteException {
         logs.logEvent("Volunteer", "GetAllServices", "request");
         List<Services> list = new ArrayList<>();
-        String sql = "SELECT s.serviceID, s.serviceName, c.categoryName, s.location, "
+        String sql = "SELECT DISTINCT s.serviceID, s.serviceName, c.categoryName, s.location, "
                 + "s.startDate, s.startTime, s.endDate, s.endTime, s.serviceStatus "
                 + "FROM SERVICES s "
-                + "JOIN CATEGORY c ON s.categoryID = c.categoryID";
+                + "JOIN CATEGORY c ON s.categoryID = c.categoryID "
+                + "WHERE s.serviceStatus != 'Completed' "
+                + "AND s.serviceStatus != 'Cancelled'";
 
         try (Connection conn = MySQLConnection.getConnection();
              PreparedStatement st = conn.prepareStatement(sql);
