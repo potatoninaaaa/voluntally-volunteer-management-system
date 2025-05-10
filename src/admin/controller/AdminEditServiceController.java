@@ -6,6 +6,7 @@ import admin.model.Service;
 import admin.model.ServiceImpl;
 import admin.view.AdminEditServiceView;
 import connection.ClientModel;
+import connection.MySQLConnection;
 
 import javax.swing.*;
 import java.awt.*;
