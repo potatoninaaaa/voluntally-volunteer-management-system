@@ -164,8 +164,6 @@ public class AdminViewVolunteerView extends JFrame {
     }
 
     // Public getters for controller wiring
-    public JTable getVolunteerTable() { return volunteerTable; }
-    public DefaultTableModel getTableModel() { return tableModel; }
     public JTextField getSearchField() { return searchField; }
     public JButton getSearchBtn() { return searchBtn; }
     public JComboBox<String> getSortByComboBox() { return sortByComboBox; }

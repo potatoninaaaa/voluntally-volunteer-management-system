@@ -244,4 +244,21 @@ public class ServiceImpl {
         }
         return names;
     }
+
+    public List<Service> getAllServices() throws SQLException {
+        List<Service> list = new ArrayList<>();
+        // first grab all the IDs
+        String sql = "SELECT serviceID FROM services";
+        try (PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                int id = rs.getInt("serviceID");
+                Service svc = getServiceById(id);
+                if (svc != null) {
+                    list.add(svc);
+                }
+            }
+        }
+        return list;
+    }
 }

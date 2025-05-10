@@ -1,23 +1,27 @@
 package admin.controller;
 
 import admin.model.Service;
+import admin.model.ServiceImpl;
 import admin.view.AdminServicesView;
 import connection.ClientModel;
+import connection.RoleSelectionController;
 
 import javax.swing.*;
-import java.rmi.RemoteException;
+import java.sql.SQLException;
 import java.util.List;
-import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.stream.Collectors;
 
 public class AdminServicesController {
     private AdminServicesView view;
     private ClientModel clientModel;
     private String serverIP;
+    private final ServiceImpl serviceDao;
 
     public AdminServicesController(ClientModel clientModel, String serverIP) {
         this.clientModel = clientModel;
         this.serverIP = serverIP;
+        this.serviceDao = new ServiceImpl();
         this.view = new AdminServicesView(this);
 
         setupEventListeners();
@@ -29,6 +33,20 @@ public class AdminServicesController {
         view.getCreateServiceBtn().addActionListener(e -> showCreateServiceDialog());
         view.getSearchBtn().addActionListener(e -> searchServices());
         view.getSortComboBox().addActionListener(e -> sortServices());
+        view.getLogoutBtn().addActionListener(e -> {
+            int choice = JOptionPane.showConfirmDialog(
+                    view,
+                    "Are you sure you want to log out?",
+                    "Confirm Logout",
+                    JOptionPane.YES_NO_OPTION,
+                    JOptionPane.QUESTION_MESSAGE
+            );
+            if (choice == JOptionPane.YES_OPTION) {
+                view.dispose();
+                new RoleSelectionController(clientModel, serverIP);
+            }
+        });
+
     }
 
     private void setupNavigationButtons() {
@@ -62,23 +80,24 @@ public class AdminServicesController {
 
     private void loadServices() {
         try {
-            List<Service> services = clientModel.getAdminStub().getAllServices();
+            List<Service> services = serviceDao.getAllServices();
             view.loadServices(services);
-        } catch (RemoteException e) {
-            JOptionPane.showMessageDialog(view, "Error loading services: " + e.getMessage());
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(view,
+            "Error loading services: " + e.getMessage(),
+                    "Load Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
     private void searchServices() {
-        String query = view.getSearchField().getText().trim();
+        String query = view.getSearchField().getText().trim().toLowerCase();
 
         try {
-            List<Service> results;
-            if (query.isEmpty()) {
-                results = clientModel.getAdminStub().getAllServices();
-            } else {
-                results = clientModel.getAdminStub().searchServices(query);
-            }
+            // Fetch every service (with count & duration) and then filter by name
+            List<Service> results = serviceDao.getAllServices().stream()
+                    .filter(s -> query.isEmpty()
+                            || s.getServiceName().toLowerCase().contains(query))
+                    .collect(Collectors.toList());
 
             if (results.isEmpty()) {
                 JOptionPane.showMessageDialog(view,
@@ -86,9 +105,10 @@ public class AdminServicesController {
                         "Search Results",
                         JOptionPane.INFORMATION_MESSAGE);
             }
+
             view.loadServices(results);
 
-        } catch (RemoteException e) {
+        } catch (SQLException e) {
             JOptionPane.showMessageDialog(view,
                     "Search failed: " + e.getMessage(),
                     "Error",
@@ -100,41 +120,37 @@ public class AdminServicesController {
         int sortOption = view.getSortComboBox().getSelectedIndex();
 
         try {
-            List<Service> services = clientModel.getAdminStub().getAllServices();
+            // Always grab the full list (with count & duration) before sorting
+            List<Service> services = serviceDao.getAllServices();
 
-            // Sort based on selected option
             switch (sortOption) {
                 case 0: // Service ID Ascending
                     services.sort(Comparator.comparingInt(Service::getServiceID));
                     break;
-
                 case 1: // Service ID Descending
                     services.sort(Comparator.comparingInt(Service::getServiceID).reversed());
                     break;
-
                 case 2: // Name Ascending
-                    services.sort(Comparator.comparing(Service::getServiceName, String.CASE_INSENSITIVE_ORDER));
+                    services.sort(Comparator.comparing(Service::getServiceName,
+                            String.CASE_INSENSITIVE_ORDER));
                     break;
-
                 case 3: // Name Descending
-                    services.sort(Comparator.comparing(Service::getServiceName, String.CASE_INSENSITIVE_ORDER).reversed());
+                    services.sort(Comparator.comparing(Service::getServiceName,
+                            String.CASE_INSENSITIVE_ORDER).reversed());
                     break;
-
                 case 4: // Category Ascending
-                    services.sort(Comparator.comparing(Service::getCategoryName, String.CASE_INSENSITIVE_ORDER));
+                    services.sort(Comparator.comparing(Service::getCategoryName,
+                            String.CASE_INSENSITIVE_ORDER));
                     break;
-
                 case 5: // Category Descending
-                    services.sort(Comparator.comparing(Service::getCategoryName, String.CASE_INSENSITIVE_ORDER).reversed());
+                    services.sort(Comparator.comparing(Service::getCategoryName,
+                            String.CASE_INSENSITIVE_ORDER).reversed());
                     break;
-
                 default:
                     break;
             }
-
             view.loadServices(services);
-
-        } catch (RemoteException e) {
+        } catch (SQLException e) {
             JOptionPane.showMessageDialog(view,
                     "Error sorting services: " + e.getMessage(),
                     "Sort Error",
@@ -144,5 +160,10 @@ public class AdminServicesController {
 
     private void showCreateServiceDialog() {
         new AdminCreateServiceController(clientModel, this::loadServices);
+    }
+
+    public void openServiceAction(int serviceId) {
+        view.dispose();
+        new AdminServicesActionController(clientModel, serverIP, serviceId);
     }
 }

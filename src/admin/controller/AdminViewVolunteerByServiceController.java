@@ -5,23 +5,26 @@ import admin.model.Volunteers;
 import admin.view.AdminViewVolunteerView;
 import connection.ClientModel;
 
+import javax.swing.*;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
 public class AdminViewVolunteerByServiceController {
-    private final AdminViewVolunteerView view;
-    private final List<Volunteers> masterList;
+    private AdminViewVolunteerView view;
+    private List<Volunteers> masterList;
     private List<Volunteers> workingList;
     private final int serviceId;
     private final ClientModel clientModel;
     private final String serverIP;
 
-    public AdminViewVolunteerByServiceController(ClientModel clientModel, String serverIP, int serviceId) {
+    public AdminViewVolunteerByServiceController(ClientModel clientModel,
+                                                 String serverIP,
+                                                 int serviceId) {
         this.clientModel = clientModel;
-        this.serverIP = serverIP;
-        this.serviceId = serviceId;
+        this.serverIP     = serverIP;
+        this.serviceId    = serviceId;
 
         clientModel.connectToServer(serverIP);
 
@@ -32,7 +35,20 @@ public class AdminViewVolunteerByServiceController {
             ex.printStackTrace();
             tmp = new ArrayList<>();
         }
-        this.masterList = tmp;
+
+        if (tmp.isEmpty()) {
+            JOptionPane.showMessageDialog(
+                    null,
+                    "There are no registered volunteers for this service.",
+                    "No Volunteers",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+            // return to services list
+            new AdminServicesController(clientModel, serverIP);
+            return;
+        }
+
+        this.masterList  = tmp;
         this.workingList = new ArrayList<>(masterList);
 
         this.view = new AdminViewVolunteerView(this);

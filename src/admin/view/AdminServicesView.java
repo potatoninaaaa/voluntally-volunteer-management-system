@@ -10,14 +10,13 @@ import javax.swing.table.TableCellRenderer;
 import javax.swing.table.TableColumn;
 import java.awt.*;
 import java.util.List;
-import java.sql.Date;
 import javax.swing.border.BevelBorder;
 
 public class AdminServicesView extends JFrame {
     private JTable servicesTable;
     private DefaultTableModel tableModel;
     private JTextField searchField;
-    private JButton searchBtn, createServiceBtn, createCategoryBtn;
+    private JButton searchBtn, createServiceBtn, createCategoryBtn, logoutBtn;
     private JComboBox<String> sortComboBox;
     private JButton servicesButton, volunteersButton, coordinatorsButton, categoryButton, reportButton;
 
@@ -42,7 +41,7 @@ public class AdminServicesView extends JFrame {
                 "<html><span style='color:white;'>Volun</span><span style='color:#FFCB05;'>Tally</span></html>");
         titleLabel.setFont(new Font("SansSerif", Font.BOLD, 28));
 
-        JLabel subtitleLabel = new JLabel("Admin - Services");
+        JLabel subtitleLabel = new JLabel("Admin");
         subtitleLabel.setFont(new Font("SansSerif", Font.ITALIC, 14));
         subtitleLabel.setForeground(Color.WHITE);
         subtitleLabel.setBorder(BorderFactory.createEmptyBorder(0, 5, 0, 0));
@@ -74,7 +73,7 @@ public class AdminServicesView extends JFrame {
         actionPanel.setBackground(new Color(245, 247, 242));
         actionPanel.setBorder(BorderFactory.createEmptyBorder(20, 40, 20, 40));
 
-        JLabel sortLabel = new JLabel("Listed Services:   Sort by:");
+        JLabel sortLabel = new JLabel("Sort by:");
         sortLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
 
         String[] sortOptions = {
@@ -126,10 +125,18 @@ public class AdminServicesView extends JFrame {
         createCategoryBtn.setFocusPainted(false);
         createCategoryBtn.setBorder(BorderFactory.createEmptyBorder(8, 18, 8, 18));
 
+        logoutBtn = new JButton("Logout");
+        logoutBtn.setBackground(new Color(192, 57, 43));
+        logoutBtn.setForeground(Color.WHITE);
+        logoutBtn.setFont(new Font("SansSerif", Font.BOLD, 15));
+        logoutBtn.setFocusPainted(false);
+        logoutBtn.setBorder(BorderFactory.createEmptyBorder(8, 18, 8, 18));
+
         rightPanel.add(searchField);
         rightPanel.add(searchBtn);
         rightPanel.add(createServiceBtn);
         rightPanel.add(createCategoryBtn);
+        rightPanel.add(logoutBtn);
 
         actionPanel.add(leftPanel, BorderLayout.WEST);
         actionPanel.add(rightPanel, BorderLayout.EAST);
@@ -139,7 +146,7 @@ public class AdminServicesView extends JFrame {
         tableModel = new DefaultTableModel(columns, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
-                return column == 5; // Only Action column is editable for button
+                return column == 5;
             }
         };
         servicesTable = new JTable(tableModel) {
@@ -167,8 +174,7 @@ public class AdminServicesView extends JFrame {
         servicesTable.getTableHeader().setBorder(null);
         servicesTable.setSelectionBackground(new Color(255, 255, 210));
         servicesTable.setShowGrid(false);
-        // Custom header renderer for solid green background and centered bold white
-        // text
+
         class HeaderRenderer extends DefaultTableCellRenderer {
             public HeaderRenderer() {
                 setOpaque(true);
@@ -199,7 +205,7 @@ public class AdminServicesView extends JFrame {
         // Action column button style
         TableColumn actionCol = servicesTable.getColumnModel().getColumn(5);
         actionCol.setCellRenderer(new ManageButtonRenderer());
-        actionCol.setCellEditor(new ManageButtonEditor(new JCheckBox()));
+        actionCol.setCellEditor(new ManageButtonEditor(this, controller));
         actionCol.setPreferredWidth(120);
 
         JScrollPane scrollPane = new JScrollPane(servicesTable);
@@ -283,6 +289,7 @@ public class AdminServicesView extends JFrame {
     public JButton getReportButton() {
         return reportButton;
     }
+    public JButton getLogoutBtn() {return logoutBtn;}
 
     // ButtonRenderer for 'Manage' button
     class ManageButtonRenderer extends JButton implements TableCellRenderer {
@@ -313,11 +320,13 @@ public class AdminServicesView extends JFrame {
 
     // ButtonEditor for 'Manage' button
     class ManageButtonEditor extends DefaultCellEditor {
-        private JButton button;
-        private Service currentService;
+        private final JButton button;
+        private final AdminServicesController controller;
+        private int serviceId;
 
-        public ManageButtonEditor(JCheckBox checkBox) {
-            super(checkBox);
+        public ManageButtonEditor(AdminServicesView parent, AdminServicesController controller) {
+            super(new JCheckBox());
+            this.controller = controller;
             button = new JButton("Manage");
             button.setBackground(new Color(63, 94, 56));
             button.setForeground(Color.WHITE);
@@ -325,27 +334,22 @@ public class AdminServicesView extends JFrame {
             button.setBorder(BorderFactory.createBevelBorder(BevelBorder.RAISED));
             button.setFocusPainted(false);
             button.setContentAreaFilled(true);
-            button.setVisible(true);
+
+            // when clicked, tell controller to open action UI
             button.addActionListener(e -> {
-                JOptionPane.showMessageDialog(button,
-                        "Manage clicked for Service ID: " + currentService.getServiceID());
-                if (currentService != null) {
-                    new AdminServicesActionView().setVisible(true);
-                }
                 fireEditingStopped();
+                controller.openServiceAction(serviceId);
             });
         }
 
+        @Override
         public Component getTableCellEditorComponent(JTable table, Object value,
-                boolean isSelected, int row, int column) {
-            int modelRow = table.convertRowIndexToModel(row);
-            int serviceID = (int) table.getModel().getValueAt(modelRow, 0);
-            String serviceName = (String) table.getModel().getValueAt(modelRow, 1);
-            currentService = new Service(serviceID, serviceName, null, 0, 0, null, null, null, null, null, null, 0,
-                    null);
+                                                     boolean isSelected, int row, int column) {
+            serviceId = (int) table.getModel().getValueAt(table.convertRowIndexToModel(row), 0);
             return button;
         }
 
+        @Override
         public Object getCellEditorValue() {
             return "Manage";
         }
