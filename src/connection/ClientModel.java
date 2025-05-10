@@ -20,6 +20,9 @@ public class ClientModel {
 
     public boolean connectToServer(String ip) {
         try{
+            // Update database connection with new IP
+            MySQLConnection.setServerIP(ip);
+            
             Registry registry = LocateRegistry.getRegistry(ip, 1099);
             volunteerLogin = (VolunteerLogin) registry.lookup("volunteerLogin");
             volunteers = (Volunteers) registry.lookup("volunteers");
@@ -27,7 +30,7 @@ public class ClientModel {
             admin = (Admin) registry.lookup("admin");
             coordinatorLogin = (CoordinatorLogin) registry.lookup("coordinatorLogin");
             coordinator = (Coordinator) registry.lookup("coordinator");
-            System.out.println("Server successfully connected." + ip);
+            System.out.println("Server successfully connected to " + ip);
             return true;
         } catch (Exception e) {
             e.printStackTrace();

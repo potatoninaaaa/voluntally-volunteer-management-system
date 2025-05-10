@@ -6,7 +6,11 @@ import java.sql.DriverManager;
 public class MySQLConnection {
     private static final String USER = "root";
     private static final String PASSWORD = "";
-    private static final String URL = "jdbc:mysql://localhost:3306/voluntally";
+    private static String URL = "jdbc:mysql://localhost:3306/voluntally";
+    
+    public static void setServerIP(String ip) {
+        URL = "jdbc:mysql://" + ip + ":3306/voluntally";
+    }
     
     public static Connection getConnection() {
         try{
