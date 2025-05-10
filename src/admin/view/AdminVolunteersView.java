@@ -5,6 +5,8 @@ import admin.controller.AdminVolunteersController;
 import javax.swing.*;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.RowFilter;
+import javax.swing.table.TableRowSorter;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -27,6 +29,7 @@ public class AdminVolunteersView extends JFrame {
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
 
+        // Header and navigation buttons code (unchanged)
         JPanel topPanel = new JPanel(new BorderLayout());
         topPanel.setBackground(new Color(63, 94, 56));
         topPanel.setPreferredSize(new Dimension(1100, 70));
@@ -67,6 +70,7 @@ public class AdminVolunteersView extends JFrame {
         topPanel.add(navPanel, BorderLayout.EAST);
         add(topPanel, BorderLayout.NORTH);
 
+        // Action panel with sort and search fields
         JPanel actionPanel = new JPanel(new BorderLayout());
         actionPanel.setBackground(new Color(245, 247, 242));
         actionPanel.setBorder(BorderFactory.createEmptyBorder(20, 40, 20, 40));
@@ -157,6 +161,36 @@ public class AdminVolunteersView extends JFrame {
         add(centerPanel, BorderLayout.CENTER);
 
         setVisible(true);
+
+        // Search functionality (Live filtering)
+        TableRowSorter<DefaultTableModel> sorter = new TableRowSorter<>(tableModel);
+        volunteerTable.setRowSorter(sorter);
+
+        searchField.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            private void update() {
+                String text = searchField.getText().trim();
+                if (text.isEmpty()) {
+                    sorter.setRowFilter(null);
+                } else {
+                    sorter.setRowFilter(RowFilter.regexFilter("(?i)" + text));
+                }
+            }
+
+            @Override
+            public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                update();
+            }
+
+            @Override
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                update();
+            }
+
+            @Override
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+                update();
+            }
+        });
     }
 
     private JButton createNavButton(String text, Color foreground) {
