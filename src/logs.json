@@ -5554,5 +5554,329 @@
     "actor": "Connection",
     "action": "CoordinatorLoginAttempt",
     "details": "email=coordinator05@voluntally.ph"
+  },
+  {
+    "timestamp": "2025-05-10 16:03:07",
+    "actor": "Server",
+    "action": "UIStarted",
+    "details": "Server control panel is visible"
+  },
+  {
+    "timestamp": "2025-05-10 16:03:08",
+    "actor": "Server",
+    "action": "RMI Bound",
+    "details": "IP = 192.168.0.107"
+  },
+  {
+    "timestamp": "2025-05-10 16:03:08",
+    "actor": "Server",
+    "action": "Started",
+    "details": "IP = 192.168.0.107"
+  },
+  {
+    "timestamp": "2025-05-10 16:03:58",
+    "actor": "Connection",
+    "action": "CoordinatorLoginAttempt",
+    "details": "email=coordinator04@voluntally.ph"
+  },
+  {
+    "timestamp": "2025-05-10 16:04:44",
+    "actor": "Connection",
+    "action": "CoordinatorLoginAttempt",
+    "details": "email=coordinator01@voluntally.ph"
+  },
+  {
+    "timestamp": "2025-05-10 16:05:11",
+    "actor": "Connection",
+    "action": "CoordinatorLoginAttempt",
+    "details": "email=coordinator05@voluntally.ph"
+  },
+  {
+    "timestamp": "2025-05-10 16:05:43",
+    "actor": "Admin",
+    "action": "Admin Login Successful",
+    "details": "Admin login successful: admin@voluntally.ph"
+  },
+  {
+    "timestamp": "2025-05-10 16:05:44",
+    "actor": "Admin",
+    "action": "Fetch Services",
+    "details": "Retrieved all services"
+  },
+  {
+    "timestamp": "2025-05-10 16:05:49",
+    "actor": "Admin",
+    "action": "Fetch Services",
+    "details": "Retrieved all services"
+  },
+  {
+    "timestamp": "2025-05-10 16:05:50",
+    "actor": "Admin",
+    "action": "Successful Retrieval Coordinator List",
+    "details": "Retrieved list of coordinators."
+  },
+  {
+    "timestamp": "2025-05-10 16:05:52",
+    "actor": "Admin",
+    "action": "Fetched Categories",
+    "details": "Retrieved all categories"
+  },
+  {
+    "timestamp": "2025-05-10 16:05:56",
+    "actor": "Admin",
+    "action": "Fetched Categories",
+    "details": "Retrieved all categories"
+  },
+  {
+    "timestamp": "2025-05-10 16:05:56",
+    "actor": "Admin",
+    "action": "Fetched Services by Category",
+    "details": "CategoryID=111001"
+  },
+  {
+    "timestamp": "2025-05-10 16:05:57",
+    "actor": "Admin",
+    "action": "Fetched Categories",
+    "details": "Retrieved all categories"
+  },
+  {
+    "timestamp": "2025-05-10 16:05:59",
+    "actor": "Admin",
+    "action": "Successful Retrieval Coordinator List",
+    "details": "Retrieved list of coordinators."
+  },
+  {
+    "timestamp": "2025-05-10 16:06:02",
+    "actor": "Admin",
+    "action": "Successfully Fetched Services By Coordinator",
+    "details": "Fetched services for coordinator ID: 333001"
+  },
+  {
+    "timestamp": "2025-05-10 16:06:21",
+    "actor": "Admin",
+    "action": "Fetch Services",
+    "details": "Retrieved all services"
+  },
+  {
+    "timestamp": "2025-05-10 16:06:40",
+    "actor": "Admin",
+    "action": "Fetched Categories",
+    "details": "Retrieved all categories"
+  },
+  {
+    "timestamp": "2025-05-10 16:06:40",
+    "actor": "Admin",
+    "action": "Successful Retrieval Coordinator List",
+    "details": "Retrieved list of coordinators."
+  },
+  {
+    "timestamp": "2025-05-10 16:06:53",
+    "actor": "Admin",
+    "action": "Fetch Services",
+    "details": "Retrieved all services"
+  },
+  {
+    "timestamp": "2025-05-10 16:07:04",
+    "actor": "Admin",
+    "action": "Fetch Services",
+    "details": "Retrieved all services"
+  },
+  {
+    "timestamp": "2025-05-10 16:35:06",
+    "actor": "Server",
+    "action": "UIStarted",
+    "details": "Server control panel is visible"
+  },
+  {
+    "timestamp": "2025-05-10 16:35:08",
+    "actor": "Server",
+    "action": "RMI Bound",
+    "details": "IP = 192.168.0.107"
+  },
+  {
+    "timestamp": "2025-05-10 16:35:08",
+    "actor": "Server",
+    "action": "Started",
+    "details": "IP = 192.168.0.107"
+  },
+  {
+    "timestamp": "2025-05-10 16:35:19",
+    "actor": "Server",
+    "action": "UIStarted",
+    "details": "Server control panel is visible"
+  },
+  {
+    "timestamp": "2025-05-10 16:35:22",
+    "actor": "Server",
+    "action": "RMI Bound",
+    "details": "IP = 192.168.0.107"
+  },
+  {
+    "timestamp": "2025-05-10 16:35:22",
+    "actor": "Server",
+    "action": "Started",
+    "details": "IP = 192.168.0.107"
+  },
+  {
+    "timestamp": "2025-05-10 16:35:42",
+    "actor": "Admin",
+    "action": "Admin Login Successful",
+    "details": "Admin login successful: admin@voluntally.ph"
+  },
+  {
+    "timestamp": "2025-05-10 16:35:43",
+    "actor": "Admin",
+    "action": "Fetch Services",
+    "details": "Retrieved all services"
+  },
+  {
+    "timestamp": "2025-05-10 16:35:46",
+    "actor": "Admin",
+    "action": "Successful Retrieval Coordinator List",
+    "details": "Retrieved list of coordinators."
+  },
+  {
+    "timestamp": "2025-05-10 16:35:47",
+    "actor": "Admin",
+    "action": "Fetched Categories",
+    "details": "Retrieved all categories"
+  },
+  {
+    "timestamp": "2025-05-10 16:35:49",
+    "actor": "Admin",
+    "action": "Fetched Categories",
+    "details": "Retrieved all categories"
+  },
+  {
+    "timestamp": "2025-05-10 16:35:49",
+    "actor": "Admin",
+    "action": "Successful Retrieval Coordinator List",
+    "details": "Retrieved list of coordinators."
+  },
+  {
+    "timestamp": "2025-05-10 16:35:50",
+    "actor": "Admin",
+    "action": "Fetch Services",
+    "details": "Retrieved all services"
+  },
+  {
+    "timestamp": "2025-05-10 16:36:01",
+    "actor": "Admin",
+    "action": "Fetch Services",
+    "details": "Retrieved all services"
+  },
+  {
+    "timestamp": "2025-05-10 16:36:07",
+    "actor": "Admin",
+    "action": "Fetch Services",
+    "details": "Retrieved all services"
+  },
+  {
+    "timestamp": "2025-05-10 16:36:08",
+    "actor": "Admin",
+    "action": "Successful Retrieval Coordinator List",
+    "details": "Retrieved list of coordinators."
+  },
+  {
+    "timestamp": "2025-05-10 16:36:09",
+    "actor": "Admin",
+    "action": "Fetch Services",
+    "details": "Retrieved all services"
+  },
+  {
+    "timestamp": "2025-05-10 16:36:09",
+    "actor": "Admin",
+    "action": "Fetch Services",
+    "details": "Retrieved all services"
+  },
+  {
+    "timestamp": "2025-05-10 16:36:12",
+    "actor": "Admin",
+    "action": "Successful Retrieval Coordinator List",
+    "details": "Retrieved list of coordinators."
+  },
+  {
+    "timestamp": "2025-05-10 16:36:13",
+    "actor": "Admin",
+    "action": "Fetched Categories",
+    "details": "Retrieved all categories"
+  },
+  {
+    "timestamp": "2025-05-10 16:36:14",
+    "actor": "Admin",
+    "action": "Fetch Services",
+    "details": "Retrieved all services"
+  },
+  {
+    "timestamp": "2025-05-10 16:36:53",
+    "actor": "Admin",
+    "action": "Fetch Services",
+    "details": "Retrieved all services"
+  },
+  {
+    "timestamp": "2025-05-10 16:37:01",
+    "actor": "Admin",
+    "action": "Fetch Services",
+    "details": "Retrieved all services"
+  },
+  {
+    "timestamp": "2025-05-10 16:37:18",
+    "actor": "Admin",
+    "action": "Fetch Services",
+    "details": "Retrieved all services"
+  },
+  {
+    "timestamp": "2025-05-10 16:49:30",
+    "actor": "Admin",
+    "action": "Admin Login Successful",
+    "details": "Admin login successful: admin@voluntally.ph"
+  },
+  {
+    "timestamp": "2025-05-10 16:49:30",
+    "actor": "Admin",
+    "action": "Fetch Services",
+    "details": "Retrieved all services"
+  },
+  {
+    "timestamp": "2025-05-10 16:49:35",
+    "actor": "Admin",
+    "action": "Fetch Services",
+    "details": "Retrieved all services"
+  },
+  {
+    "timestamp": "2025-05-10 16:50:10",
+    "actor": "Admin",
+    "action": "Successful Retrieval Coordinator List",
+    "details": "Retrieved list of coordinators."
+  },
+  {
+    "timestamp": "2025-05-10 16:50:11",
+    "actor": "Admin",
+    "action": "Fetched Categories",
+    "details": "Retrieved all categories"
+  },
+  {
+    "timestamp": "2025-05-10 16:50:12",
+    "actor": "Admin",
+    "action": "Successful Retrieval Coordinator List",
+    "details": "Retrieved list of coordinators."
+  },
+  {
+    "timestamp": "2025-05-10 16:50:13",
+    "actor": "Admin",
+    "action": "Fetch Services",
+    "details": "Retrieved all services"
+  },
+  {
+    "timestamp": "2025-05-10 16:52:34",
+    "actor": "Admin",
+    "action": "Admin Login Successful",
+    "details": "Admin login successful: admin@voluntally.ph"
+  },
+  {
+    "timestamp": "2025-05-10 16:52:34",
+    "actor": "Admin",
+    "action": "Fetch Services",
+    "details": "Retrieved all services"
   }
 ]

@@ -23,10 +23,10 @@ public class AdminEditServiceController {
 
     public AdminEditServiceController(ClientModel clientModel, String serverIP, int serviceId) {
         this.clientModel = clientModel;
-        this.serverIP    = serverIP;
-        this.serviceId   = serviceId;
-        this.view        = new AdminEditServiceView();
-        this.serviceDao  = new ServiceImpl();
+        this.serverIP = serverIP;
+        this.serviceId = serviceId;
+        this.view = new AdminEditServiceView();
+        this.serviceDao = new ServiceImpl();
 
         try {
             // 1) load master list of all beneficiaries
@@ -69,7 +69,7 @@ public class AdminEditServiceController {
     private void populateStatusCombo() {
         JComboBox<String> combo = view.getStatusCombo();
         combo.removeAllItems();
-        for (String s : List.of("Pending","Active","Completed","Cancelled")) {
+        for (String s : List.of("Pending", "Active", "Completed", "Cancelled")) {
             combo.addItem(s);
         }
     }
@@ -87,15 +87,15 @@ public class AdminEditServiceController {
 
             // 2) fill basic fields
             view.getServiceIdField().setText("" + svc.getServiceID());
-            view.getNameField()    .setText(svc.getServiceName());
+            view.getNameField().setText(svc.getServiceName());
             view.getLocationField().setText(svc.getLocation());
             view.getStartDateField().setText(svc.getStartDate().toString());
             view.getStartTimeField().setText(svc.getStartTime().toLocalDateTime().toLocalTime().toString());
-            view.getEndDateField()  .setText(svc.getEndDate()  .toString());
-            view.getEndTimeField()  .setText(svc.getEndTime().toLocalDateTime().toLocalTime().toString());
+            view.getEndDateField().setText(svc.getEndDate().toString());
+            view.getEndTimeField().setText(svc.getEndTime().toLocalDateTime().toLocalTime().toString());
 
             // 3) select combos
-            selectComboItem(view.getCategoryCombo(),    svc.getCategoryID());
+            selectComboItem(view.getCategoryCombo(), svc.getCategoryID());
             selectComboItem(view.getCoordinatorCombo(), svc.getCoordinatorID());
             view.getStatusCombo().setSelectedItem(svc.getServiceStatus());
 
@@ -135,26 +135,27 @@ public class AdminEditServiceController {
         // – button: pick which dropdown to remove
         view.getRemoveBeneficiaryBtn().addActionListener(e -> {
             List<JComboBox<String>> fields = view.beneficiaryFields;
-            if (fields.isEmpty()) return;
+            if (fields.isEmpty())
+                return;
 
             String[] opts = fields.stream()
-                    .map(cb -> (String)cb.getSelectedItem())
+                    .map(cb -> (String) cb.getSelectedItem())
                     .map(s -> s == null ? "<none>" : s)
                     .toArray(String[]::new);
 
-            String toRemove = (String)JOptionPane.showInputDialog(
+            String toRemove = (String) JOptionPane.showInputDialog(
                     view,
                     "Which beneficiary do you want to remove?",
                     "Remove Beneficiary",
                     JOptionPane.PLAIN_MESSAGE,
                     null,
                     opts,
-                    opts[0]
-            );
-            if (toRemove == null) return;
+                    opts[0]);
+            if (toRemove == null)
+                return;
 
             for (int i = 0; i < fields.size(); i++) {
-                String sel = (String)fields.get(i).getSelectedItem();
+                String sel = (String) fields.get(i).getSelectedItem();
                 if (Objects.equals(sel, toRemove)) {
                     view.beneficiariesPanel.remove(fields.get(i));
                     fields.remove(i);
@@ -168,13 +169,13 @@ public class AdminEditServiceController {
         view.getSaveBtn().addActionListener(e -> onSave());
         view.getCancelBtn().addActionListener(e -> {
             view.dispose();
-            new AdminServicesActionController(clientModel, serverIP, serviceId);
+            new AdminServicesController(clientModel, serverIP);
         });
 
         // nav bar
         view.getServicesButton().addActionListener(e -> {
             view.dispose();
-            new AdminDashboardController(clientModel, serverIP);
+            new AdminServicesController(clientModel, serverIP);
         });
         view.getVolunteersButton().addActionListener(e -> {
             view.dispose();
@@ -202,28 +203,26 @@ public class AdminEditServiceController {
                     || view.getStartDateField().getText().trim().isEmpty()
                     || view.getStartTimeField().getText().trim().isEmpty()
                     || view.getEndDateField().getText().trim().isEmpty()
-                    || view.getEndTimeField().getText().trim().isEmpty())
-            {
+                    || view.getEndTimeField().getText().trim().isEmpty()) {
                 throw new IllegalArgumentException("All text fields must be filled out.");
             }
 
             if (view.getCategoryCombo().getSelectedItem() == null
                     || view.getCoordinatorCombo().getSelectedItem() == null
-                    || view.getStatusCombo().getSelectedItem() == null)
-            {
+                    || view.getStatusCombo().getSelectedItem() == null) {
                 throw new IllegalArgumentException("Category, Coordinator & Status must be selected.");
             }
 
             // 2) normalize times
             String rawStart = view.getStartTimeField().getText().trim();
-            String rawEnd   = view.getEndTimeField().getText().trim();
+            String rawEnd = view.getEndTimeField().getText().trim();
             String startTime = rawStart.matches("\\d{2}:\\d{2}") ? rawStart + ":00" : rawStart;
-            String endTime   = rawEnd  .matches("\\d{2}:\\d{2}") ? rawEnd   + ":00" : rawEnd;
+            String endTime = rawEnd.matches("\\d{2}:\\d{2}") ? rawEnd + ":00" : rawEnd;
 
             // 3) parse combos
-            int catId   = Integer.parseInt(((String)view.getCategoryCombo().getSelectedItem()).split(" – ")[0]);
-            int coordId = Integer.parseInt(((String)view.getCoordinatorCombo().getSelectedItem()).split(" – ")[0]);
-            String status = (String)view.getStatusCombo().getSelectedItem();
+            int catId = Integer.parseInt(((String) view.getCategoryCombo().getSelectedItem()).split(" – ")[0]);
+            int coordId = Integer.parseInt(((String) view.getCoordinatorCombo().getSelectedItem()).split(" – ")[0]);
+            String status = (String) view.getStatusCombo().getSelectedItem();
 
             // 4) update service record
             serviceDao.updateService(
@@ -235,12 +234,11 @@ public class AdminEditServiceController {
                     startTime,
                     view.getEndDateField().getText().trim(),
                     endTime,
-                    status
-            );
+                    status);
 
             // 5) collect chosen beneficiaries
             List<String> chosen = view.beneficiaryFields.stream()
-                    .map(cb -> (String)cb.getSelectedItem())
+                    .map(cb -> (String) cb.getSelectedItem())
                     .filter(Objects::nonNull)
                     .filter(s -> !s.isBlank())
                     .toList();
@@ -257,7 +255,7 @@ public class AdminEditServiceController {
                     "Saved", JOptionPane.INFORMATION_MESSAGE);
 
             view.dispose();
-            new AdminDashboardController(clientModel, serverIP);
+            new AdminServicesController(clientModel, serverIP);
 
         } catch (IllegalArgumentException ex) {
             JOptionPane.showMessageDialog(view,

@@ -20,9 +20,9 @@ public class Service implements Serializable {
     private String serviceDuration;
 
     public Service(int serviceID, String serviceName, String categoryName,
-                   int categoryID, int coordinatorID, String location,
-                   Date startDate, Timestamp startTime, Date endDate,
-                   Timestamp endTime, String serviceStatus) {
+            int categoryID, int coordinatorID, String location,
+            Date startDate, Timestamp startTime, Date endDate,
+            Timestamp endTime, String serviceStatus, int volunteerCount, String serviceDuration) {
         this.serviceID = serviceID;
         this.serviceName = serviceName;
         this.categoryName = categoryName;
@@ -34,24 +34,68 @@ public class Service implements Serializable {
         this.endDate = endDate;
         this.endTime = endTime;
         this.serviceStatus = serviceStatus;
+        this.volunteerCount = volunteerCount;
+        this.serviceDuration = serviceDuration;
     }
 
     // Getters
-    public int getServiceID() { return serviceID; }
-    public String getServiceName() { return serviceName; }
-    public String getCategoryName() { return categoryName; }
-    public int getCategoryID() { return categoryID; }
-    public int getCoordinatorID() { return coordinatorID; }
-    public String getLocation() { return location; }
-    public Date getStartDate() { return startDate; }
-    public Timestamp getStartTime() { return startTime; }
-    public Date getEndDate() { return endDate; }
-    public Timestamp getEndTime() { return endTime; }
-    public String getServiceStatus() { return serviceStatus; }
+    public int getServiceID() {
+        return serviceID;
+    }
 
-    public int getVolunteerCount() { return volunteerCount; }
-    public void setVolunteerCount(int volunteerCount) { this.volunteerCount = volunteerCount; }
+    public String getServiceName() {
+        return serviceName;
+    }
 
-    public String getServiceDuration() { return serviceDuration; }
-    public void setServiceDuration(String serviceDuration) { this.serviceDuration = serviceDuration; }
+    public String getCategoryName() {
+        return categoryName;
+    }
+
+    public int getCategoryID() {
+        return categoryID;
+    }
+
+    public int getCoordinatorID() {
+        return coordinatorID;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public Date getStartDate() {
+        return startDate;
+    }
+
+    public Timestamp getStartTime() {
+        return startTime;
+    }
+
+    public Date getEndDate() {
+        return endDate;
+    }
+
+    public Timestamp getEndTime() {
+        return endTime;
+    }
+
+    public String getServiceStatus() {
+        return serviceStatus;
+    }
+
+    public int getVolunteerCount() {
+        return volunteerCount;
+    }
+
+    public void setVolunteerCount(int volunteerCount) {
+        this.volunteerCount = volunteerCount;
+    }
+
+    public String getServiceDuration() {
+        return serviceDuration;
+    }
+
+    public void setServiceDuration(String serviceDuration) {
+        this.serviceDuration = serviceDuration;
+    }
 }

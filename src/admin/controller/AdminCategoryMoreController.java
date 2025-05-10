@@ -60,7 +60,7 @@ public class AdminCategoryMoreController {
     private void initListeners() {
         view.getServicesButton().addActionListener(e -> {
             view.dispose();
-            new AdminDashboardController(clientModel, serverIP);
+            new AdminServicesController(clientModel, serverIP);
         });
         view.getVolunteersButton().addActionListener(e -> {
             view.dispose();

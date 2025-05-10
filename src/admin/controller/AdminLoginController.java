@@ -40,14 +40,13 @@ public class AdminLoginController {
                             + "<b style='color: red; font-size: 14px;'>ADMIN PORTAL RESTRICTION</b><br><br>"
                             + "You are attempting to access the Admin Portal with:<br>"
                             + "<b>" + email + "</b><br><br>"
-                            + "This system is strictly for <b>ADMINISTRATORS ONLY</b>.<br><br>" );
+                            + "This system is strictly for <b>ADMINISTRATORS ONLY</b>.<br><br>");
 
                     JOptionPane.showMessageDialog(
                             adminLoginView,
                             message,
                             "Unauthorized Access Attempt",
-                            JOptionPane.WARNING_MESSAGE
-                    );
+                            JOptionPane.WARNING_MESSAGE);
                     return;
                 }
 
@@ -59,12 +58,14 @@ public class AdminLoginController {
                 try {
                     if (adminLogin.login(email, password)) {
                         adminLoginView.dispose();
-                        new AdminDashboardController(clientModel, serverIP);
+                        new AdminServicesController(clientModel, serverIP);
                     } else {
-                        JOptionPane.showMessageDialog(adminLoginView, "Invalid credentials!", "Login Failed", JOptionPane.ERROR_MESSAGE);
+                        JOptionPane.showMessageDialog(adminLoginView, "Invalid credentials!", "Login Failed",
+                                JOptionPane.ERROR_MESSAGE);
                     }
                 } catch (Exception ex) {
-                    JOptionPane.showMessageDialog(adminLoginView, "Error connecting to server:\n" + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+                    JOptionPane.showMessageDialog(adminLoginView, "Error connecting to server:\n" + ex.getMessage(),
+                            "Error", JOptionPane.ERROR_MESSAGE);
                     ex.printStackTrace();
                 }
             }

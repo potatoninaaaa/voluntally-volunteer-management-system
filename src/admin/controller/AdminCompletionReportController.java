@@ -21,8 +21,8 @@ public class AdminCompletionReportController {
 
     public AdminCompletionReportController(ClientModel clientModel, String serverIP) {
         this.clientModel = clientModel;
-        this.serverIP    = serverIP;
-        this.view        = new AdminCompletionReportView();
+        this.serverIP = serverIP;
+        this.view = new AdminCompletionReportView();
 
         sorter = new TableRowSorter<>(view.getModel());
         view.getTable().setRowSorter(sorter);
@@ -33,9 +33,8 @@ public class AdminCompletionReportController {
 
     private void loadReports() {
         try {
-            List<CompletionReport> reps =
-                    clientModel.getAdminStub().getCompletionReports();
-            List<Object[]> rows = reps.stream().map(r -> new Object[]{
+            List<CompletionReport> reps = clientModel.getAdminStub().getCompletionReports();
+            List<Object[]> rows = reps.stream().map(r -> new Object[] {
                     r.getReportID(),
                     r.getServiceName(),
                     r.getCoordinatorName(),
@@ -48,15 +47,14 @@ public class AdminCompletionReportController {
         } catch (RemoteException e) {
             JOptionPane.showMessageDialog(
                     view, "Error loading reports:\n" + e.getMessage(),
-                    "Error", JOptionPane.ERROR_MESSAGE
-            );
+                    "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
     private void initListeners() {
         view.getServicesButton().addActionListener(e -> {
             view.dispose();
-            new AdminDashboardController(clientModel, serverIP);
+            new AdminServicesController(clientModel, serverIP);
         });
         view.getVolunteersButton().addActionListener(e -> {
             view.dispose();
@@ -81,12 +79,20 @@ public class AdminCompletionReportController {
                 sorter.setRowFilter(
                         txt.trim().isEmpty()
                                 ? null
-                                : RowFilter.regexFilter("(?i)" + txt)
-                );
+                                : RowFilter.regexFilter("(?i)" + txt));
             }
-            public void insertUpdate(DocumentEvent e) { update(); }
-            public void removeUpdate(DocumentEvent e) { update(); }
-            public void changedUpdate(DocumentEvent e) { update(); }
+
+            public void insertUpdate(DocumentEvent e) {
+                update();
+            }
+
+            public void removeUpdate(DocumentEvent e) {
+                update();
+            }
+
+            public void changedUpdate(DocumentEvent e) {
+                update();
+            }
         });
     }
 }

@@ -32,7 +32,7 @@ public class AdminViewVolunteerByServiceController {
             ex.printStackTrace();
             tmp = new ArrayList<>();
         }
-        this.masterList  = tmp;
+        this.masterList = tmp;
         this.workingList = new ArrayList<>(masterList);
 
         this.view = new AdminViewVolunteerView(this);
@@ -50,7 +50,7 @@ public class AdminViewVolunteerByServiceController {
         view.getSortByComboBox().addActionListener(e -> applySort());
         view.getServicesButton().addActionListener(e -> {
             view.dispose();
-            new AdminDashboardController(clientModel, serverIP);
+            new AdminServicesController(clientModel, serverIP);
         });
         view.getCoordinatorsButton().addActionListener(e -> {
             view.dispose();
@@ -73,14 +73,12 @@ public class AdminViewVolunteerByServiceController {
         } else {
             String regex = "(?i).*" + text + ".*";
             workingList = masterList.stream()
-                    .filter(v ->
-                            String.valueOf(v.getVolunteerID()).matches(regex) ||
-                                    v.getVolunteerName().matches(regex)    ||
-                                    v.getContactInfo().matches(regex)     ||
-                                    String.valueOf(v.getAge()).matches(regex) ||
-                                    v.getGender().matches(regex)          ||
-                                    v.getAddress().matches(regex)
-                    )
+                    .filter(v -> String.valueOf(v.getVolunteerID()).matches(regex) ||
+                            v.getVolunteerName().matches(regex) ||
+                            v.getContactInfo().matches(regex) ||
+                            String.valueOf(v.getAge()).matches(regex) ||
+                            v.getGender().matches(regex) ||
+                            v.getAddress().matches(regex))
                     .toList();
         }
         view.loadVolunteers(workingList);
@@ -93,14 +91,12 @@ public class AdminViewVolunteerByServiceController {
         switch (criterion) {
             case "First Name" -> cmp = Comparator.comparing(
                     v -> getNamePart(v.getVolunteerName(), 0),
-                    String.CASE_INSENSITIVE_ORDER
-            );
-            case "Last Name"  -> cmp = Comparator.comparing(
+                    String.CASE_INSENSITIVE_ORDER);
+            case "Last Name" -> cmp = Comparator.comparing(
                     v -> getNamePart(v.getVolunteerName(),
                             v.getVolunteerName().trim().split("\\s+").length - 1),
-                    String.CASE_INSENSITIVE_ORDER
-            );
-            default /*Volunteer ID*/ -> cmp = Comparator.comparingInt(Volunteers::getVolunteerID);
+                    String.CASE_INSENSITIVE_ORDER);
+            default /* Volunteer ID */ -> cmp = Comparator.comparingInt(Volunteers::getVolunteerID);
         }
 
         workingList.sort(cmp);

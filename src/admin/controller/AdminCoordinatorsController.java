@@ -189,7 +189,7 @@ public class AdminCoordinatorsController {
     private void setupNavigationButtons() {
         adminCoordinatorsView.getServicesButton().addActionListener(e -> {
             adminCoordinatorsView.dispose();
-            new AdminDashboardController(clientModel, serverIP);
+            new AdminServicesController(clientModel, serverIP);
         });
 
         adminCoordinatorsView.getCoordinatorsButton().addActionListener(e -> {

@@ -11,6 +11,7 @@ import javax.swing.table.TableColumn;
 import java.awt.*;
 import java.util.List;
 import java.sql.Date;
+import javax.swing.border.BevelBorder;
 
 public class AdminServicesView extends JFrame {
     private JTable servicesTable;
@@ -134,22 +135,21 @@ public class AdminServicesView extends JFrame {
         actionPanel.add(rightPanel, BorderLayout.EAST);
 
         // Table setup (enforce colored, modern style)
-        String[] columns = { "Service ID", "Service Name", "Category", "Location", "Start Date", "End Date", "Status",
-                "Action" };
+        String[] columns = { "Service ID", "Service Name", "Volunteers", "Service Duration", "Status", "Action" };
         tableModel = new DefaultTableModel(columns, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
-                return column == 7; // Only Action column is editable for button
+                return column == 5; // Only Action column is editable for button
             }
         };
         servicesTable = new JTable(tableModel) {
             @Override
             public Component prepareRenderer(TableCellRenderer renderer, int row, int column) {
                 Component c = super.prepareRenderer(renderer, row, column);
-                if (column == 7)
+                if (column == 5)
                     return c; // Let button renderer handle
                 if (!isRowSelected(row)) {
-                    c.setBackground(row % 2 == 0 ? new Color(220, 235, 200) : new Color(245, 247, 242));
+                    c.setBackground(row % 2 == 0 ? new Color(232, 242, 220) : Color.WHITE);
                 } else {
                     c.setBackground(new Color(255, 255, 210));
                 }
@@ -159,21 +159,20 @@ public class AdminServicesView extends JFrame {
                 return c;
             }
         };
-        servicesTable.setRowHeight(40);
+        servicesTable.setRowHeight(32);
         servicesTable.setFont(new Font("SansSerif", Font.PLAIN, 15));
         servicesTable.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 16));
-        servicesTable.getTableHeader().setBackground(new Color(142, 180, 120));
+        servicesTable.getTableHeader().setBackground(new Color(63, 94, 56));
         servicesTable.getTableHeader().setForeground(Color.WHITE);
         servicesTable.getTableHeader().setBorder(null);
         servicesTable.setSelectionBackground(new Color(255, 255, 210));
-        servicesTable.setGridColor(Color.WHITE);
-        servicesTable.setShowGrid(true);
+        servicesTable.setShowGrid(false);
         // Custom header renderer for solid green background and centered bold white
         // text
         class HeaderRenderer extends DefaultTableCellRenderer {
             public HeaderRenderer() {
                 setOpaque(true);
-                setBackground(new Color(142, 180, 120));
+                setBackground(new Color(63, 94, 56));
                 setForeground(Color.WHITE);
                 setFont(new Font("SansSerif", Font.BOLD, 16));
                 setHorizontalAlignment(CENTER);
@@ -181,9 +180,9 @@ public class AdminServicesView extends JFrame {
 
             @Override
             public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected,
-                                                           boolean hasFocus, int row, int column) {
+                    boolean hasFocus, int row, int column) {
                 super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
-                setBackground(new Color(142, 180, 120));
+                setBackground(new Color(63, 94, 56));
                 setForeground(Color.WHITE);
                 setFont(new Font("SansSerif", Font.BOLD, 16));
                 setHorizontalAlignment(CENTER);
@@ -193,14 +192,14 @@ public class AdminServicesView extends JFrame {
         for (int i = 0; i < servicesTable.getColumnCount(); i++) {
             servicesTable.getColumnModel().getColumn(i).setHeaderRenderer(new HeaderRenderer());
         }
-        servicesTable.setShowHorizontalLines(true);
+        servicesTable.setShowHorizontalLines(false);
         servicesTable.setShowVerticalLines(false);
         servicesTable.setIntercellSpacing(new Dimension(0, 0));
         ((JComponent) servicesTable.getDefaultRenderer(Object.class)).setOpaque(true);
         // Action column button style
-        TableColumn actionCol = servicesTable.getColumnModel().getColumn(7);
-        actionCol.setCellRenderer(new ButtonRenderer());
-        actionCol.setCellEditor(new ButtonEditor(new JCheckBox()));
+        TableColumn actionCol = servicesTable.getColumnModel().getColumn(5);
+        actionCol.setCellRenderer(new ManageButtonRenderer());
+        actionCol.setCellEditor(new ManageButtonEditor(new JCheckBox()));
         actionCol.setPreferredWidth(120);
 
         JScrollPane scrollPane = new JScrollPane(servicesTable);
@@ -239,12 +238,10 @@ public class AdminServicesView extends JFrame {
             Object[] row = {
                     service.getServiceID(),
                     service.getServiceName(),
-                    service.getCategoryName(),
-                    service.getLocation(),
-                    service.getStartDate(),
-                    service.getEndDate(),
+                    service.getVolunteerCount(),
+                    service.getServiceDuration(),
                     service.getServiceStatus(),
-                    "View Details"
+                    "Manage"
             };
             tableModel.addRow(row);
         }
@@ -288,44 +285,50 @@ public class AdminServicesView extends JFrame {
     }
 
     // ButtonRenderer for 'Manage' button
-    class ButtonRenderer extends JButton implements TableCellRenderer {
-        public ButtonRenderer() {
+    class ManageButtonRenderer extends JButton implements TableCellRenderer {
+        public ManageButtonRenderer() {
             setOpaque(true);
-            setBackground(new Color(255, 203, 5)); // Yellow
-            setForeground(new Color(63, 94, 56)); // Green
-            setFont(new Font("SansSerif", Font.BOLD, 14));
-            setBorder(BorderFactory.createLineBorder(new Color(255, 203, 5), 1, true));
+            setBackground(new Color(63, 94, 56)); // Green like header
+            setForeground(Color.WHITE);
+            setFont(new Font("SansSerif", Font.BOLD, 15));
+            setBorder(BorderFactory.createBevelBorder(BevelBorder.RAISED)); // 3D effect
             setFocusPainted(false);
+            setContentAreaFilled(true);
+            setVisible(true);
         }
 
         public Component getTableCellRendererComponent(JTable table, Object value,
-                                                       boolean isSelected, boolean hasFocus, int row, int column) {
-            setText("View Details");
-            setBackground(new Color(255, 203, 5));
-            setForeground(new Color(63, 94, 56));
-            setFont(new Font("SansSerif", Font.BOLD, 14));
-            setBorder(BorderFactory.createLineBorder(new Color(255, 203, 5), 1, true));
+                boolean isSelected, boolean hasFocus, int row, int column) {
+            setText("Manage");
+            setBackground(new Color(63, 94, 56));
+            setForeground(Color.WHITE);
+            setFont(new Font("SansSerif", Font.BOLD, 15));
+            setBorder(BorderFactory.createBevelBorder(BevelBorder.RAISED));
             setFocusPainted(false);
+            setContentAreaFilled(true);
+            setVisible(true);
             return this;
         }
     }
 
     // ButtonEditor for 'Manage' button
-    class ButtonEditor extends DefaultCellEditor {
+    class ManageButtonEditor extends DefaultCellEditor {
         private JButton button;
         private Service currentService;
 
-        public ButtonEditor(JCheckBox checkBox) {
+        public ManageButtonEditor(JCheckBox checkBox) {
             super(checkBox);
-            button = new JButton("View Details");
-            button.setBackground(new Color(255, 203, 5));
-            button.setForeground(new Color(63, 94, 56));
-            button.setFont(new Font("SansSerif", Font.BOLD, 14));
-            button.setBorder(BorderFactory.createLineBorder(new Color(255, 203, 5), 1, true));
+            button = new JButton("Manage");
+            button.setBackground(new Color(63, 94, 56));
+            button.setForeground(Color.WHITE);
+            button.setFont(new Font("SansSerif", Font.BOLD, 15));
+            button.setBorder(BorderFactory.createBevelBorder(BevelBorder.RAISED));
             button.setFocusPainted(false);
+            button.setContentAreaFilled(true);
+            button.setVisible(true);
             button.addActionListener(e -> {
                 JOptionPane.showMessageDialog(button,
-                        "View Details clicked for Service ID: " + currentService.getServiceID());
+                        "Manage clicked for Service ID: " + currentService.getServiceID());
                 if (currentService != null) {
                     new AdminServicesActionView().setVisible(true);
                 }
@@ -334,44 +337,17 @@ public class AdminServicesView extends JFrame {
         }
 
         public Component getTableCellEditorComponent(JTable table, Object value,
-                                                     boolean isSelected, int row, int column) {
+                boolean isSelected, int row, int column) {
             int modelRow = table.convertRowIndexToModel(row);
             int serviceID = (int) table.getModel().getValueAt(modelRow, 0);
             String serviceName = (String) table.getModel().getValueAt(modelRow, 1);
-            String categoryName = (String) table.getModel().getValueAt(modelRow, 2);
-            String location = (String) table.getModel().getValueAt(modelRow, 3);
-            Object startDateObj = table.getModel().getValueAt(modelRow, 4);
-            Object endDateObj = table.getModel().getValueAt(modelRow, 5);
-            String serviceStatus = (String) table.getModel().getValueAt(modelRow, 6);
-            Date startDate = null;
-            Date endDate = null;
-            try {
-                if (startDateObj != null && !startDateObj.toString().isEmpty()) {
-                    startDate = Date.valueOf(startDateObj.toString());
-                }
-                if (endDateObj != null && !endDateObj.toString().isEmpty()) {
-                    endDate = Date.valueOf(endDateObj.toString());
-                }
-            } catch (Exception ex) {
-                // Ignore parse errors, keep as null
-            }
-            currentService = new Service(
-                    serviceID,
-                    serviceName,
-                    categoryName,
-                    0, // categoryID
-                    0, // coordinatorID
-                    location,
-                    startDate,
-                    null, // startTime
-                    endDate,
-                    null, // endTime
-                    serviceStatus);
+            currentService = new Service(serviceID, serviceName, null, 0, 0, null, null, null, null, null, null, 0,
+                    null);
             return button;
         }
 
         public Object getCellEditorValue() {
-            return "View Details";
+            return "Manage";
         }
     }
 }

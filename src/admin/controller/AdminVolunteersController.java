@@ -10,7 +10,6 @@ import java.rmi.RemoteException;
 import java.util.Comparator;
 import java.util.List;
 
-
 public class AdminVolunteersController {
     private AdminVolunteersView adminVolunteersView;
     private final String serverIP;
@@ -31,7 +30,7 @@ public class AdminVolunteersController {
             List<Volunteers> volunteers = clientModel.getAdminStub().getAllVolunteers();
             adminVolunteersView.clearTable();
             for (Volunteers v : volunteers) {
-                adminVolunteersView.addVolunteerToTable(new Object[]{
+                adminVolunteersView.addVolunteerToTable(new Object[] {
                         v.getVolunteerID(),
                         v.getVolunteerName(),
                         v.getContactInfo(),
@@ -39,13 +38,12 @@ public class AdminVolunteersController {
                         v.getGender(),
                         v.getAddress(),
                         v.getPassword()
-        });
+                });
             }
         } catch (RemoteException e) {
             e.printStackTrace();
         }
     }
-
 
     // Sort volunteers based on index and reload table
     public void sortVolunteers(int sortIndex) {
@@ -60,16 +58,18 @@ public class AdminVolunteersController {
                     volunteersList.sort(Comparator.comparingInt(Volunteers::getVolunteerID).reversed());
                     break;
                 case 2:
-                    volunteersList.sort(Comparator.comparing(Volunteers::getVolunteerName, String.CASE_INSENSITIVE_ORDER));
+                    volunteersList
+                            .sort(Comparator.comparing(Volunteers::getVolunteerName, String.CASE_INSENSITIVE_ORDER));
                     break;
                 case 3:
-                    volunteersList.sort(Comparator.comparing(Volunteers::getVolunteerName, String.CASE_INSENSITIVE_ORDER).reversed());
+                    volunteersList.sort(Comparator
+                            .comparing(Volunteers::getVolunteerName, String.CASE_INSENSITIVE_ORDER).reversed());
                     break;
             }
 
             adminVolunteersView.clearTable();
             for (Volunteers v : volunteersList) {
-                adminVolunteersView.addVolunteerToTable(new Object[]{
+                adminVolunteersView.addVolunteerToTable(new Object[] {
                         v.getVolunteerID(),
                         v.getVolunteerName(),
                         v.getContactInfo(),
@@ -88,7 +88,7 @@ public class AdminVolunteersController {
     private void setupNavigationButtons() {
         adminVolunteersView.getServicesButton().addActionListener(e -> {
             adminVolunteersView.dispose();
-            new AdminDashboardController(clientModel, serverIP);
+            new AdminServicesController(clientModel, serverIP);
         });
 
         adminVolunteersView.getVolunteersButton().addActionListener(e -> {

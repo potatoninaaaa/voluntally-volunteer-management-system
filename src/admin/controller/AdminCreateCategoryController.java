@@ -37,21 +37,27 @@ public class AdminCreateCategoryController {
                 String description = adminCreateCategoryView.getDescription();
 
                 if (categoryName.isEmpty() || description.isEmpty()) {
-                    JOptionPane.showMessageDialog(adminCreateCategoryView, "Please fill in all fields.", "Input Error", JOptionPane.ERROR_MESSAGE);
+                    JOptionPane.showMessageDialog(adminCreateCategoryView, "Please fill in all fields.", "Input Error",
+                            JOptionPane.ERROR_MESSAGE);
                     return;
                 }
 
                 try {
                     boolean success = adminInterface.createCategory(categoryName, description);
                     if (success) {
-                        JOptionPane.showMessageDialog(adminCreateCategoryView, "Category added successfully.", "Success", JOptionPane.INFORMATION_MESSAGE);
+                        JOptionPane.showMessageDialog(adminCreateCategoryView, "Category added successfully.",
+                                "Success", JOptionPane.INFORMATION_MESSAGE);
                         adminCreateCategoryView.clearFields();
                     } else {
-                        JOptionPane.showMessageDialog(adminCreateCategoryView, "Category name already exists. Please use a different name.", "Duplicate Error", JOptionPane.ERROR_MESSAGE);
+                        JOptionPane.showMessageDialog(adminCreateCategoryView,
+                                "Category name already exists. Please use a different name.", "Duplicate Error",
+                                JOptionPane.ERROR_MESSAGE);
                     }
                 } catch (RemoteException ex) {
                     ex.printStackTrace();
-                    JOptionPane.showMessageDialog(adminCreateCategoryView, "An error occurred while adding the category: " + ex.getMessage(), "Server Error", JOptionPane.ERROR_MESSAGE);
+                    JOptionPane.showMessageDialog(adminCreateCategoryView,
+                            "An error occurred while adding the category: " + ex.getMessage(), "Server Error",
+                            JOptionPane.ERROR_MESSAGE);
                 }
             }
         });
@@ -60,7 +66,7 @@ public class AdminCreateCategoryController {
             @Override
             public void actionPerformed(ActionEvent e) {
                 adminCreateCategoryView.dispose();
-                new AdminDashboardController(clientModel, serverIP);
+                new AdminServicesController(clientModel, serverIP);
             }
         });
     }

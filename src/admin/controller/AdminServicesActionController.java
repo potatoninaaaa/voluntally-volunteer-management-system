@@ -18,10 +18,10 @@ public class AdminServicesActionController {
 
     public AdminServicesActionController(ClientModel clientModel, String serverIP, int serviceId) {
         this.clientModel = clientModel;
-        this.serverIP    = serverIP;
-        this.serviceId   = serviceId;
-        this.view        = new AdminServicesActionView();
-        this.serviceDao  = new ServiceImpl();
+        this.serverIP = serverIP;
+        this.serviceId = serviceId;
+        this.view = new AdminServicesActionView();
+        this.serviceDao = new ServiceImpl();
 
         loadServiceDetails();
         setupButtonListeners();
@@ -52,8 +52,7 @@ public class AdminServicesActionController {
                     svc.getEndTime().toLocalDateTime().toLocalTime().toString(),
                     beneficiaries,
                     svc.getServiceDuration(),
-                    svc.getVolunteerCount()
-            );
+                    svc.getVolunteerCount());
         } catch (SQLException ex) {
             ex.printStackTrace();
             JOptionPane.showMessageDialog(view,
@@ -66,7 +65,7 @@ public class AdminServicesActionController {
     private void setupButtonListeners() {
         view.getGoBackButton().addActionListener(e -> {
             view.dispose();
-            new AdminDashboardController(clientModel, serverIP);
+            new AdminServicesController(clientModel, serverIP);
         });
         view.getViewVolunteersBtn().addActionListener(e -> {
             view.dispose();
@@ -76,9 +75,9 @@ public class AdminServicesActionController {
             view.dispose();
             new AdminEditServiceController(clientModel, serverIP, serviceId);
         });
-        view.getViewReportBtn().addActionListener(e ->{
+        view.getViewReportBtn().addActionListener(e -> {
             view.dispose();
-                new AdminViewCompletionReportController(clientModel, serverIP, serviceId);
+            new AdminViewCompletionReportController(clientModel, serverIP, serviceId);
         });
         // Delete service
         view.getDeleteServiceBtn().addActionListener(e -> {
@@ -87,8 +86,7 @@ public class AdminServicesActionController {
                     "Delete service #" + serviceId + "? \n Note: This is irreversible and permanent.",
                     "Confirm Deletion",
                     JOptionPane.YES_NO_OPTION,
-                    JOptionPane.WARNING_MESSAGE
-            );
+                    JOptionPane.WARNING_MESSAGE);
             if (choice == JOptionPane.YES_OPTION) {
                 deleteService();
             }
@@ -96,7 +94,7 @@ public class AdminServicesActionController {
 
         view.getServicesButton().addActionListener(e -> {
             view.dispose();
-            new AdminDashboardController(clientModel, serverIP);
+            new AdminServicesController(clientModel, serverIP);
         });
 
         view.getVolunteersButton().addActionListener(e -> {
@@ -132,7 +130,7 @@ public class AdminServicesActionController {
                         "Deleted", JOptionPane.INFORMATION_MESSAGE);
                 view.dispose();
                 // back to the services list
-                new AdminDashboardController(clientModel, serverIP);
+                new AdminServicesController(clientModel, serverIP);
             } else {
                 // unlikely: service not found or zero rows
                 JOptionPane.showMessageDialog(view,

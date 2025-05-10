@@ -107,7 +107,9 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
                         rs.getTimestamp("startTime"),
                         rs.getDate("endDate"),
                         rs.getTimestamp("endTime"),
-                        rs.getString("serviceStatus")));
+                        rs.getString("serviceStatus"),
+                        0,
+                        null));
             }
             logs.logEvent("Admin", "Successfully Fetched Services By Coordinator",
                     "Fetched services for coordinator ID: " + coordinatorId);
@@ -187,7 +189,9 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
                         rs.getTimestamp("startTime"),
                         rs.getDate("endDate"),
                         rs.getTimestamp("endTime"),
-                        rs.getString("serviceStatus"));
+                        rs.getString("serviceStatus"),
+                        0,
+                        null);
                 services.add(service);
             }
             logs.logEvent("Admin", "Fetch Services", "Retrieved all services");
@@ -261,7 +265,9 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
                         rs.getTimestamp("startTime"),
                         rs.getDate("endDate"),
                         rs.getTimestamp("endTime"),
-                        rs.getString("serviceStatus")));
+                        rs.getString("serviceStatus"),
+                        0,
+                        null));
             }
         } catch (SQLException e) {
             throw new RemoteException("Database search error", e);
@@ -317,7 +323,9 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
                             rs.getTimestamp("startTime"),
                             rs.getDate("endDate"),
                             rs.getTimestamp("endTime"),
-                            rs.getString("serviceStatus")));
+                            rs.getString("serviceStatus"),
+                            0,
+                            null));
                 }
             }
             logs.logEvent("Admin", "Fetched Services by Category", "CategoryID=" + categoryID);
@@ -331,36 +339,34 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
     @Override
     public List<CompletionReport> getCompletionReports() throws RemoteException {
         List<CompletionReport> list = new ArrayList<>();
-        String sql =
-                "SELECT c.reportID, "
-                        + "       c.serviceID, "
-                        + "       c.coordinatorID, "
-                        + "       s.serviceName, "
-                        + "       co.coordinatorName,"
-                        + "       c.serviceStatus, "
-                        + "       c.endDate, "
-                        + "       c.endTime, "
-                        + "       c.feedback "
-                        + "FROM complrep c "
-                        + "JOIN services    s  ON c.serviceID      = s.serviceID "
-                        + "JOIN coordinator co ON c.coordinatorID = co.coordinatorID";
+        String sql = "SELECT c.reportID, "
+                + "       c.serviceID, "
+                + "       c.coordinatorID, "
+                + "       s.serviceName, "
+                + "       co.coordinatorName,"
+                + "       c.serviceStatus, "
+                + "       c.endDate, "
+                + "       c.endTime, "
+                + "       c.feedback "
+                + "FROM complrep c "
+                + "JOIN services    s  ON c.serviceID      = s.serviceID "
+                + "JOIN coordinator co ON c.coordinatorID = co.coordinatorID";
 
-        try ( Connection conn = MySQLConnection.getConnection();
-              PreparedStatement ps = conn.prepareStatement(sql);
-              ResultSet rs = ps.executeQuery() ) {
+        try (Connection conn = MySQLConnection.getConnection();
+                PreparedStatement ps = conn.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
                 list.add(new CompletionReport(
-                        rs.getInt   ("reportID"),
-                        rs.getInt   ("serviceID"),
-                        rs.getInt   ("coordinatorID"),
+                        rs.getInt("reportID"),
+                        rs.getInt("serviceID"),
+                        rs.getInt("coordinatorID"),
                         rs.getString("serviceName"),
-                        rs.getString("coordinatorName"),  // now available
+                        rs.getString("coordinatorName"), // now available
                         rs.getString("serviceStatus"),
-                        rs.getDate  ("endDate"),
-                        rs.getTime  ("endTime"),
-                        rs.getString("feedback")
-                ));
+                        rs.getDate("endDate"),
+                        rs.getTime("endTime"),
+                        rs.getString("feedback")));
             }
         } catch (SQLException e) {
             throw new RemoteException("Database error", e);
@@ -374,8 +380,8 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
         String sql = "SELECT * FROM volunteer";
 
         try (Connection conn = MySQLConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+                PreparedStatement ps = conn.prepareStatement(sql);
+                ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
                 Volunteers v = new Volunteers(
@@ -385,8 +391,7 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
                         rs.getInt("age"),
                         rs.getString("gender"),
                         rs.getString("address"),
-                        rs.getString("password")
-                );
+                        rs.getString("password"));
                 list.add(v);
             }
         } catch (SQLException e) {
@@ -395,6 +400,5 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
 
         return list;
     }
-
 
 }

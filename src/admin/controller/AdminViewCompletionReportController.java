@@ -19,13 +19,13 @@ public class AdminViewCompletionReportController {
     private final ServiceImpl serviceDao;
 
     public AdminViewCompletionReportController(ClientModel clientModel,
-                                               String serverIP,
-                                               int serviceId) {
+            String serverIP,
+            int serviceId) {
         this.clientModel = clientModel;
-        this.serverIP    = serverIP;
-        this.serviceId   = serviceId;
-        this.view        = new AdminViewCompletionReportView();
-        this.serviceDao  = new ServiceImpl();
+        this.serverIP = serverIP;
+        this.serviceId = serviceId;
+        this.view = new AdminViewCompletionReportView();
+        this.serviceDao = new ServiceImpl();
 
         loadReport();
         setupListeners();
@@ -43,8 +43,7 @@ public class AdminViewCompletionReportController {
             }
 
             // fetch all reports and pick the one for this service
-            List<CompletionReport> reports =
-                    clientModel.getAdminStub().getCompletionReports();
+            List<CompletionReport> reports = clientModel.getAdminStub().getCompletionReports();
             CompletionReport rpt = reports.stream()
                     .filter(r -> r.getServiceID() == serviceId)
                     .findFirst()
@@ -56,7 +55,7 @@ public class AdminViewCompletionReportController {
                         "No Report",
                         JOptionPane.INFORMATION_MESSAGE);
                 view.dispose();
-                new AdminServicesActionController(clientModel, serverIP, serviceId);
+                new AdminServicesController(clientModel, serverIP);
                 return;
             }
 
@@ -67,15 +66,15 @@ public class AdminViewCompletionReportController {
                     : "Unknown";
 
             // populate fields
-            view.getReportIDField()      .setText(String.valueOf(rpt.getReportID()));
-            view.getServiceIDField()     .setText(String.valueOf(rpt.getServiceID()));
-            view.getCoordinatorIDField() .setText(String.valueOf(rpt.getCoordinatorID()));
-            view.getServiceNameField()   .setText(rpt.getServiceName());
-            view.getCategoryIDField()    .setText(categoryName);
-            view.getStatusComboBox()     .setSelectedItem(rpt.getServiceStatus());
-            view.getEndDateField()       .setText(rpt.getEndDate().toString());
-            view.getEndTimeField()       .setText(rpt.getEndTime().toString());
-            view.getFeedbackArea()       .setText(rpt.getFeedback());
+            view.getReportIDField().setText(String.valueOf(rpt.getReportID()));
+            view.getServiceIDField().setText(String.valueOf(rpt.getServiceID()));
+            view.getCoordinatorIDField().setText(String.valueOf(rpt.getCoordinatorID()));
+            view.getServiceNameField().setText(rpt.getServiceName());
+            view.getCategoryIDField().setText(categoryName);
+            view.getStatusComboBox().setSelectedItem(rpt.getServiceStatus());
+            view.getEndDateField().setText(rpt.getEndDate().toString());
+            view.getEndTimeField().setText(rpt.getEndTime().toString());
+            view.getFeedbackArea().setText(rpt.getFeedback());
 
         } catch (RemoteException | SQLException e) {
             e.printStackTrace();
@@ -89,7 +88,7 @@ public class AdminViewCompletionReportController {
     private void setupListeners() {
         view.getGoBackButton().addActionListener(e -> {
             view.dispose();
-            new AdminDashboardController(clientModel, serverIP);
+            new AdminServicesController(clientModel, serverIP);
         });
     }
 }

@@ -41,8 +41,9 @@ public class AdminLoginImpl extends UnicastRemoteObject implements AdminLogin {
                         rs.getTimestamp("startTime"),
                         rs.getDate("endDate"),
                         rs.getTimestamp("endTime"),
-                        rs.getString("serviceStatus")
-                ));
+                        rs.getString("serviceStatus"),
+                        0,
+                        null));
             }
         } catch (SQLException e) {
             throw new RemoteException("Database error", e);
@@ -60,24 +61,25 @@ public class AdminLoginImpl extends UnicastRemoteObject implements AdminLogin {
 
             ResultSet rs = preparedStatement.executeQuery();
             if (rs.next()) {
-                logs.logEvent("Admin","Admin Login Successful","Admin login successful: " + email);
+                logs.logEvent("Admin", "Admin Login Successful", "Admin login successful: " + email);
                 return true;
             } else {
-                logs.logEvent("Admin","Admin Login Failed","Admin login failed: " + email);
+                logs.logEvent("Admin", "Admin Login Failed", "Admin login failed: " + email);
                 return false;
             }
         } catch (SQLException e) {
-            logs.logEvent("Admin","Admin Login Failed: SQL Exception","Admin login error for " + email + ": " + e.getMessage());
+            logs.logEvent("Admin", "Admin Login Failed: SQL Exception",
+                    "Admin login error for " + email + ": " + e.getMessage());
             e.printStackTrace();
             return false;
         }
     }
 
-    //TO IMPLEMENT LOG OUT IN GUI
+    // TO IMPLEMENT LOG OUT IN GUI
     @Override
     public boolean logout(String email) throws RemoteException {
         try {
-            logs.logEvent("Admin","Admin Logged Out","Admin logout: " + email);
+            logs.logEvent("Admin", "Admin Logged Out", "Admin logout: " + email);
             return true;
         } catch (Exception e) {
             e.printStackTrace();
