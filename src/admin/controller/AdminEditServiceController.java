@@ -11,8 +11,10 @@ import connection.MySQLConnection;
 import javax.swing.*;
 import java.awt.*;
 import java.sql.SQLException;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 public class AdminEditServiceController {
     private final AdminEditServiceView view;
@@ -70,7 +72,7 @@ public class AdminEditServiceController {
     private void populateStatusCombo() {
         JComboBox<String> combo = view.getStatusCombo();
         combo.removeAllItems();
-        for (String s : List.of("Pending", "Active", "Completed", "Cancelled")) {
+        for (String s : Arrays.asList("Pending", "Active", "Completed", "Cancelled")) {
             combo.addItem(s);
         }
     }
@@ -192,7 +194,7 @@ public class AdminEditServiceController {
         });
         view.getReportButton().addActionListener(e -> {
             view.dispose();
-            new AdminCompletionReportController(clientModel, serverIP);
+            new AdminViewCompletionReportController(clientModel, serverIP, serviceId);
         });
     }
 
@@ -241,8 +243,8 @@ public class AdminEditServiceController {
             List<String> chosen = view.beneficiaryFields.stream()
                     .map(cb -> (String) cb.getSelectedItem())
                     .filter(Objects::nonNull)
-                    .filter(s -> !s.isBlank())
-                    .toList();
+                    .filter(s -> !s.trim().isEmpty())
+                    .collect(Collectors.toList());
 
             if (chosen.isEmpty()) {
                 throw new IllegalArgumentException("Please choose at least one beneficiary.");

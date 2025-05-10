@@ -54,7 +54,7 @@ public class CoordinatorServicesAssignedView extends JFrame {
         JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         searchPanel.setBackground(mainBg);
 
-        searchByCombo = new JComboBox<>(new String[]{"ID", "Name", "Category", "Location"});
+        searchByCombo = new JComboBox<>(new String[] { "ID", "Name", "Category", "Location" });
         searchByCombo.setFont(new Font("Arial", Font.PLAIN, 14));
         searchByCombo.setPreferredSize(new Dimension(100, 32));
 
@@ -123,7 +123,7 @@ public class CoordinatorServicesAssignedView extends JFrame {
     private JPanel createHeader() {
         JPanel topPanel = new JPanel(new BorderLayout());
         topPanel.setBackground(new Color(63, 94, 56));
-        topPanel.setPreferredSize(new Dimension( getWidth(), 70 ));
+        topPanel.setPreferredSize(new Dimension(getWidth(), 70));
 
         JPanel branding = new JPanel();
         branding.setBackground(new Color(63, 94, 56));
@@ -131,8 +131,7 @@ public class CoordinatorServicesAssignedView extends JFrame {
         branding.setBorder(new EmptyBorder(0, 20, 0, 0));
         JLabel titleLabel = new JLabel(
                 "<html><span style='color:white;'>Volun</span>"
-                        + "<span style='color:#FFCB05;'>Tally</span></html>"
-        );
+                        + "<span style='color:#FFCB05;'>Tally</span></html>");
         titleLabel.setFont(new Font("SansSerif", Font.BOLD, 28));
         JLabel subtitleLabel = new JLabel("Coordinator");
         subtitleLabel.setFont(new Font("SansSerif", Font.ITALIC, 14));
@@ -143,9 +142,9 @@ public class CoordinatorServicesAssignedView extends JFrame {
 
         JPanel navPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 20, 20));
         navPanel.setOpaque(false);
-        servicesLink = createNavButton("Services Assigned",   new Color(255, 203, 5));
-        history      = createNavButton("History",             Color.WHITE);
-        logoutLink   = createNavButton("Logout",              Color.WHITE);
+        servicesLink = createNavButton("Services Assigned", new Color(255, 203, 5));
+        history = createNavButton("History", Color.WHITE);
+        logoutLink = createNavButton("Logout", Color.WHITE);
         navPanel.add(servicesLink);
         navPanel.add(history);
         navPanel.add(logoutLink);
@@ -165,7 +164,6 @@ public class CoordinatorServicesAssignedView extends JFrame {
         btn.setContentAreaFilled(false);
         return btn;
     }
-
 
     private void styleHeaderButton(JButton button, boolean isActive) {
         button.setFocusPainted(false);
@@ -435,7 +433,7 @@ public class CoordinatorServicesAssignedView extends JFrame {
         reportBtn.setBorder(BorderFactory.createEmptyBorder(16, 44, 16, 44));
         reportBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         reportBtn.setBorder(BorderFactory.createLineBorder(buttonYellow, 2, true));
-        reportBtn.setActionCommand(String.valueOf(index));
+        reportBtn.setActionCommand(String.valueOf(service.getServiceId()));
         if (reportButtonListener != null)
             reportBtn.addActionListener(reportButtonListener);
         reportButtons.add(reportBtn);
@@ -475,7 +473,16 @@ public class CoordinatorServicesAssignedView extends JFrame {
     public int getSortIndex() {
         return sortCategoryCombo.getSelectedIndex();
     }
-    public JComboBox<String> getSearchByCombo() { return searchByCombo; }
-    public JTextField   getSearchField()   { return searchField;   }
-    public JButton      getSearchButton()  { return searchButton;  }
+
+    public JComboBox<String> getSearchByCombo() {
+        return searchByCombo;
+    }
+
+    public JTextField getSearchField() {
+        return searchField;
+    }
+
+    public JButton getSearchButton() {
+        return searchButton;
+    }
 }

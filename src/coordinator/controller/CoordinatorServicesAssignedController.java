@@ -63,14 +63,19 @@ public class CoordinatorServicesAssignedController {
         });
 
         coordinatorServicesAssignedView.setReportButtonListener(e -> {
-            int serviceIndex = Integer.parseInt(e.getActionCommand());
-            ServiceModel selectedService = services.get(serviceIndex);
-            coordinatorServicesAssignedView.dispose();
-            new CoordinatorCompletionReportController(
-                    clientModel,
-                    serverIP,
-                    coordEmail,
-                    selectedService);
+            int serviceId = Integer.parseInt(e.getActionCommand());
+            ServiceModel selectedService = services.stream()
+                    .filter(s -> s.getServiceId() == serviceId)
+                    .findFirst()
+                    .orElse(null);
+            if (selectedService != null) {
+                coordinatorServicesAssignedView.dispose();
+                new CoordinatorCompletionReportController(
+                        clientModel,
+                        serverIP,
+                        coordEmail,
+                        selectedService);
+            }
         });
 
         coordinatorServicesAssignedView.history.addActionListener(e -> {
@@ -106,8 +111,8 @@ public class CoordinatorServicesAssignedController {
     }
 
     private void applySearch() {
-        String txt    = coordinatorServicesAssignedView.getSearchField().getText().trim().toLowerCase();
-        String by     = (String)coordinatorServicesAssignedView.getSearchByCombo().getSelectedItem();
+        String txt = coordinatorServicesAssignedView.getSearchField().getText().trim().toLowerCase();
+        String by = (String) coordinatorServicesAssignedView.getSearchByCombo().getSelectedItem();
         if (txt.isEmpty()) {
             applySortAndDisplay();
             return;
@@ -115,11 +120,16 @@ public class CoordinatorServicesAssignedController {
         List<ServiceModel> filtered = services.stream()
                 .filter(svc -> {
                     switch (by) {
-                        case "ID":       return String.valueOf(svc.getServiceId()).contains(txt);
-                        case "Name":     return svc.getServiceName().toLowerCase().contains(txt);
-                        case "Category": return svc.getCategoryName().toLowerCase().contains(txt);
-                        case "Location": return svc.getLocation().toLowerCase().contains(txt);
-                        default:         return false;
+                        case "ID":
+                            return String.valueOf(svc.getServiceId()).contains(txt);
+                        case "Name":
+                            return svc.getServiceName().toLowerCase().contains(txt);
+                        case "Category":
+                            return svc.getCategoryName().toLowerCase().contains(txt);
+                        case "Location":
+                            return svc.getLocation().toLowerCase().contains(txt);
+                        default:
+                            return false;
                     }
                 })
                 .collect(Collectors.toList());

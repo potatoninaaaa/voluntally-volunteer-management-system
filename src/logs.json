@@ -6970,5 +6970,29 @@
     "actor": "Server",
     "action": "Stopped",
     "details": ""
+  },
+  {
+    "timestamp": "2025-05-11 07:29:43",
+    "actor": "Server",
+    "action": "UIStarted",
+    "details": "Server control panel is visible"
+  },
+  {
+    "timestamp": "2025-05-11 07:29:45",
+    "actor": "Server",
+    "action": "RMI Bound",
+    "details": "IP = 192.168.1.108"
+  },
+  {
+    "timestamp": "2025-05-11 07:29:45",
+    "actor": "Server",
+    "action": "Started",
+    "details": "IP = 192.168.1.108"
+  },
+  {
+    "timestamp": "2025-05-11 07:30:04",
+    "actor": "Connection",
+    "action": "CoordinatorLoginAttempt",
+    "details": "email=coordinator03@voluntally.ph"
   }
 ]
