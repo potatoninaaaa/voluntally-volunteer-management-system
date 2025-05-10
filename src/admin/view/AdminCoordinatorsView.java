@@ -80,18 +80,8 @@ public class AdminCoordinatorsView extends JFrame {
         actionPanel.setBorder(BorderFactory.createEmptyBorder(20, 40, 20, 40));
 
         // Sorting panel with combo box
-        JLabel sortLabel = new JLabel("All Coordinators:   Sort by: ");
+        JLabel sortLabel = new JLabel("All Coordinators:");
         sortLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
-
-        // ComboBox for sort options (ID and Email)
-        sortByComboBox = new JComboBox<>(new String[] { "Coordinator ID", "Coordinator Email" });
-        sortByComboBox.setFont(new Font("SansSerif", Font.PLAIN, 15));
-        sortByComboBox.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                updateSortOrder();
-            }
-        });
 
         searchField = new JTextField(20);
         searchField.setPreferredSize(new Dimension(220, 35));
@@ -115,7 +105,6 @@ public class AdminCoordinatorsView extends JFrame {
         addCoordinatorBtn.setBorder(BorderFactory.createEmptyBorder(8, 18, 8, 18));
 
         actionPanel.add(sortLabel);
-        actionPanel.add(sortByComboBox);
         actionPanel.add(searchField);
         actionPanel.add(searchBtn);
         actionPanel.add(addCoordinatorBtn);
@@ -175,16 +164,6 @@ public class AdminCoordinatorsView extends JFrame {
         // Initialize sorter
         sorter = new TableRowSorter<>(tableModel);
         coordinatorTable.setRowSorter(sorter);
-    }
-
-    private void updateSortOrder() {
-        String selectedSortOption = (String) sortByComboBox.getSelectedItem();
-        if ("Coordinator ID".equals(selectedSortOption)) {
-            sorter.setComparator(0, Comparator.comparingInt(o -> (int) tableModel.getValueAt((int) o, 0)));
-        } else if ("Coordinator Email".equals(selectedSortOption)) {
-            sorter.setComparator(2, Comparator.comparing(o -> (String) tableModel.getValueAt((int) o, 2)));
-        }
-        sorter.sort();
     }
 
     private JButton createNavButton(String text, Color foreground) {

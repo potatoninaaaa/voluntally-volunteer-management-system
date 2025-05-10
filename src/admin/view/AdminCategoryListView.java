@@ -95,15 +95,6 @@ public class AdminCategoryListView extends JFrame {
 
         JPanel sortSearchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 10));
         sortSearchPanel.setOpaque(false);
-        JLabel sortLabel = new JLabel("Sort by:");
-        sortLabel.setFont(new Font("SansSerif", Font.PLAIN, 16));
-        sortSearchPanel.add(sortLabel);
-        sortCombo = new JComboBox<>(new String[] {
-                "Category ID ▲", "Category ID ▼", "Name ▲", "Name ▼"
-        });
-        sortCombo.setPreferredSize(new Dimension(180, 35));
-        sortCombo.setFont(new Font("SansSerif", Font.PLAIN, 15));
-        sortSearchPanel.add(sortCombo);
 
         searchField = new JTextField(18);
         searchField.setFont(new Font("SansSerif", Font.PLAIN, 15));
