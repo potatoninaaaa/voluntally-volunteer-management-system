@@ -221,7 +221,7 @@ public class AdminServicesView extends JFrame {
         actionPanel.setBorder(BorderFactory.createEmptyBorder(20, 40, 20, 40));
 
         // Add action listeners
-        createServiceBtn.addActionListener(e -> new AdminCreateServiceView(this).setVisible(true));
+        createServiceBtn.addActionListener(e -> controller.showCreateServiceDialog());
         createCategoryBtn.addActionListener(e -> new AdminCreateCategoryView().setVisible(true));
 
         setVisible(true);

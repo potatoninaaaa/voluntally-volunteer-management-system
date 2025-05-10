@@ -158,8 +158,8 @@ public class AdminServicesController {
         }
     }
 
-    private void showCreateServiceDialog() {
-        new AdminCreateServiceController(clientModel, this::loadServices);
+    public void showCreateServiceDialog() {
+        new AdminCreateServiceController(clientModel, serverIP, this::loadServices);
     }
 
     public void openServiceAction(int serviceId) {

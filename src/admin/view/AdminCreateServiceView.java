@@ -1,319 +1,194 @@
 package admin.view;
 
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
-import javax.swing.border.Border;
 
-public class AdminCreateServiceView extends JDialog {
-    private JTextField nameField, locationField;
-    private JComboBox<String> coordinatorCombo, statusCombo, categoryCombo;
+public class AdminCreateServiceView extends JFrame {
+    // Top nav
+    private JButton servicesButton, volunteersButton, coordinatorsButton, categoryButton, reportButton;
+    // Form fields
+    private JComboBox<String> categoryCombo;
+    private JComboBox<String> coordinatorCombo;
+    private JComboBox<String> statusCombo;
+    private JTextField nameField;
+    private JTextField locationField;
     private JFormattedTextField startDateField, endDateField, startTimeField, endTimeField;
-    private List<JTextField> beneficiaryFields = new ArrayList<>();
+
+    // Beneficiary panel
     private JPanel beneficiariesPanel;
+    private List<JComboBox<String>> beneficiaryFields = new ArrayList<>();
+
+    // Buttons
     private JButton addBeneficiaryBtn, removeBeneficiaryBtn;
-    private JButton submitBtn, cancelBtn;
+    private JButton saveBtn, cancelBtn;
 
-    public AdminCreateServiceView(JFrame parent) {
-        super(parent, "Create New Service Listing", true);
-        setSize(900, 540);
-        setLocationRelativeTo(parent);
-        setUndecorated(false);
-        setBackground(new Color(245, 247, 242));
+    public AdminCreateServiceView() {
+        setTitle("VolunTally - Create New Service");
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setSize(1100, 700);
+        setLocationRelativeTo(null);
+        setLayout(new BorderLayout());
 
-        // Main background panel
-        JPanel bgPanel = new JPanel(new GridBagLayout());
-        bgPanel.setBackground(new Color(245, 247, 242));
-        GridBagConstraints bgGbc = new GridBagConstraints();
-        bgGbc.gridx = 0;
-        bgGbc.gridy = 0;
-        bgGbc.anchor = GridBagConstraints.CENTER;
-        bgGbc.insets = new Insets(0, 0, 0, 0);
-
-        // Card panel (centered white rounded + drop shadow)
-        JPanel cardPanel = new JPanel(new BorderLayout()) {
-            @Override
-            protected void paintComponent(Graphics g) {
-                super.paintComponent(g);
-                Graphics2D g2 = (Graphics2D) g.create();
-                g2.setColor(new Color(0, 0, 0, 30));
-                g2.fillRoundRect(8, 8, getWidth() - 16, getHeight() - 16, 32, 32);
-                g2.dispose();
-            }
-        };
-        cardPanel.setOpaque(false);
-        JPanel cardContent = new JPanel(new BorderLayout());
-        cardContent.setBackground(Color.WHITE);
-        cardContent.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(220, 235, 200), 2, true),
-                BorderFactory.createEmptyBorder(32, 32, 32, 32)));
-        cardContent.setPreferredSize(new Dimension(760, 420));
-
-        // Left: Logo
-        JPanel logoPanel = new JPanel();
-        logoPanel.setBackground(Color.WHITE);
-        logoPanel.setLayout(new BoxLayout(logoPanel, BoxLayout.Y_AXIS));
-        logoPanel.setPreferredSize(new Dimension(180, 360));
-        JLabel logo = new JLabel();
-        java.net.URL logoUrl = getClass().getResource("/images/hand_logo.png");
-        if (logoUrl != null) {
-            logo.setIcon(new ImageIcon(logoUrl));
-        } else {
-            logo.setText("Logo");
-            logo.setFont(new Font("SansSerif", Font.BOLD, 24));
-            logo.setForeground(new Color(63, 94, 56));
-        }
-        logo.setAlignmentX(Component.CENTER_ALIGNMENT);
-        logoPanel.add(Box.createVerticalGlue());
-        logoPanel.add(logo);
-        logoPanel.add(Box.createVerticalGlue());
-
-        // Right: Form (vertical stack, compact)
-        JPanel formPanel = new JPanel();
-        formPanel.setBackground(Color.WHITE);
-        formPanel.setLayout(new BoxLayout(formPanel, BoxLayout.Y_AXIS));
-        formPanel.setBorder(BorderFactory.createEmptyBorder(0, 32, 0, 0));
+        // ——— Top Navigation ———
+        JPanel topPanel = new JPanel(new BorderLayout());
+        topPanel.setBackground(new Color(63, 94, 56));
+        topPanel.setPreferredSize(new Dimension(1100, 70));
 
         // Branding
-        JLabel title = new JLabel(
-                "<html><span style='color:#3F5E38;font-weight:bold;'>Volun</span><span style='color:#FFCB05;font-weight:bold;'>Tally</span></html>");
-        title.setFont(new Font("SansSerif", Font.BOLD, 36));
-        title.setAlignmentX(Component.LEFT_ALIGNMENT);
-        JLabel subtitle = new JLabel("Every hand counts");
-        subtitle.setFont(new Font("SansSerif", Font.PLAIN, 16));
-        subtitle.setForeground(new Color(63, 94, 56));
-        subtitle.setAlignmentX(Component.LEFT_ALIGNMENT);
-        formPanel.add(title);
-        formPanel.add(subtitle);
-        formPanel.add(Box.createVerticalStrut(18));
+        JPanel branding = new JPanel();
+        branding.setOpaque(false);
+        branding.setLayout(new BoxLayout(branding, BoxLayout.Y_AXIS));
+        branding.setBorder(BorderFactory.createEmptyBorder(0, 20, 0, 0));
+        JLabel titleLabel = new JLabel(
+                "<html><span style='color:white;'>Volun</span><span style='color:#FFCB05;'>Tally</span></html>"
+        );
+        titleLabel.setFont(new Font("SansSerif", Font.BOLD, 28));
+        JLabel subtitleLabel = new JLabel("Admin");
+        subtitleLabel.setFont(new Font("SansSerif", Font.ITALIC, 14));
+        subtitleLabel.setForeground(Color.WHITE);
+        branding.add(titleLabel);
+        branding.add(subtitleLabel);
 
-        JLabel formTitle = new JLabel("Create New Service Listing:");
-        formTitle.setFont(new Font("SansSerif", Font.BOLD, 18));
-        formTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
-        formPanel.add(formTitle);
-        formPanel.add(Box.createVerticalStrut(16));
+        // Nav Buttons
+        JPanel navPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 20, 20));
+        navPanel.setOpaque(false);
+        servicesButton = createNavButton("Services", Color.WHITE);
+        volunteersButton = createNavButton("Volunteers", Color.WHITE);
+        coordinatorsButton = createNavButton("Coordinators", Color.WHITE);
+        categoryButton = createNavButton("Category", Color.WHITE);
+        reportButton = createNavButton("Completion Report", Color.WHITE);
+        navPanel.add(servicesButton);
+        navPanel.add(volunteersButton);
+        navPanel.add(coordinatorsButton);
+        navPanel.add(categoryButton);
+        navPanel.add(reportButton);
 
-        // Modern input style
-        Font inputFont = new Font("SansSerif", Font.PLAIN, 15);
-        Border inputBorder = BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(200, 200, 200), 1, true),
-                BorderFactory.createEmptyBorder(6, 12, 6, 12));
-        Dimension inputSize = new Dimension(180, 32);
+        topPanel.add(branding, BorderLayout.WEST);
+        topPanel.add(navPanel, BorderLayout.EAST);
+        add(topPanel, BorderLayout.NORTH);
 
-        // Form fields in a two-column grid
-        JPanel fieldsPanel = new JPanel(new GridBagLayout());
-        fieldsPanel.setOpaque(false);
+        // ——— Main Form ———
+        JPanel content = new JPanel(new GridBagLayout());
+        content.setBorder(new EmptyBorder(20, 20, 20, 20));
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(10, 10, 10, 10);
+        gbc.insets = new Insets(10,10,10,10);
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.weightx = 1;
 
-        // Row 1: Service Name, Coordinator, Status
-        gbc.gridy = 0;
-        gbc.gridx = 0;
-        fieldsPanel.add(new JLabel("Service Name"), gbc);
-        gbc.gridx = 1;
-        fieldsPanel.add(new JLabel("Coordinator"), gbc);
-        gbc.gridx = 2;
-        fieldsPanel.add(new JLabel("Status"), gbc);
-        gbc.gridy++;
-        gbc.gridx = 0;
-        nameField = new JTextField();
-        nameField.setPreferredSize(inputSize);
-        nameField.setFont(inputFont);
-        nameField.setBorder(inputBorder);
-        fieldsPanel.add(nameField, gbc);
-        gbc.gridx = 1;
-        coordinatorCombo = new JComboBox<>(new String[] { "Coordinator 1" });
-        coordinatorCombo.setPreferredSize(inputSize);
-        coordinatorCombo.setFont(inputFont);
-        coordinatorCombo.setBorder(inputBorder);
-        fieldsPanel.add(coordinatorCombo, gbc);
-        gbc.gridx = 2;
-        statusCombo = new JComboBox<>(new String[] { "Pending", "Active", "Inactive" });
-        statusCombo.setPreferredSize(inputSize);
-        statusCombo.setFont(inputFont);
-        statusCombo.setBorder(inputBorder);
-        fieldsPanel.add(statusCombo, gbc);
+        // Row 1
+        gbc.gridy=0; gbc.gridx=0; content.add(new JLabel("Category:"), gbc);
+        gbc.gridx=1; categoryCombo = new JComboBox<>(); content.add(categoryCombo, gbc);
+        gbc.gridx=2; content.add(new JLabel("Coordinator:"), gbc);
+        gbc.gridx=3; coordinatorCombo = new JComboBox<>(); content.add(coordinatorCombo, gbc);
+        gbc.gridx=4; content.add(new JLabel("Status:"), gbc);
+        gbc.gridx=5; statusCombo = new JComboBox<>(); content.add(statusCombo, gbc);
 
-        // Row 2: Category, Start Date, Start Time
-        gbc.gridy++;
-        gbc.gridx = 0;
-        fieldsPanel.add(new JLabel("Category"), gbc);
-        gbc.gridx = 1;
-        fieldsPanel.add(new JLabel("Start Date"), gbc);
-        gbc.gridx = 2;
-        fieldsPanel.add(new JLabel("Start Time"), gbc);
-        gbc.gridy++;
-        gbc.gridx = 0;
-        categoryCombo = new JComboBox<>(new String[] { "Education" });
-        categoryCombo.setPreferredSize(inputSize);
-        categoryCombo.setFont(inputFont);
-        categoryCombo.setBorder(inputBorder);
-        fieldsPanel.add(categoryCombo, gbc);
-        gbc.gridx = 1;
-        startDateField = new JFormattedTextField();
-        startDateField.setPreferredSize(inputSize);
-        startDateField.setFont(inputFont);
-        startDateField.setBorder(inputBorder);
-        fieldsPanel.add(startDateField, gbc);
-        gbc.gridx = 2;
-        startTimeField = new JFormattedTextField();
-        startTimeField.setPreferredSize(inputSize);
-        startTimeField.setFont(inputFont);
-        startTimeField.setBorder(inputBorder);
-        fieldsPanel.add(startTimeField, gbc);
+        // Row 2
+        gbc.gridy++; gbc.gridx=0; content.add(new JLabel("Service Name:"), gbc);
+        gbc.gridx=1; gbc.gridwidth=3;
+        nameField = new JTextField(); content.add(nameField, gbc);
+        gbc.gridwidth=1; gbc.gridx=4; content.add(new JLabel("Start Date:"), gbc);
+        gbc.gridx=5; startDateField = new JFormattedTextField(); content.add(startDateField, gbc);
+        gbc.gridx=6; content.add(new JLabel("Start Time:"), gbc);
+        gbc.gridx=7; startTimeField = new JFormattedTextField(); content.add(startTimeField, gbc);
 
-        // Row 3: Location, End Date, End Time
-        gbc.gridy++;
-        gbc.gridx = 0;
-        fieldsPanel.add(new JLabel("Location"), gbc);
-        gbc.gridx = 1;
-        fieldsPanel.add(new JLabel("End Date"), gbc);
-        gbc.gridx = 2;
-        fieldsPanel.add(new JLabel("End Time"), gbc);
-        gbc.gridy++;
-        gbc.gridx = 0;
-        locationField = new JTextField();
-        locationField.setPreferredSize(inputSize);
-        locationField.setFont(inputFont);
-        locationField.setBorder(inputBorder);
-        fieldsPanel.add(locationField, gbc);
-        gbc.gridx = 1;
-        endDateField = new JFormattedTextField();
-        endDateField.setPreferredSize(inputSize);
-        endDateField.setFont(inputFont);
-        endDateField.setBorder(inputBorder);
-        fieldsPanel.add(endDateField, gbc);
-        gbc.gridx = 2;
-        endTimeField = new JFormattedTextField();
-        endTimeField.setPreferredSize(inputSize);
-        endTimeField.setFont(inputFont);
-        endTimeField.setBorder(inputBorder);
-        fieldsPanel.add(endTimeField, gbc);
+        // Row 3
+        gbc.gridy++; gbc.gridx=0; content.add(new JLabel("Location:"), gbc);
+        gbc.gridx=1; gbc.gridwidth=3;
+        locationField = new JTextField(); content.add(locationField, gbc);
+        gbc.gridwidth=1; gbc.gridx=4; content.add(new JLabel("End Date:"), gbc);
+        gbc.gridx=5; endDateField = new JFormattedTextField(); content.add(endDateField, gbc);
+        gbc.gridx=6; content.add(new JLabel("End Time:"), gbc);
+        gbc.gridx=7; endTimeField = new JFormattedTextField(); content.add(endTimeField, gbc);
 
-        // Row 4: Beneficiaries (grouped with add/remove)
-        gbc.gridy++;
-        gbc.gridx = 0;
-        gbc.gridwidth = 3;
-        JPanel benRow = new JPanel();
-        benRow.setLayout(new BoxLayout(benRow, BoxLayout.X_AXIS));
-        benRow.setOpaque(false);
-        JLabel beneficiariesLabel = new JLabel("Beneficiaries:");
-        beneficiariesLabel.setFont(new Font("SansSerif", Font.BOLD, 15));
-        benRow.add(beneficiariesLabel);
-        benRow.add(Box.createHorizontalStrut(12));
+        // Row 4 — Beneficiaries
+        gbc.gridy++; gbc.gridx=0; content.add(new JLabel("Beneficiaries:"), gbc);
+        gbc.gridx=1; gbc.gridwidth=5;
         beneficiariesPanel = new JPanel();
-        beneficiariesPanel.setLayout(new BoxLayout(beneficiariesPanel, BoxLayout.X_AXIS));
-        beneficiariesPanel.setOpaque(false);
-        addBeneficiaryField();
-        addBeneficiaryField();
-        benRow.add(beneficiariesPanel);
-        benRow.add(Box.createHorizontalStrut(8));
+        beneficiariesPanel.setLayout(new BoxLayout(beneficiariesPanel, BoxLayout.Y_AXIS));
+        JScrollPane scroll = new JScrollPane(beneficiariesPanel);
+        scroll.setPreferredSize(new Dimension(400,100));
+        content.add(scroll, gbc);
+
+        gbc.gridwidth=1; gbc.gridx=6;
         addBeneficiaryBtn = new JButton("+");
+        addBeneficiaryBtn.setPreferredSize(new Dimension(40,30));
+        content.add(addBeneficiaryBtn, gbc);
+
+        gbc.gridx=7;
         removeBeneficiaryBtn = new JButton("-");
-        addBeneficiaryBtn.setPreferredSize(new Dimension(32, 32));
-        removeBeneficiaryBtn.setPreferredSize(new Dimension(32, 32));
-        benRow.add(addBeneficiaryBtn);
-        benRow.add(Box.createHorizontalStrut(4));
-        benRow.add(removeBeneficiaryBtn);
-        fieldsPanel.add(benRow, gbc);
-        gbc.gridwidth = 1;
+        removeBeneficiaryBtn.setPreferredSize(new Dimension(40,30));
+        content.add(removeBeneficiaryBtn, gbc);
 
-        formPanel.add(fieldsPanel);
-        formPanel.add(Box.createVerticalStrut(18));
+        // Row 5 — Save / Cancel
+        gbc.gridy++; gbc.gridx=5; gbc.gridwidth=1;
+        saveBtn = new JButton("Create Service");
+        saveBtn.setBackground(new Color(63,94,56));
+        saveBtn.setForeground(Color.WHITE);
+        saveBtn.setPreferredSize(new Dimension(150,40));
+        content.add(saveBtn, gbc);
 
-        // Buttons (centered)
-        JPanel buttonPanel = new JPanel();
-        buttonPanel.setOpaque(false);
-        submitBtn = new JButton("Add Service");
-        submitBtn.setBackground(new Color(63, 94, 56));
-        submitBtn.setForeground(Color.WHITE);
-        submitBtn.setFont(new Font("SansSerif", Font.BOLD, 16));
-        submitBtn.setFocusPainted(false);
-        submitBtn.setPreferredSize(new Dimension(180, 40));
-        cancelBtn = new JButton("Go Back");
-        cancelBtn.setBackground(new Color(200, 40, 40));
+        gbc.gridx=7;
+        cancelBtn = new JButton("Cancel");
+        cancelBtn.setBackground(new Color(200,40,40));
         cancelBtn.setForeground(Color.WHITE);
-        cancelBtn.setFont(new Font("SansSerif", Font.BOLD, 16));
-        cancelBtn.setFocusPainted(false);
-        cancelBtn.setPreferredSize(new Dimension(180, 40));
-        buttonPanel.add(submitBtn);
-        buttonPanel.add(Box.createHorizontalStrut(16));
-        buttonPanel.add(cancelBtn);
-        formPanel.add(buttonPanel);
+        cancelBtn.setPreferredSize(new Dimension(150,40));
+        content.add(cancelBtn, gbc);
 
-        // Add listeners for beneficiaries
-        addBeneficiaryBtn.addActionListener(e -> {
-            if (beneficiaryFields.size() < 5) {
-                addBeneficiaryField();
-            }
-        });
-        removeBeneficiaryBtn.addActionListener(e -> {
-            if (beneficiaryFields.size() > 1) {
-                JTextField last = beneficiaryFields.remove(beneficiaryFields.size() - 1);
-                beneficiariesPanel.remove(last);
-                beneficiariesPanel.revalidate();
-                beneficiariesPanel.repaint();
-            }
-        });
-
-        // Add logo and form to card
-        cardContent.add(logoPanel, BorderLayout.WEST);
-        cardContent.add(formPanel, BorderLayout.CENTER);
-        cardPanel.add(cardContent, BorderLayout.CENTER);
-        bgPanel.add(cardPanel, bgGbc);
-        setContentPane(bgPanel);
+        add(content, BorderLayout.CENTER);
+        setVisible(true);
     }
 
-    private void addBeneficiaryField() {
-        JTextField benField = new JTextField();
-        benField.setMaximumSize(new Dimension(180, 32));
-        benField.setPreferredSize(new Dimension(180, 32));
-        benField.setFont(new Font("SansSerif", Font.PLAIN, 15));
-        benField.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(200, 200, 200), 1, true),
-                BorderFactory.createEmptyBorder(6, 12, 6, 12)));
-        beneficiaryFields.add(benField);
-        beneficiariesPanel.add(benField);
+    public void addBeneficiaryField(List<String> masterList) {
+        JComboBox<String> cb = new JComboBox<>(masterList.toArray(new String[0]));
+        cb.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
+        beneficiaryFields.add(cb);
+        beneficiariesPanel.add(cb);
         beneficiariesPanel.revalidate();
         beneficiariesPanel.repaint();
     }
 
-    // Getters for controller (add as needed)
-    public JButton getSubmitBtn() {
-        return submitBtn;
-    }
-
-    public JButton getCancelBtn() {
-        return cancelBtn;
-    }
-
-    public JComboBox<String> getCategoryComboBox() {
-        return categoryCombo;
-    }
-
-    public List<String> getBeneficiaries() {
-        List<String> names = new ArrayList<>();
-        for (JTextField field : beneficiaryFields) {
-            String val = field.getText().trim();
-            if (!val.isEmpty())
-                names.add(val);
+    public void removeBeneficiaryField(int index) {
+        if (index >= 0 && index < beneficiaryFields.size()) {
+            beneficiariesPanel.remove(beneficiaryFields.get(index));
+            beneficiaryFields.remove(index);
+            beneficiariesPanel.revalidate();
+            beneficiariesPanel.repaint();
         }
-        return names;
     }
 
-    public String getServiceName() {
-        return nameField.getText().trim();
+    private JButton createNavButton(String text, Color fg) {
+        JButton b = new JButton(text);
+        b.setForeground(fg);
+        b.setBackground(new Color(63, 94, 56));
+        b.setFont(new Font("SansSerif", Font.BOLD, 16));
+        b.setFocusPainted(false);
+        b.setBorderPainted(false);
+        b.setContentAreaFilled(false);
+        return b;
     }
 
-    public java.util.Date getStartDate() {
-        return (java.util.Date) startDateField.getValue();
-    }
-
-    public java.util.Date getEndDate() {
-        return (java.util.Date) endDateField.getValue();
-    }
-    // ... add more as needed
+    // Getters
+    public JComboBox<String> getCategoryCombo() { return categoryCombo; }
+    public JComboBox<String> getCoordinatorCombo() { return coordinatorCombo; }
+    public JComboBox<String> getStatusCombo() { return statusCombo; }
+    public JTextField getNameField() { return nameField; }
+    public JTextField getLocationField() { return locationField; }
+    public JFormattedTextField getStartDateField() { return startDateField; }
+    public JFormattedTextField getStartTimeField() { return startTimeField; }
+    public JFormattedTextField getEndDateField() { return endDateField; }
+    public JFormattedTextField getEndTimeField() { return endTimeField; }
+    public JButton getAddBeneficiaryBtn() { return addBeneficiaryBtn; }
+    public JButton getRemoveBeneficiaryBtn() { return removeBeneficiaryBtn; }
+    public JButton getSaveBtn() { return saveBtn; }
+    public JButton getCancelBtn() { return cancelBtn; }
+    public List<JComboBox<String>> getBeneficiaryFields() { return beneficiaryFields; }
+    public JButton getServicesButton() { return servicesButton; }
+    public JButton getVolunteersButton() { return volunteersButton; }
+    public JButton getCoordinatorsButton() { return coordinatorsButton; }
+    public JButton getCategoryButton() { return categoryButton; }
+    public JButton getReportButton() { return reportButton; }
 }

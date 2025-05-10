@@ -261,4 +261,49 @@ public class ServiceImpl {
         }
         return list;
     }
+
+    public int createService(
+            String name,
+            int categoryID,
+            int coordinatorID,
+            String location,
+            String startDate, // in "YYYY-MM-DD"
+            String startTime, // in "HH:mm:ss"
+            String endDate,   // in "YYYY-MM-DD"
+            String endTime,   // in "HH:mm:ss"
+            String status) throws SQLException {
+
+        String sql = """
+            INSERT INTO services (
+                serviceName, categoryID, coordinatorID, 
+                location, startDate, startTime, 
+                endDate, endTime, serviceStatus
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """;
+
+        try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            ps.setString(1, name);
+            ps.setInt(2, categoryID);
+            ps.setInt(3, coordinatorID);
+            ps.setString(4, location);
+            ps.setDate(5, Date.valueOf(startDate));
+            ps.setTime(6, Time.valueOf(startTime));
+            ps.setDate(7, Date.valueOf(endDate));
+            ps.setTime(8, Time.valueOf(endTime));
+            ps.setString(9, status);
+
+            int affectedRows = ps.executeUpdate();
+            if (affectedRows == 0) {
+                throw new SQLException("Creating service failed, no rows affected.");
+            }
+
+            try (ResultSet generatedKeys = ps.getGeneratedKeys()) {
+                if (generatedKeys.next()) {
+                    return generatedKeys.getInt(1); // Return the generated service ID
+                } else {
+                    throw new SQLException("Creating service failed, no ID obtained.");
+                }
+            }
+        }
+    }
 }

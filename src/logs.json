@@ -6316,5 +6316,659 @@
     "actor": "Connection",
     "action": "CoordinatorLoginAttempt",
     "details": "email=coordinator04@voluntally.ph"
+  },
+  {
+    "timestamp": "2025-05-11 00:16:21",
+    "actor": "Server",
+    "action": "UIStarted",
+    "details": "Server control panel is visible"
+  },
+  {
+    "timestamp": "2025-05-11 00:16:23",
+    "actor": "Server",
+    "action": "RMI Bound",
+    "details": "IP = 192.168.0.100"
+  },
+  {
+    "timestamp": "2025-05-11 00:16:23",
+    "actor": "Server",
+    "action": "Started",
+    "details": "IP = 192.168.0.100"
+  },
+  {
+    "timestamp": "2025-05-11 00:16:59",
+    "actor": "Volunteer",
+    "action": "FetchVolunteerByEmail",
+    "details": "email=hannahp@gmail.com"
+  },
+  {
+    "timestamp": "2025-05-11 00:16:59",
+    "actor": "Connection",
+    "action": "VolunteerLoginAttempt",
+    "details": "email=hannahp@gmail.com"
+  },
+  {
+    "timestamp": "2025-05-11 00:16:59",
+    "actor": "Volunteer",
+    "action": "LoginSuccess",
+    "details": "email=hannahp@gmail.com"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:00",
+    "actor": "Volunteer",
+    "action": "GetAllServices",
+    "details": "request"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:00",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222017"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:00",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222004"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:00",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222015"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:00",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222009"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:00",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222019"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:00",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222001"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:00",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222011"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:00",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222012"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:00",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222006"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:00",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222016"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:00",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222021"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:00",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222003"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:00",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222014"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:00",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222002"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:00",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222013"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:00",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222008"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:00",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222018"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:01",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222010"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:01",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222020"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:25",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222004"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:25",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222015"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:25",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222009"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:25",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222019"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:25",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222011"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:25",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222012"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:25",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222006"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:26",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222016"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:26",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222013"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:26",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222008"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:26",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222018"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:26",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222010"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:26",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222004"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:26",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222011"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:26",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222006"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:26",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222016"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:26",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222013"
+  },
+  {
+    "timestamp": "2025-05-11 00:17:26",
+    "actor": "Volunteer",
+    "action": "GetAllBeneficiaries",
+    "details": "serviceID=222004"
+  },
+  {
+    "timestamp": "2025-05-11 00:18:57",
+    "actor": "Admin",
+    "action": "Admin Login Successful",
+    "details": "Admin login successful: admin@voluntally.ph"
+  },
+  {
+    "timestamp": "2025-05-11 00:19:27",
+    "actor": "Admin",
+    "action": "Fetch Categories",
+    "details": "Retrieved categories"
+  },
+  {
+    "timestamp": "2025-05-11 00:20:12",
+    "actor": "Admin",
+    "action": "Fetch Categories",
+    "details": "Retrieved categories"
+  },
+  {
+    "timestamp": "2025-05-11 00:20:19",
+    "actor": "Admin",
+    "action": "Fetch Categories",
+    "details": "Retrieved categories"
+  },
+  {
+    "timestamp": "2025-05-11 00:20:57",
+    "actor": "Admin",
+    "action": "Fetch Categories",
+    "details": "Retrieved categories"
+  },
+  {
+    "timestamp": "2025-05-11 00:23:19",
+    "actor": "Admin",
+    "action": "Fetch Categories",
+    "details": "Retrieved categories"
+  },
+  {
+    "timestamp": "2025-05-11 00:23:33",
+    "actor": "Admin",
+    "action": "Fetch Categories",
+    "details": "Retrieved categories"
+  },
+  {
+    "timestamp": "2025-05-11 00:23:37",
+    "actor": "Admin",
+    "action": "Fetch Categories",
+    "details": "Retrieved categories"
+  },
+  {
+    "timestamp": "2025-05-11 00:23:39",
+    "actor": "Admin",
+    "action": "Fetch Categories",
+    "details": "Retrieved categories"
+  },
+  {
+    "timestamp": "2025-05-11 00:23:42",
+    "actor": "Admin",
+    "action": "Fetch Categories",
+    "details": "Retrieved categories"
+  },
+  {
+    "timestamp": "2025-05-11 00:40:39",
+    "actor": "Server",
+    "action": "Stopped",
+    "details": ""
+  },
+  {
+    "timestamp": "2025-05-11 00:42:52",
+    "actor": "Server",
+    "action": "UIStarted",
+    "details": "Server control panel is visible"
+  },
+  {
+    "timestamp": "2025-05-11 00:42:54",
+    "actor": "Server",
+    "action": "RMI Bound",
+    "details": "IP = 192.168.0.100"
+  },
+  {
+    "timestamp": "2025-05-11 00:42:54",
+    "actor": "Server",
+    "action": "Started",
+    "details": "IP = 192.168.0.100"
+  },
+  {
+    "timestamp": "2025-05-11 00:43:17",
+    "actor": "Admin",
+    "action": "Admin Login Successful",
+    "details": "Admin login successful: admin@voluntally.ph"
+  },
+  {
+    "timestamp": "2025-05-11 00:44:20",
+    "actor": "Admin",
+    "action": "Admin Login Successful",
+    "details": "Admin login successful: admin@voluntally.ph"
+  },
+  {
+    "timestamp": "2025-05-11 00:44:30",
+    "actor": "Admin",
+    "action": "Failed Retrieval Coordinator List",
+    "details": "SQL error fetching coordinators: Unknown column 'coordEmail' in 'field list'"
+  },
+  {
+    "timestamp": "2025-05-11 00:45:01",
+    "actor": "Admin",
+    "action": "Fetched Categories",
+    "details": "Retrieved all categories"
+  },
+  {
+    "timestamp": "2025-05-11 00:45:08",
+    "actor": "Admin",
+    "action": "Failed Retrieval Coordinator List",
+    "details": "SQL error fetching coordinators: Unknown column 'coordEmail' in 'field list'"
+  },
+  {
+    "timestamp": "2025-05-11 00:45:21",
+    "actor": "Admin",
+    "action": "Fetched Categories",
+    "details": "Retrieved all categories"
+  },
+  {
+    "timestamp": "2025-05-11 00:45:21",
+    "actor": "Admin",
+    "action": "Failed Retrieval Coordinator List",
+    "details": "SQL error fetching coordinators: Unknown column 'coordEmail' in 'field list'"
+  },
+  {
+    "timestamp": "2025-05-11 00:49:41",
+    "actor": "Server",
+    "action": "Stopped",
+    "details": ""
+  },
+  {
+    "timestamp": "2025-05-11 00:57:47",
+    "actor": "Server",
+    "action": "UIStarted",
+    "details": "Server control panel is visible"
+  },
+  {
+    "timestamp": "2025-05-11 00:57:49",
+    "actor": "Server",
+    "action": "RMI Bound",
+    "details": "IP = 192.168.0.100"
+  },
+  {
+    "timestamp": "2025-05-11 00:57:49",
+    "actor": "Server",
+    "action": "Started",
+    "details": "IP = 192.168.0.100"
+  },
+  {
+    "timestamp": "2025-05-11 00:58:10",
+    "actor": "Admin",
+    "action": "Admin Login Successful",
+    "details": "Admin login successful: admin@voluntally.ph"
+  },
+  {
+    "timestamp": "2025-05-11 00:58:41",
+    "actor": "Admin",
+    "action": "Admin Login Successful",
+    "details": "Admin login successful: admin@voluntally.ph"
+  },
+  {
+    "timestamp": "2025-05-11 00:58:47",
+    "actor": "Admin",
+    "action": "Fetched Categories",
+    "details": "Retrieved all categories"
+  },
+  {
+    "timestamp": "2025-05-11 00:58:48",
+    "actor": "Admin",
+    "action": "Failed Retrieval Coordinator List",
+    "details": "SQL error fetching coordinators: Unknown column 'coordEmail' in 'field list'"
+  },
+  {
+    "timestamp": "2025-05-11 02:33:19",
+    "actor": "Server",
+    "action": "UIStarted",
+    "details": "Server control panel is visible"
+  },
+  {
+    "timestamp": "2025-05-11 02:33:21",
+    "actor": "Server",
+    "action": "RMI Bound",
+    "details": "IP = 192.168.0.100"
+  },
+  {
+    "timestamp": "2025-05-11 02:33:21",
+    "actor": "Server",
+    "action": "Started",
+    "details": "IP = 192.168.0.100"
+  },
+  {
+    "timestamp": "2025-05-11 02:33:45",
+    "actor": "Admin",
+    "action": "Admin Login Successful",
+    "details": "Admin login successful: admin@voluntally.ph"
+  },
+  {
+    "timestamp": "2025-05-11 02:33:51",
+    "actor": "Admin",
+    "action": "Fetched Categories",
+    "details": "Retrieved all categories"
+  },
+  {
+    "timestamp": "2025-05-11 02:33:52",
+    "actor": "Admin",
+    "action": "Failed Retrieval Coordinator List",
+    "details": "SQL error fetching coordinators: Unknown column 'coordEmail' in 'field list'"
+  },
+  {
+    "timestamp": "2025-05-11 02:34:26",
+    "actor": "Admin",
+    "action": "Fetched Categories",
+    "details": "Retrieved all categories"
+  },
+  {
+    "timestamp": "2025-05-11 02:34:27",
+    "actor": "Admin",
+    "action": "Failed Retrieval Coordinator List",
+    "details": "SQL error fetching coordinators: Unknown column 'coordEmail' in 'field list'"
+  },
+  {
+    "timestamp": "2025-05-11 02:34:33",
+    "actor": "Admin",
+    "action": "Fetched Categories",
+    "details": "Retrieved all categories"
+  },
+  {
+    "timestamp": "2025-05-11 02:34:33",
+    "actor": "Admin",
+    "action": "Failed Retrieval Coordinator List",
+    "details": "SQL error fetching coordinators: Unknown column 'coordEmail' in 'field list'"
+  },
+  {
+    "timestamp": "2025-05-11 02:34:55",
+    "actor": "Admin",
+    "action": "Fetched Categories",
+    "details": "Retrieved all categories"
+  },
+  {
+    "timestamp": "2025-05-11 02:34:55",
+    "actor": "Admin",
+    "action": "Failed Retrieval Coordinator List",
+    "details": "SQL error fetching coordinators: Unknown column 'coordEmail' in 'field list'"
+  },
+  {
+    "timestamp": "2025-05-11 02:35:43",
+    "actor": "Admin",
+    "action": "Admin Login Successful",
+    "details": "Admin login successful: admin@voluntally.ph"
+  },
+  {
+    "timestamp": "2025-05-11 02:35:47",
+    "actor": "Admin",
+    "action": "Fetched Categories",
+    "details": "Retrieved all categories"
+  },
+  {
+    "timestamp": "2025-05-11 02:35:47",
+    "actor": "Admin",
+    "action": "Failed Retrieval Coordinator List",
+    "details": "SQL error fetching coordinators: Unknown column 'coordEmail' in 'field list'"
+  },
+  {
+    "timestamp": "2025-05-11 02:44:11",
+    "actor": "Server",
+    "action": "UIStarted",
+    "details": "Server control panel is visible"
+  },
+  {
+    "timestamp": "2025-05-11 02:44:13",
+    "actor": "Server",
+    "action": "RMI Bound",
+    "details": "IP = 192.168.0.100"
+  },
+  {
+    "timestamp": "2025-05-11 02:44:13",
+    "actor": "Server",
+    "action": "Started",
+    "details": "IP = 192.168.0.100"
+  },
+  {
+    "timestamp": "2025-05-11 02:44:33",
+    "actor": "Admin",
+    "action": "Admin Login Successful",
+    "details": "Admin login successful: admin@voluntally.ph"
+  },
+  {
+    "timestamp": "2025-05-11 02:44:36",
+    "actor": "Admin",
+    "action": "Fetched Categories",
+    "details": "Retrieved all categories"
+  },
+  {
+    "timestamp": "2025-05-11 02:44:37",
+    "actor": "Admin",
+    "action": "Failed Retrieval Coordinator List",
+    "details": "SQL error fetching coordinators: Unknown column 'coordEmail' in 'field list'"
+  },
+  {
+    "timestamp": "2025-05-11 02:44:37",
+    "actor": "Admin",
+    "action": "Fetched Categories",
+    "details": "Retrieved all categories"
+  },
+  {
+    "timestamp": "2025-05-11 02:44:37",
+    "actor": "Admin",
+    "action": "Failed Retrieval Coordinator List",
+    "details": "SQL error fetching coordinators: Unknown column 'coordEmail' in 'field list'"
+  },
+  {
+    "timestamp": "2025-05-11 02:44:49",
+    "actor": "Admin",
+    "action": "Fetched Categories",
+    "details": "Retrieved all categories"
+  },
+  {
+    "timestamp": "2025-05-11 02:44:49",
+    "actor": "Admin",
+    "action": "Failed Retrieval Coordinator List",
+    "details": "SQL error fetching coordinators: Unknown column 'coordEmail' in 'field list'"
+  },
+  {
+    "timestamp": "2025-05-11 02:44:49",
+    "actor": "Admin",
+    "action": "Fetched Categories",
+    "details": "Retrieved all categories"
+  },
+  {
+    "timestamp": "2025-05-11 02:44:49",
+    "actor": "Admin",
+    "action": "Failed Retrieval Coordinator List",
+    "details": "SQL error fetching coordinators: Unknown column 'coordEmail' in 'field list'"
+  },
+  {
+    "timestamp": "2025-05-11 02:45:51",
+    "actor": "Server",
+    "action": "UIStarted",
+    "details": "Server control panel is visible"
+  },
+  {
+    "timestamp": "2025-05-11 02:45:53",
+    "actor": "Server",
+    "action": "RMI Bound",
+    "details": "IP = 192.168.0.100"
+  },
+  {
+    "timestamp": "2025-05-11 02:45:53",
+    "actor": "Server",
+    "action": "Started",
+    "details": "IP = 192.168.0.100"
+  },
+  {
+    "timestamp": "2025-05-11 02:46:12",
+    "actor": "Admin",
+    "action": "Admin Login Successful",
+    "details": "Admin login successful: admin@voluntally.ph"
+  },
+  {
+    "timestamp": "2025-05-11 02:46:15",
+    "actor": "Admin",
+    "action": "Fetched Categories",
+    "details": "Retrieved all categories"
+  },
+  {
+    "timestamp": "2025-05-11 02:46:16",
+    "actor": "Admin",
+    "action": "Failed Retrieval Coordinator List",
+    "details": "SQL error fetching coordinators: Unknown column 'coordEmail' in 'field list'"
+  },
+  {
+    "timestamp": "2025-05-11 02:46:16",
+    "actor": "Admin",
+    "action": "Fetched Categories",
+    "details": "Retrieved all categories"
+  },
+  {
+    "timestamp": "2025-05-11 02:46:16",
+    "actor": "Admin",
+    "action": "Failed Retrieval Coordinator List",
+    "details": "SQL error fetching coordinators: Unknown column 'coordEmail' in 'field list'"
+  },
+  {
+    "timestamp": "2025-05-11 02:46:56",
+    "actor": "Server",
+    "action": "Stopped",
+    "details": ""
   }
 ]
