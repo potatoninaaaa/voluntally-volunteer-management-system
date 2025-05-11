@@ -98,7 +98,9 @@ public class AdminCategoryListView extends JFrame {
 
         searchField = new JTextField(18);
         searchField.setFont(new Font("SansSerif", Font.PLAIN, 15));
-        searchField.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
+        searchField.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Color.BLACK),
+                BorderFactory.createEmptyBorder(8, 12, 8, 12)));
         searchField.setBackground(Color.WHITE);
         sortSearchPanel.add(searchField);
 
@@ -154,6 +156,12 @@ public class AdminCategoryListView extends JFrame {
         actionCol.setCellRenderer(new ButtonRenderer());
         actionCol.setCellEditor(new ButtonEditor(new JCheckBox()));
         actionCol.setPreferredWidth(120);
+
+        DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer();
+        centerRenderer.setHorizontalAlignment(JLabel.CENTER);
+        categoryTable.getColumnModel().getColumn(0).setCellRenderer(centerRenderer);
+        categoryTable.getColumnModel().getColumn(1).setCellRenderer(centerRenderer);
+        categoryTable.getColumnModel().getColumn(2).setCellRenderer(centerRenderer);
 
         JScrollPane scrollPane = new JScrollPane(categoryTable);
         scrollPane.setBorder(BorderFactory.createEmptyBorder(0, 40, 30, 40));

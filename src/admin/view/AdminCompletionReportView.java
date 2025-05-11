@@ -1,6 +1,7 @@
 package admin.view;
 
 import javax.swing.*;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.util.List;
@@ -64,7 +65,8 @@ public class AdminCompletionReportView extends JFrame {
         add(action, BorderLayout.CENTER);
 
         JLabel lbl = new JLabel("Search Reports:");
-        lbl.setFont(new Font("SansSerif", Font.BOLD, 16));
+        lbl.setFont(new Font("SansSerif", Font.BOLD, 22));
+        lbl.setForeground(new Color(63, 94, 56));
         action.add(lbl);
 
         searchField = new JTextField(20);
@@ -73,7 +75,7 @@ public class AdminCompletionReportView extends JFrame {
                 BorderFactory.createLineBorder(Color.BLACK),
                 BorderFactory.createEmptyBorder(8, 12, 8, 12)));
         searchField.setBackground(Color.WHITE);
-        action.add(searchField);
+        action.add(searchField, BorderLayout.EAST);
 
         JButton searchBtn = new JButton("🔍");
         searchBtn.setFont(new Font("SansSerif", Font.BOLD, 20));
@@ -82,7 +84,7 @@ public class AdminCompletionReportView extends JFrame {
         searchBtn.setBorder(BorderFactory.createEmptyBorder());
         searchBtn.setFocusPainted(false);
         searchBtn.setToolTipText("Search");
-        action.add(searchBtn);
+        action.add(searchBtn, BorderLayout.EAST);
 
         String[] cols = {
                 "Report ID", "Service Name", "Coordinator",
@@ -114,6 +116,16 @@ public class AdminCompletionReportView extends JFrame {
         table.setSelectionBackground(new Color(255, 255, 210));
         table.setGridColor(Color.WHITE);
         table.setShowGrid(true);
+
+        DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer();
+        centerRenderer.setHorizontalAlignment(JLabel.CENTER);
+        table.getColumnModel().getColumn(0).setCellRenderer(centerRenderer);
+        table.getColumnModel().getColumn(1).setCellRenderer(centerRenderer);
+        table.getColumnModel().getColumn(2).setCellRenderer(centerRenderer);
+        table.getColumnModel().getColumn(3).setCellRenderer(centerRenderer);
+        table.getColumnModel().getColumn(4).setCellRenderer(centerRenderer);
+        table.getColumnModel().getColumn(5).setCellRenderer(centerRenderer);
+        table.getColumnModel().getColumn(6).setCellRenderer(centerRenderer);
 
         JScrollPane scroll = new JScrollPane(table);
         scroll.setBorder(BorderFactory.createEmptyBorder(0, 40, 30, 40));

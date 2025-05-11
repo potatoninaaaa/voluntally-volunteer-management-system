@@ -74,6 +74,11 @@ public class AdminVolunteersView extends JFrame {
         actionPanel.setBackground(new Color(245, 247, 242));
         actionPanel.setBorder(BorderFactory.createEmptyBorder(20, 40, 20, 40));
 
+        JLabel sectionTitle = new JLabel("All Volunteers:");
+        sectionTitle.setFont(new Font("SansSerif", Font.BOLD, 22));
+        sectionTitle.setForeground(new Color(63, 94, 56));
+        actionPanel.add(sectionTitle, BorderLayout.NORTH);
+
         // RIGHT side: search field + button
         JPanel rightPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         rightPanel.setBackground(new Color(245, 247, 242));
@@ -97,6 +102,7 @@ public class AdminVolunteersView extends JFrame {
         rightPanel.add(searchField);
         rightPanel.add(searchBtn);
 
+        actionPanel.add(sectionTitle, BorderLayout.WEST);
         actionPanel.add(rightPanel, BorderLayout.EAST);
 
         String[] columns = { "Volunteer ID", "Name", "Contact Info", "Age", "Gender", "Address", "Password", "Delete" };
@@ -129,6 +135,16 @@ public class AdminVolunteersView extends JFrame {
 
         volunteerTable.getColumn("Delete").setCellRenderer(new DeleteButtonRenderer());
         volunteerTable.getColumn("Delete").setCellEditor(new DeleteButtonEditor(new JCheckBox(), controller, this));
+
+        DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer();
+        centerRenderer.setHorizontalAlignment(JLabel.CENTER);
+        volunteerTable.getColumnModel().getColumn(0).setCellRenderer(centerRenderer);
+        volunteerTable.getColumnModel().getColumn(1).setCellRenderer(centerRenderer);
+        volunteerTable.getColumnModel().getColumn(2).setCellRenderer(centerRenderer);
+        volunteerTable.getColumnModel().getColumn(3).setCellRenderer(centerRenderer);
+        volunteerTable.getColumnModel().getColumn(4).setCellRenderer(centerRenderer);
+        volunteerTable.getColumnModel().getColumn(5).setCellRenderer(centerRenderer);
+        volunteerTable.getColumnModel().getColumn(6).setCellRenderer(centerRenderer);
 
         JScrollPane scrollPane = new JScrollPane(volunteerTable);
         scrollPane.setBorder(BorderFactory.createEmptyBorder(0, 40, 30, 40));
@@ -234,7 +250,7 @@ class DeleteButtonRenderer extends JButton implements javax.swing.table.TableCel
     public DeleteButtonRenderer() {
         setOpaque(true);
         setBackground(new Color(185, 50, 50));
-        setForeground(Color.WHITE);
+        setForeground(Color.RED);
         setFont(new Font("SansSerif", Font.BOLD, 14));
         setText("Delete");
         setFocusPainted(false);

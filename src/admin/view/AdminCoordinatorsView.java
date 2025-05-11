@@ -79,9 +79,9 @@ public class AdminCoordinatorsView extends JFrame {
         actionPanel.setBackground(new Color(245, 247, 242));
         actionPanel.setBorder(BorderFactory.createEmptyBorder(20, 40, 20, 40));
 
-        // Sorting panel with combo box
-        JLabel sortLabel = new JLabel("All Coordinators:");
-        sortLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
+        JLabel sortLabel = new JLabel("All Coordinators: ");
+        sortLabel.setFont(new Font("SansSerif", Font.BOLD, 22));
+        sortLabel.setForeground(new Color(63, 94, 56));
 
         searchField = new JTextField(20);
         searchField.setPreferredSize(new Dimension(220, 35));
@@ -106,10 +106,10 @@ public class AdminCoordinatorsView extends JFrame {
         addCoordinatorBtn.setFocusPainted(false);
         addCoordinatorBtn.setBorder(BorderFactory.createEmptyBorder(8, 18, 8, 18));
 
-        actionPanel.add(sortLabel);
-        actionPanel.add(searchField);
-        actionPanel.add(searchBtn);
-        actionPanel.add(addCoordinatorBtn);
+        actionPanel.add(sortLabel, BorderLayout.WEST);
+        actionPanel.add(searchField, BorderLayout.EAST);
+        actionPanel.add(searchBtn, BorderLayout.EAST);
+        actionPanel.add(addCoordinatorBtn, BorderLayout.EAST);
 
         // Create a main content panel that will hold both actionPanel and table
         JPanel contentPanel = new JPanel(new BorderLayout());
