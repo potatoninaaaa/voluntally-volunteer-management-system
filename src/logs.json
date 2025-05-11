@@ -1,0 +1,122 @@
+[
+  {
+    "timestamp": "2025-05-11 23:29:21",
+    "actor": "Server",
+    "action": "UIStarted",
+    "details": "Server control panel is visible"
+  },
+  {
+    "timestamp": "2025-05-11 23:29:22",
+    "actor": "Server",
+    "action": "RMI Bound",
+    "details": "IP = 192.168.1.206"
+  },
+  {
+    "timestamp": "2025-05-11 23:29:22",
+    "actor": "Server",
+    "action": "Started",
+    "details": "IP = 192.168.1.206"
+  },
+  {
+    "timestamp": "2025-05-11 23:29:41",
+    "actor": "Admin",
+    "action": "Admin Login Successful",
+    "details": "Admin login successful: admin@voluntally.ph"
+  },
+  {
+    "timestamp": "2025-05-11 23:33:06",
+    "actor": "Server",
+    "action": "UIStarted",
+    "details": "Server control panel is visible"
+  },
+  {
+    "timestamp": "2025-05-11 23:33:07",
+    "actor": "Server",
+    "action": "RMI Bound",
+    "details": "IP = 192.168.1.206"
+  },
+  {
+    "timestamp": "2025-05-11 23:33:07",
+    "actor": "Server",
+    "action": "Started",
+    "details": "IP = 192.168.1.206"
+  },
+  {
+    "timestamp": "2025-05-11 23:33:21",
+    "actor": "Admin",
+    "action": "Admin Login Successful",
+    "details": "Admin login successful: admin@voluntally.ph"
+  },
+  {
+    "timestamp": "2025-05-11 23:34:49",
+    "actor": "Server",
+    "action": "UIStarted",
+    "details": "Server control panel is visible"
+  },
+  {
+    "timestamp": "2025-05-11 23:34:50",
+    "actor": "Server",
+    "action": "RMI Bound",
+    "details": "IP = 192.168.1.206"
+  },
+  {
+    "timestamp": "2025-05-11 23:34:50",
+    "actor": "Server",
+    "action": "Started",
+    "details": "IP = 192.168.1.206"
+  },
+  {
+    "timestamp": "2025-05-11 23:35:08",
+    "actor": "Admin",
+    "action": "Admin Login Successful",
+    "details": "Admin login successful: admin@voluntally.ph"
+  },
+  {
+    "timestamp": "2025-05-11 23:35:20",
+    "actor": "Admin",
+    "action": "Fetched Categories",
+    "details": "Retrieved all categories"
+  },
+  {
+    "timestamp": "2025-05-11 23:35:20",
+    "actor": "Admin",
+    "action": "Successful Retrieval Coordinator List",
+    "details": "Retrieved list of coordinators."
+  },
+  {
+    "timestamp": "2025-05-11 23:35:20",
+    "actor": "Admin",
+    "action": "Fetched Categories",
+    "details": "Retrieved all categories"
+  },
+  {
+    "timestamp": "2025-05-11 23:35:20",
+    "actor": "Admin",
+    "action": "Successful Retrieval Coordinator List",
+    "details": "Retrieved list of coordinators."
+  },
+  {
+    "timestamp": "2025-05-11 23:39:15",
+    "actor": "Server",
+    "action": "UIStarted",
+    "details": "Server control panel is visible"
+  },
+  {
+    "timestamp": "2025-05-11 23:39:16",
+    "actor": "Server",
+    "action": "RMI Bound",
+    "details": "IP = 192.168.1.206"
+  },
+  {
+    "timestamp": "2025-05-11 23:39:16",
+    "actor": "Server",
+    "action": "Started",
+    "details": "IP = 192.168.1.206"
+  },
+  {
+    "timestamp": "2025-05-11 23:39:32",
+    "actor": "Admin",
+    "action": "Admin Login Successful",
+    "details": "Admin login successful: admin@voluntally.ph"
+  }
+]

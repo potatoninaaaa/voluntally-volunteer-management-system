@@ -29,9 +29,9 @@ public class AdminServicesController {
 
     private void setupEventListeners() {
         view.getCreateServiceBtn().addActionListener(e -> showCreateServiceDialog());
-        view.getSearchBtn().    addActionListener(e -> searchServices());
-        view.getSortComboBox(). addActionListener(e -> sortServices());
-        view.getLogoutBtn().    addActionListener(e -> {
+        view.getSearchBtn().       addActionListener(e -> searchServices());
+        view.getSortComboBox().    addActionListener(e -> sortServices());
+        view.getLogoutBtn().       addActionListener(e -> {
             int choice = JOptionPane.showConfirmDialog(
                     view,
                     "Are you sure you want to log out?",
@@ -50,23 +50,20 @@ public class AdminServicesController {
         view.getServicesButton().addActionListener(e ->
                 JOptionPane.showMessageDialog(view,
                         "You are already on the Services page",
-                        "Navigation", JOptionPane.INFORMATION_MESSAGE));
-
+                        "Navigation", JOptionPane.INFORMATION_MESSAGE)
+        );
         view.getVolunteersButton().addActionListener(e -> {
             view.dispose();
             new AdminVolunteersController(clientModel, serverIP);
         });
-
         view.getCoordinatorsButton().addActionListener(e -> {
             view.dispose();
             new AdminCoordinatorsController(clientModel, serverIP);
         });
-
         view.getCategoryButton().addActionListener(e -> {
             view.dispose();
             new AdminCategoryListController(clientModel, serverIP);
         });
-
         view.getReportButton().addActionListener(e -> {
             view.dispose();
             new AdminCompletionReportController(clientModel, serverIP);
@@ -76,12 +73,7 @@ public class AdminServicesController {
     private void loadServices() {
         try {
             List<Service> svcs = clientModel.getServiceStub().getAllServices();
-            for (Service s : svcs) {
-                s.setVolunteerCount(
-                        clientModel.getServiceStub().getVolunteerCount(s.getServiceID()));
-                s.setServiceDuration(
-                        clientModel.getServiceStub().getServiceDuration(s.getServiceID()));
-            }
+            populateCountsAndDurations(svcs);
             view.loadServices(svcs);
 
         } catch (RemoteException e) {
@@ -89,52 +81,98 @@ public class AdminServicesController {
                     "Error loading services: " + e.getMessage(),
                     "Load Error", JOptionPane.ERROR_MESSAGE);
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            JOptionPane.showMessageDialog(view,
+                    "Database error: " + e.getMessage(),
+                    "Load Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
     private void searchServices() {
-        String query = view.getSearchField().getText().trim().toLowerCase();
+        String keyword = view.getSearchField()
+                .getText()
+                .trim()
+                .toLowerCase();
+
         try {
-            List<Service> all = clientModel.getAdminStub().getAllServices();
-            List<Service> results = all.stream()
-                    .filter(s -> query.isEmpty()
-                            || s.getServiceName().toLowerCase().contains(query))
+            List<Service> all = clientModel.getServiceStub().getAllServices();
+
+            if (keyword.isEmpty()) {
+                populateCountsAndDurations(all);
+                view.loadServices(all);
+                return;
+            }
+
+            List<Service> filtered = all.stream()
+                    .filter(s ->
+                            String.valueOf(s.getServiceID()).contains(keyword) ||
+                                    s.getServiceName().toLowerCase().contains(keyword) ||
+                                    s.getCategoryName().toLowerCase().contains(keyword) ||
+                                    s.getServiceStatus().toLowerCase().contains(keyword) ||
+                                    s.getLocation().toLowerCase().contains(keyword) ||
+                                    String.valueOf(s.getVolunteerCount()).contains(keyword) ||
+                                    s.getServiceDuration().toLowerCase().contains(keyword)
+                    )
                     .collect(Collectors.toList());
 
-            if (results.isEmpty()) {
+            if (filtered.isEmpty()) {
                 JOptionPane.showMessageDialog(view,
-                        "No services match: " + query,
-                        "Search Results", JOptionPane.INFORMATION_MESSAGE);
+                        "No services found matching: \"" + keyword + "\"",
+                        "Search Results",
+                        JOptionPane.INFORMATION_MESSAGE);
             }
-            view.loadServices(results);
+
+            populateCountsAndDurations(filtered);
+            view.loadServices(filtered);
+
         } catch (RemoteException e) {
             JOptionPane.showMessageDialog(view,
-                    "Search failed: " + e.getMessage(),
-                    "Error", JOptionPane.ERROR_MESSAGE);
+                    "Error searching services: " + e.getMessage(),
+                    "Search Error", JOptionPane.ERROR_MESSAGE);
+            e.printStackTrace();
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(view,
+                    "Database error during search: " + e.getMessage(),
+                    "Search Error", JOptionPane.ERROR_MESSAGE);
+            e.printStackTrace();
         }
     }
 
     private void sortServices() {
         int opt = view.getSortComboBox().getSelectedIndex();
         try {
-            List<Service> services = clientModel.getAdminStub().getAllServices();
+            List<Service> services = clientModel.getServiceStub().getAllServices();
             switch (opt) {
                 case 0 -> services.sort(Comparator.comparingInt(Service::getServiceID));
                 case 1 -> services.sort(Comparator.comparingInt(Service::getServiceID).reversed());
                 case 2 -> services.sort(Comparator.comparing(Service::getServiceName, String.CASE_INSENSITIVE_ORDER));
                 case 3 -> services.sort(Comparator.comparing(Service::getServiceName, String.CASE_INSENSITIVE_ORDER).reversed());
-                case 4 -> services.sort(Comparator.comparing(Service::getCategoryName, String.CASE_INSENSITIVE_ORDER));
-                case 5 -> services.sort(Comparator.comparing(Service::getCategoryName, String.CASE_INSENSITIVE_ORDER).reversed());
             }
+
+            populateCountsAndDurations(services);
             view.loadServices(services);
+
         } catch (RemoteException e) {
             JOptionPane.showMessageDialog(view,
                     "Error sorting services: " + e.getMessage(),
                     "Sort Error", JOptionPane.ERROR_MESSAGE);
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(view,
+                    "Database error: " + e.getMessage(),
+                    "Sort Error", JOptionPane.ERROR_MESSAGE);
         }
     }
+
+    private void populateCountsAndDurations(List<Service> list) throws RemoteException, SQLException {
+        for (Service s : list) {
+            s.setVolunteerCount(
+                    clientModel.getServiceStub().getVolunteerCount(s.getServiceID()));
+            s.setServiceDuration(
+                    clientModel.getServiceStub().getServiceDuration(s.getServiceID()));
+        }
+    }
+
     public void showCreateServiceDialog() {
+        view.dispose();
         new AdminCreateServiceController(clientModel, serverIP, this::loadServices);
     }
 

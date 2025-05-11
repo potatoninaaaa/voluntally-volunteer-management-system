@@ -69,7 +69,9 @@ public class AdminCompletionReportView extends JFrame {
 
         searchField = new JTextField(20);
         searchField.setFont(new Font("SansSerif", Font.PLAIN, 15));
-        searchField.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
+        searchField.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Color.BLACK),
+                BorderFactory.createEmptyBorder(8, 12, 8, 12)));
         searchField.setBackground(Color.WHITE);
         action.add(searchField);
 

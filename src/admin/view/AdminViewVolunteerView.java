@@ -84,6 +84,12 @@ public class AdminViewVolunteerView extends JFrame {
         searchField = new JTextField(20);
         searchField.setPreferredSize(new Dimension(220, 35));
         searchField.setFont(new Font("SansSerif", Font.PLAIN, 14));
+        searchField.setBorder(BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(Color.BLACK),
+                        BorderFactory.createEmptyBorder(8, 12, 8, 12)
+                )
+        );
+        searchField.setBackground(Color.WHITE);
         actionPanel.add(searchField);
 
         searchBtn = new JButton("\uD83D\uDD0D Search");

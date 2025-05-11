@@ -46,7 +46,6 @@ public class AdminViewCompletionReportView extends JFrame {
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.weightx = 1;
 
-        // Title (spanning all 3 columns)
         JLabel title = new JLabel("Completion Report");
         title.setFont(new Font("SansSerif", Font.BOLD, 32));
         title.setForeground(new Color(34,97,60));
@@ -55,32 +54,27 @@ public class AdminViewCompletionReportView extends JFrame {
 
         gbc.gridwidth = 1; // back to single columns
 
-        // Row 1: Report ID | Service ID | Coordinator ID
         gbc.gridy=1;
         form.add(labeled("Report ID:", reportIDField),   gbcAt(0,gbc));
         form.add(labeled("Service ID:", serviceIDField), gbcAt(1,gbc));
         form.add(labeled("Coordinator ID:", coordinatorIDField), gbcAt(2,gbc));
 
-        // Row 2: Service Name | Category | Status
         gbc.gridy=2;
         form.add(labeled("Service Name:", serviceNameField), gbcAt(0,gbc));
         form.add(labeled("Category:",      categoryField),   gbcAt(1,gbc));
         form.add(labeled("Status:",        statusComboBox),  gbcAt(2,gbc));
 
-        // Row 3: End Date | End Time | (empty)
         gbc.gridy=3;
         form.add(labeled("End Date:", endDateField),  gbcAt(0,gbc));
         form.add(labeled("End Time:", endTimeField),  gbcAt(1,gbc));
         form.add(Box.createGlue(),                    gbcAt(2,gbc));
 
-        // Row 4: Feedback label (spanning all 3)
         gbc.gridy=4; gbc.gridx=0; gbc.gridwidth=3;
         JLabel fbLabel = new JLabel("Feedback:");
         fbLabel.setFont(new Font("SansSerif", Font.BOLD, 16));
         fbLabel.setForeground(new Color(34,97,60));
         form.add(fbLabel, gbc);
 
-        // Row 5: Feedback area (spanning all 3, and expands)
         gbc.gridy=5;
         gbc.fill = GridBagConstraints.BOTH;
         gbc.weighty = 1;
@@ -89,7 +83,6 @@ public class AdminViewCompletionReportView extends JFrame {
 
         add(form, BorderLayout.CENTER);
 
-        // ---- Button at bottom ----
         goBackButton.setBackground(new Color(185,50,50));
         goBackButton.setForeground(Color.WHITE);
         goBackButton.setFont(new Font("SansSerif", Font.BOLD, 14));

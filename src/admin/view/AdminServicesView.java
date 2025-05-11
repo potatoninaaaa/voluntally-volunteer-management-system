@@ -80,9 +80,7 @@ public class AdminServicesView extends JFrame {
                 "Service ID Ascending",
                 "Service ID Descending",
                 "Service Name Ascending",
-                "Service Name Descending",
-                "Category Ascending",
-                "Category Descending"
+                "Service Name Descending"
         };
 
         sortComboBox = new JComboBox<>(sortOptions);
@@ -100,7 +98,9 @@ public class AdminServicesView extends JFrame {
         searchField = new JTextField(20);
         searchField.setPreferredSize(new Dimension(220, 35));
         searchField.setFont(new Font("SansSerif", Font.PLAIN, 15));
-        searchField.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
+        searchField.setBorder(BorderFactory.createCompoundBorder(
+                        BorderFactory.createLineBorder(Color.BLACK),
+                        BorderFactory.createEmptyBorder(8, 12, 8, 12)));
         searchField.setBackground(Color.WHITE);
 
         searchBtn = new JButton("🔍");
@@ -201,6 +201,17 @@ public class AdminServicesView extends JFrame {
         servicesTable.setShowHorizontalLines(false);
         servicesTable.setShowVerticalLines(false);
         servicesTable.setIntercellSpacing(new Dimension(0, 0));
+        DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer();
+        centerRenderer.setHorizontalAlignment(SwingConstants.CENTER);
+
+        for (int col = 0; col < servicesTable.getColumnCount(); col++) {
+            if (col != 5) {
+                servicesTable.getColumnModel()
+                        .getColumn(col)
+                        .setCellRenderer(centerRenderer);
+            }
+        }
+
         ((JComponent) servicesTable.getDefaultRenderer(Object.class)).setOpaque(true);
         // Action column button style
         TableColumn actionCol = servicesTable.getColumnModel().getColumn(5);

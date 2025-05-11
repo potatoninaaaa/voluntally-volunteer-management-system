@@ -46,46 +46,6 @@ public class AdminVolunteersController {
         }
     }
 
-    // Sort volunteers based on index and reload table
-    public void sortVolunteers(int sortIndex) {
-        try {
-            List<Volunteers> volunteersList = clientModel.getAdminStub().getAllVolunteers();
-
-            switch (sortIndex) {
-                case 0:
-                    volunteersList.sort(Comparator.comparingInt(Volunteers::getVolunteerID));
-                    break;
-                case 1:
-                    volunteersList.sort(Comparator.comparingInt(Volunteers::getVolunteerID).reversed());
-                    break;
-                case 2:
-                    volunteersList
-                            .sort(Comparator.comparing(Volunteers::getVolunteerName, String.CASE_INSENSITIVE_ORDER));
-                    break;
-                case 3:
-                    volunteersList.sort(Comparator
-                            .comparing(Volunteers::getVolunteerName, String.CASE_INSENSITIVE_ORDER).reversed());
-                    break;
-            }
-
-            adminVolunteersView.clearTable();
-            for (Volunteers v : volunteersList) {
-                adminVolunteersView.addVolunteerToTable(new Object[] {
-                        v.getVolunteerID(),
-                        v.getVolunteerName(),
-                        v.getContactInfo(),
-                        v.getAge(),
-                        v.getGender(),
-                        v.getAddress(),
-                        v.getPassword(),
-                        "Delete"
-                });
-            }
-        } catch (RemoteException e) {
-            JOptionPane.showMessageDialog(adminVolunteersView, "Error sorting volunteers: " + e.getMessage());
-        }
-    }
-
     // Navigation bar logic
     private void setupNavigationButtons() {
         adminVolunteersView.getServicesButton().addActionListener(e -> {
