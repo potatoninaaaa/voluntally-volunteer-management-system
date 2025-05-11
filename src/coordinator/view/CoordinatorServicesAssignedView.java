@@ -19,7 +19,6 @@ public class CoordinatorServicesAssignedView extends JFrame {
     private ActionListener volunteersButtonListener;
     private ActionListener reportButtonListener;
 
-    private JComboBox<String> searchByCombo;
     private JTextField searchField;
     private JButton searchButton;
 
@@ -44,39 +43,54 @@ public class CoordinatorServicesAssignedView extends JFrame {
         JPanel mainContent = new JPanel(new BorderLayout());
         mainContent.setBackground(mainBg);
         mainContent.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-        JPanel titlePanel = new JPanel(new BorderLayout());
-        titlePanel.setBackground(mainBg);
+        JPanel topBar = new JPanel(new GridBagLayout());
+        topBar.setBackground(mainBg);
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(0, 8, 0, 8);
+        gbc.gridy = 0;
+
+        // 'Services You Lead:' label
+        gbc.gridx = 0;
+        gbc.weightx = 0;
+        gbc.anchor = GridBagConstraints.WEST;
         JLabel titleLabel = new JLabel("Services You Lead:");
         titleLabel.setFont(poppinsRegular.deriveFont(Font.PLAIN, 15f));
-        titleLabel.setForeground(sectionGray);
-        titlePanel.add(titleLabel, BorderLayout.WEST);
+        titleLabel.setForeground(new Color(34, 34, 34));
+        topBar.add(titleLabel, gbc);
 
-        JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-        searchPanel.setBackground(mainBg);
-
-        searchByCombo = new JComboBox<>(new String[] { "ID", "Name", "Category", "Location" });
-        searchByCombo.setFont(new Font("Arial", Font.PLAIN, 14));
-        searchByCombo.setPreferredSize(new Dimension(100, 32));
-
+        // Search field
+        gbc.gridx = 1;
+        gbc.weightx = 0;
+        gbc.fill = GridBagConstraints.NONE;
         searchField = new JTextField();
         searchField.setFont(new Font("Arial", Font.PLAIN, 14));
-        searchField.setPreferredSize(new Dimension(200, 32));
+        searchField.setPreferredSize(new Dimension(220, 32));
+        searchField.setMaximumSize(new Dimension(220, 32));
+        searchField.setMinimumSize(new Dimension(220, 32));
+        searchField.setForeground(new Color(34, 34, 34));
+        topBar.add(searchField, gbc);
 
+        // Search button
+        gbc.gridx = 2;
+        gbc.weightx = 0;
+        gbc.fill = GridBagConstraints.NONE;
         searchButton = new JButton("Search");
         searchButton.setFont(new Font("Arial", Font.BOLD, 14));
         searchButton.setBackground(headerYellow);
         searchButton.setForeground(headerGreen);
         searchButton.setFocusPainted(false);
+        topBar.add(searchButton, gbc);
 
-        searchPanel.add(searchByCombo);
-        searchPanel.add(searchField);
-        searchPanel.add(searchButton);
-        titlePanel.add(searchPanel, BorderLayout.CENTER);
+        // Spacer
+        gbc.gridx = 3;
+        gbc.weightx = 1;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        topBar.add(Box.createRigidArea(new Dimension(10, 0)), gbc);
 
-        mainContent.add(titlePanel, BorderLayout.NORTH);
-
-        JPanel sortPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-        sortPanel.setBackground(mainBg);
+        // 'Sort by:' label
+        gbc.gridx = 4;
+        gbc.weightx = 0;
+        gbc.fill = GridBagConstraints.NONE;
         JLabel sortLabel = new JLabel("Sort by:");
         sortLabel.setFont(new Font("Arial", Font.PLAIN, 14));
         sortLabel.setForeground(new Color(80, 80, 80));
@@ -105,17 +119,27 @@ public class CoordinatorServicesAssignedView extends JFrame {
                 return label;
             }
         });
-        sortPanel.add(sortLabel);
-        sortPanel.add(sortCategoryCombo);
-        titlePanel.add(sortPanel, BorderLayout.EAST);
-        mainContent.add(titlePanel, BorderLayout.NORTH);
+        topBar.add(sortLabel, gbc);
+
+        // Sort dropdown
+        gbc.gridx = 5;
+        topBar.add(sortCategoryCombo, gbc);
+
+        mainContent.add(topBar, BorderLayout.NORTH);
         servicesPanel = new JPanel();
         servicesPanel.setLayout(new BoxLayout(servicesPanel, BoxLayout.Y_AXIS));
         servicesPanel.setBackground(mainBg);
         JScrollPane scrollPane = new JScrollPane(servicesPanel);
         scrollPane.setBorder(null);
         scrollPane.getViewport().setBackground(mainBg);
+        scrollPane.setFocusable(true);
+        servicesPanel.setFocusable(true);
+        scrollPane.getVerticalScrollBar().setUnitIncrement(16); // smoother scrolling
+        // scrollPane.setPreferredSize(new Dimension(900, 500)); // optional: adjust as
+        // needed
         mainContent.add(scrollPane, BorderLayout.CENTER);
+        // Request focus so keyboard navigation works
+        SwingUtilities.invokeLater(() -> scrollPane.requestFocusInWindow());
         add(mainContent, BorderLayout.CENTER);
         setVisible(true);
     }
@@ -202,7 +226,7 @@ public class CoordinatorServicesAssignedView extends JFrame {
         messagePanel.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(new Color(180, 200, 170), 2),
                 BorderFactory.createEmptyBorder(40, 40, 40, 40)));
-        messagePanel.setMaximumSize(new Dimension(500, 250));
+        // messagePanel.setMaximumSize(new Dimension(500, 250));
         messagePanel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JLabel iconLabel = new JLabel("\uD83D\uDCCB"); // 📋 emoji
@@ -283,7 +307,7 @@ public class CoordinatorServicesAssignedView extends JFrame {
 
         JLabel title = new JLabel(service.getServiceName());
         title.setFont(titleFont);
-        title.setForeground(white);
+        title.setForeground(new Color(34, 34, 34));
         gbc.gridx = 0;
         gbc.gridy = 0;
         gbc.gridwidth = 1;
@@ -292,22 +316,21 @@ public class CoordinatorServicesAssignedView extends JFrame {
         gbc.insets = new Insets(0, 0, 8, 0);
         card.add(title, gbc);
 
-        JLabel status = new JLabel("Completed");
-        status.setOpaque(true);
-        status.setBackground(statusBg);
-        status.setForeground(white);
-        status.setFont(new Font("Arial", Font.BOLD, 18));
-        status.setHorizontalAlignment(SwingConstants.CENTER);
-        status.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(statusBg, 1, true),
-                BorderFactory.createEmptyBorder(14, 80, 14, 80)));
+        JPanel statusPanel = new JPanel(new BorderLayout());
+        statusPanel.setBackground(statusBg);
+        statusPanel.setBorder(BorderFactory.createEmptyBorder(14, 0, 14, 0));
+        JLabel statusLabel = new JLabel("Completed", SwingConstants.CENTER);
+        statusLabel.setFont(new Font("Arial", Font.BOLD, 18));
+        statusLabel.setForeground(new Color(34, 34, 34));
+        statusPanel.add(statusLabel, BorderLayout.CENTER);
         gbc.gridx = 1;
         gbc.gridy = 0;
         gbc.gridwidth = 1;
         gbc.weightx = 1;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.NORTH;
         gbc.insets = new Insets(0, 0, 8, 0);
-        card.add(status, gbc);
+        card.add(statusPanel, gbc);
 
         // Service info (left, aligned with title)
         JPanel infoPanel = new JPanel();
@@ -317,17 +340,17 @@ public class CoordinatorServicesAssignedView extends JFrame {
         JLabel idLabel = new JLabel("<html><b>Service ID:</b> <span style='font-weight:normal;'>"
                 + service.getServiceID() + "</span></html>");
         idLabel.setFont(labelFont);
-        idLabel.setForeground(white);
+        idLabel.setForeground(new Color(34, 34, 34));
         infoPanel.add(idLabel);
         JLabel catLabel = new JLabel("<html><b>Category:</b> <span style='font-weight:normal;'>"
                 + service.getCategoryName() + "</span></html>");
         catLabel.setFont(labelFont);
-        catLabel.setForeground(white);
+        catLabel.setForeground(new Color(34, 34, 34));
         infoPanel.add(catLabel);
         JLabel locLabel = new JLabel(
                 "<html><b>Location:</b> <span style='font-weight:normal;'>" + service.getLocation() + "</span></html>");
         locLabel.setFont(labelFont);
-        locLabel.setForeground(white);
+        locLabel.setForeground(new Color(34, 34, 34));
         infoPanel.add(locLabel);
         gbc.gridx = 0;
         gbc.gridy = 1;
@@ -343,14 +366,14 @@ public class CoordinatorServicesAssignedView extends JFrame {
         rightPanel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 0));
         JLabel benTitle = new JLabel("BENEFICIARIES:");
         benTitle.setFont(labelFont);
-        benTitle.setForeground(white);
+        benTitle.setForeground(new Color(34, 34, 34));
         benTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
         rightPanel.add(benTitle);
         int count = 1;
         for (String b : service.getBeneficiaries()) {
             JLabel ben = new JLabel(count++ + ". " + b);
             ben.setFont(valueFont);
-            ben.setForeground(white);
+            ben.setForeground(new Color(34, 34, 34));
             ben.setAlignmentX(Component.LEFT_ALIGNMENT);
             rightPanel.add(ben);
         }
@@ -370,17 +393,17 @@ public class CoordinatorServicesAssignedView extends JFrame {
         startPanel.setLayout(new BoxLayout(startPanel, BoxLayout.Y_AXIS));
         JLabel startLabel = new JLabel("START");
         startLabel.setFont(labelFont);
-        startLabel.setForeground(white);
+        startLabel.setForeground(new Color(34, 34, 34));
         startPanel.add(startLabel);
         JLabel startDate = new JLabel(
                 "<html><b>Date:</b> <span style='font-weight:normal;'>" + service.getStartDate() + "</span></html>");
         startDate.setFont(valueFont);
-        startDate.setForeground(white);
+        startDate.setForeground(new Color(34, 34, 34));
         startPanel.add(startDate);
         JLabel startTime = new JLabel(
                 "<html><b>Time:</b> <span style='font-weight:normal;'>" + service.getStartTime() + "</span></html>");
         startTime.setFont(valueFont);
-        startTime.setForeground(white);
+        startTime.setForeground(new Color(34, 34, 34));
         startPanel.add(startTime);
         JPanel endPanel = new JPanel();
         endPanel.setBackground(new Color(151, 186, 120));
@@ -388,17 +411,17 @@ public class CoordinatorServicesAssignedView extends JFrame {
         endPanel.setLayout(new BoxLayout(endPanel, BoxLayout.Y_AXIS));
         JLabel endLabel = new JLabel("END");
         endLabel.setFont(labelFont);
-        endLabel.setForeground(white);
+        endLabel.setForeground(new Color(34, 34, 34));
         endPanel.add(endLabel);
         JLabel endDate = new JLabel(
                 "<html><b>Date:</b> <span style='font-weight:normal;'>" + service.getEndDate() + "</span></html>");
         endDate.setFont(valueFont);
-        endDate.setForeground(white);
+        endDate.setForeground(new Color(34, 34, 34));
         endPanel.add(endDate);
         JLabel endTime = new JLabel(
                 "<html><b>Time:</b> <span style='font-weight:normal;'>" + service.getEndTime() + "</span></html>");
         endTime.setFont(valueFont);
-        endTime.setForeground(white);
+        endTime.setForeground(new Color(34, 34, 34));
         endPanel.add(endTime);
         startEndPanel.add(startPanel);
         startEndPanel.add(endPanel);
@@ -475,7 +498,7 @@ public class CoordinatorServicesAssignedView extends JFrame {
     }
 
     public JComboBox<String> getSearchByCombo() {
-        return searchByCombo;
+        return null;
     }
 
     public JTextField getSearchField() {
