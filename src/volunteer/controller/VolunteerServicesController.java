@@ -77,11 +77,7 @@ public class VolunteerServicesController {
                         "Success",
                         JOptionPane.INFORMATION_MESSAGE);
                 volunteerServicesView.dispose();
-                // Refresh the dashboard view for the current user
-                VolunteerDashboardController dashboardController = new VolunteerDashboardController(model, serverIP);
-                dashboardController.setCurrentVolunteer(currentVolunteer);
-                dashboardController.setEmail(currentVolunteer.getContactInfo());
-                dashboardController.setVolunteerID(currentVolunteer.getVolunteerID());
+
             } else {
                 String status = volunteersStub.getVolunteerAssignmentStatus(
                         currentVolunteer.getVolunteerID(),

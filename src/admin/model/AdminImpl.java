@@ -8,10 +8,7 @@ import volunteer.model.Volunteer;
 
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Date;
@@ -27,60 +24,44 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
     @Override
     public boolean createCategory(String categoryName, String description) throws RemoteException {
         try (Connection connection = MySQLConnection.getConnection()) {
-            int newID = 1;
-            PreparedStatement getMaxID = connection.prepareStatement("SELECT MAX(categoryID) FROM category");
-            ResultSet rs = getMaxID.executeQuery();
-            if (rs.next()) {
-                newID = rs.getInt(1) + 1;
+            CallableStatement cs = connection.prepareCall("{CALL CreateCategory(?, ?)}");
+            cs.setString(1, categoryName);
+            cs.setString(2, description);
+
+            cs.execute();
+
+            logs.logEvent("Admin", "New Category", "New Category created: " + categoryName);
+            return true;
+        } catch (SQLException e){
+            if ("45000".equals(e.getSQLState())) {
+                logs.logEvent("Admin", "Duplicate Category", "Attempt to create duplicate category: "+ categoryName);
+            } else {
+                e.printStackTrace();
+                logs.logEvent("Admin", "SQL Error Category", "SQL error while creating category: "+ e.getMessage());
             }
-
-            PreparedStatement checkCategory = connection
-                    .prepareStatement("SELECT COUNT(*) FROM category WHERE categoryName = ?");
-            checkCategory.setString(1, categoryName);
-            ResultSet checkCategoryName = checkCategory.executeQuery();
-            if (checkCategoryName.next() && checkCategoryName.getInt(1) > 0) {
-                System.out.println("Category Name already exist.");
-                logs.logEvent("Admin", "Duplicate Category", "Attempt to create duplicate category: " + categoryName);
-                return false;
-            }
-
-            PreparedStatement insertCategory = connection.prepareStatement(
-                    "INSERT INTO category (categoryID, categoryName, description) VALUES (?, ?, ?)");
-            insertCategory.setInt(1, newID);
-            insertCategory.setString(2, categoryName);
-            insertCategory.setString(3, description);
-
-            int rowsInserted = insertCategory.executeUpdate();
-            if (rowsInserted > 0) {
-                logs.logEvent("Admin", "New Category", "New category created: " + categoryName);
-            }
-            return rowsInserted > 0;
-
-        } catch (SQLException exc) {
-            exc.printStackTrace();
-            logs.logEvent("Admin", "SQL Error Category", "SQL error while creating category: " + exc.getMessage());
             return false;
         }
     }
 
     @Override
     public boolean addCoordinator(String name, String email, String password) throws RemoteException {
-        try (Connection conn = MySQLConnection.getConnection()) {
-            String query = "INSERT INTO coordinator (coordinatorName, coordEmail, coordPassword) VALUES (?, ?, ?)";
-            PreparedStatement stmt = conn.prepareStatement(query);
-            stmt.setString(1, name);
-            stmt.setString(2, email);
-            stmt.setString(3, password);
+        try (Connection connection = MySQLConnection.getConnection()){
+            String sql = "{CALL CreateCoordinator(?, ?, ?)}";
+            CallableStatement statement = connection.prepareCall(sql);
+            statement.setString(1, name);
+            statement.setString(2, email);
+            statement.setString(3, password);
 
-            int rowsAffected = stmt.executeUpdate();
-            if (rowsAffected > 0) {
-                logs.logEvent("Admin", "New Coordinator Added", "New coordinator added: " + name + " (" + email + ")");
-            }
-            return rowsAffected > 0;
-        } catch (SQLException e) {
-            logs.logEvent("Admin", "SQL Error Adding Coordinator",
-                    "SQL error while adding coordinator: " + e.getMessage());
-            throw new RemoteException("Database error", e);
+            statement.execute();
+
+            logs.logEvent("Admin", "New Coordinator Added", "New Coordinator added: " + name + " (" + email + ")");
+            return true;
+
+
+        } catch (SQLException exception) {
+            String errorMessage = exception.getMessage();
+            logs.logEvent("Admin", "SQL Error Adding Coordinator", errorMessage);
+            throw new RemoteException(errorMessage, exception);
         }
     }
 
