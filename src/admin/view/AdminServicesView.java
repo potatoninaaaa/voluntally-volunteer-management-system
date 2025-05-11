@@ -23,7 +23,7 @@ public class AdminServicesView extends JFrame {
     public AdminServicesView(AdminServicesController controller) {
         setTitle("VolunTally - Admin Dashboard");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(1100, 700);
+        setSize(1250, 700);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
 

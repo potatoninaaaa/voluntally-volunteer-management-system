@@ -1,8 +1,8 @@
 package admin.controller;
 
+import admin.interfaces.ServiceRemote;
 import admin.model.CompletionReport;
 import admin.model.Service;
-import admin.model.ServiceImpl;
 import admin.view.AdminViewCompletionReportView;
 import connection.ClientModel;
 
@@ -16,19 +16,28 @@ public class AdminViewCompletionReportController {
     private final ClientModel clientModel;
     private final String serverIP;
     private final int serviceId;
-    private final ServiceImpl serviceDao;
+    private final ServiceRemote serviceStub;
 
-    public AdminViewCompletionReportController(ClientModel clientModel,
+    public AdminViewCompletionReportController(
+            ClientModel clientModel,
             String serverIP,
-            int serviceId) {
+            int serviceId
+    ) {
         this.clientModel = clientModel;
-        this.serverIP = serverIP;
-        this.serviceId = serviceId;
-        this.view = new AdminViewCompletionReportView();
-        this.serviceDao = new ServiceImpl();
+        this.serverIP    = serverIP;
+        this.serviceId   = serviceId;
+        this.view        = new AdminViewCompletionReportView();
+
+        // lookup the remote Service stub
+        try {
+            this.serviceStub = clientModel.getServiceStub();
+        } catch (Exception e) {
+            throw new RuntimeException("Could not lookup ServiceRemote stub", e);
+        }
 
         loadReport();
         setupListeners();
+        view.setVisible(true);
     }
 
     private void loadReport() {
@@ -42,12 +51,12 @@ public class AdminViewCompletionReportController {
                 return;
             }
 
-            // fetch all reports and pick the one for this service
-            List<CompletionReport> reports = clientModel.getAdminStub().getCompletionReports();
+            // fetch all reports and find ours
+            List<CompletionReport> reports =
+                    clientModel.getAdminStub().getCompletionReports();
             CompletionReport rpt = reports.stream()
                     .filter(r -> r.getServiceID() == serviceId)
-                    .findFirst()
-                    .orElse(null);
+                    .findFirst().orElse(null);
 
             if (rpt == null) {
                 JOptionPane.showMessageDialog(view,
@@ -59,13 +68,13 @@ public class AdminViewCompletionReportController {
                 return;
             }
 
-            // now fetch the Service (which has the category name)
-            Service svc = serviceDao.getServiceById(serviceId);
+            // fetch the Service over RMI to get category name, etc.
+            Service svc = serviceStub.getServiceById(serviceId);
             String categoryName = (svc != null)
                     ? svc.getCategoryName()
                     : "Unknown";
 
-            // populate fields
+            // populate view fields
             view.getReportIDField().setText(String.valueOf(rpt.getReportID()));
             view.getServiceIDField().setText(String.valueOf(rpt.getServiceID()));
             view.getCoordinatorIDField().setText(String.valueOf(rpt.getCoordinatorID()));
@@ -80,7 +89,8 @@ public class AdminViewCompletionReportController {
             e.printStackTrace();
             JOptionPane.showMessageDialog(view,
                     "Error loading report or service details:\n" + e.getMessage(),
-                    "Error", JOptionPane.ERROR_MESSAGE);
+                    "Remote/DB Error",
+                    JOptionPane.ERROR_MESSAGE);
             view.dispose();
         }
     }

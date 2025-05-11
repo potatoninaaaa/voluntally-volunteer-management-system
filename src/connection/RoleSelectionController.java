@@ -4,7 +4,6 @@ import admin.controller.AdminLoginController;
 import coordinator.controller.CoordinatorLoginController;
 import volunteer.controller.VolunteerLoginController;
 
-import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
@@ -29,8 +28,8 @@ public class RoleSelectionController {
             @Override
             public void actionPerformed(ActionEvent e) {
                 roleModel.setSelectedRole("Admin");
-                new AdminLoginController(clientModel, serverIP);
                 roleView.dispose();
+                new AdminLoginController(clientModel, serverIP);
             }
         });
 
@@ -38,8 +37,8 @@ public class RoleSelectionController {
             @Override
             public void actionPerformed(ActionEvent e) {
                 roleModel.setSelectedRole("Coordinator");
-                new CoordinatorLoginController(clientModel, serverIP);
                 roleView.dispose();
+                new CoordinatorLoginController(clientModel, serverIP);
             }
         });
 
@@ -47,9 +46,8 @@ public class RoleSelectionController {
             @Override
             public void actionPerformed(ActionEvent e) {
                 roleModel.setSelectedRole("Volunteer");
-                //JOptionPane.showMessageDialog(roleView, "Volunteer Role Selected");
-                new VolunteerLoginController(clientModel, serverIP);
                 roleView.dispose();
+                new VolunteerLoginController(clientModel, serverIP);
             }
         });
     }

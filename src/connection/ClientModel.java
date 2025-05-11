@@ -2,6 +2,7 @@ package connection;
 
 import admin.interfaces.Admin;
 import admin.interfaces.AdminLogin;
+import admin.interfaces.ServiceRemote;
 import coordinator.interfaces.Coordinator;
 import coordinator.interfaces.CoordinatorLogin;
 import volunteer.interfaces.VolunteerLogin;
@@ -18,6 +19,8 @@ public class ClientModel {
     private CoordinatorLogin  coordinatorLogin;
     private Coordinator coordinator;
 
+    private ServiceRemote service;
+
     public boolean connectToServer(String ip) {
         try{
             // Update database connection with new IP
@@ -30,6 +33,7 @@ public class ClientModel {
             admin = (Admin) registry.lookup("admin");
             coordinatorLogin = (CoordinatorLogin) registry.lookup("coordinatorLogin");
             coordinator = (Coordinator) registry.lookup("coordinator");
+            service = (ServiceRemote) registry.lookup("service");
             System.out.println("Server successfully connected to " + ip);
             return true;
         } catch (Exception e) {
@@ -50,4 +54,6 @@ public class ClientModel {
     public Coordinator getCoordinator() {
         return coordinator;
     }
+
+    public ServiceRemote getServiceStub(){return  service; }
 }

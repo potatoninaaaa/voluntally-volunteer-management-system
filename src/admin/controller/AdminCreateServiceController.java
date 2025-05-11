@@ -1,13 +1,13 @@
 package admin.controller;
 
-import admin.view.AdminCreateServiceView;
+import admin.interfaces.ServiceRemote;
 import admin.model.Category;
 import admin.model.Coordinators;
-import admin.model.ServiceImpl;
+import admin.view.AdminCreateServiceView;
 import connection.ClientModel;
-import connection.MySQLConnection;
 
 import javax.swing.*;
+import java.rmi.RemoteException;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Objects;
@@ -16,20 +16,31 @@ public class AdminCreateServiceController {
     private final AdminCreateServiceView view;
     private final ClientModel clientModel;
     private final String serverIP;
-    private final ServiceImpl serviceDao;
+    private final ServiceRemote serviceStub;
     private final List<String> allBens;
 
-    public AdminCreateServiceController(ClientModel clientModel, String serverIP, Runnable onSuccessCallback) {
+    public AdminCreateServiceController(
+            ClientModel clientModel,
+            String serverIP,
+            Runnable onSuccessCallback
+    ) {
         this.clientModel = clientModel;
-        this.serverIP = serverIP;
+        this.serverIP    = serverIP;
+
+        // look up the remote Service stub
+        try {
+            this.serviceStub = clientModel.getServiceStub();
+        } catch (Exception e) {
+            throw new RuntimeException("Could not lookup ServiceRemote stub", e);
+        }
+
         this.view = new AdminCreateServiceView();
-        this.serviceDao = new ServiceImpl();
         this.view.setVisible(true);
 
+        // fetch master beneficiary list over RMI
         try {
-            // Load master list of all beneficiaries
-            this.allBens = serviceDao.getAllBeneficiaryNames();
-        } catch (SQLException e) {
+            this.allBens = serviceStub.getAllBeneficiaryNames();
+        } catch (RemoteException | SQLException e) {
             throw new RuntimeException("Unable to load beneficiary list", e);
         }
 
@@ -43,9 +54,11 @@ public class AdminCreateServiceController {
         try {
             JComboBox<String> combo = view.getCategoryCombo();
             combo.removeAllItems();
-            for (Category c : clientModel.getAdminStub().getCategories()) {
-                combo.addItem(c.getCategoryID() + " – " + c.getCategoryName());
-            }
+            clientModel.getAdminStub()
+                    .getCategories()
+                    .forEach(c ->
+                            combo.addItem(c.getCategoryID() + " – " + c.getCategoryName())
+                    );
         } catch (Exception e) {
             showError("Failed to load categories", e);
         }
@@ -55,9 +68,11 @@ public class AdminCreateServiceController {
         try {
             JComboBox<String> combo = view.getCoordinatorCombo();
             combo.removeAllItems();
-            for (Coordinators c : clientModel.getAdminStub().getCoordinators()) {
-                combo.addItem(c.getCoordinatorID() + " – " + c.getCoordinatorName());
-            }
+            clientModel.getAdminStub()
+                    .getCoordinators()
+                    .forEach(c ->
+                            combo.addItem(c.getCoordinatorID() + " – " + c.getCoordinatorName())
+                    );
         } catch (Exception e) {
             showError("Failed to load coordinators", e);
         }
@@ -72,19 +87,16 @@ public class AdminCreateServiceController {
     }
 
     private void setupButtonListeners(Runnable onSuccessCallback) {
-        // + button: add new beneficiary field
-        view.getAddBeneficiaryBtn().addActionListener(e -> {
-            view.addBeneficiaryField(allBens);
-        });
+        view.getAddBeneficiaryBtn().addActionListener(e ->
+                view.addBeneficiaryField(allBens)
+        );
 
-        // – button: remove selected beneficiary
         view.getRemoveBeneficiaryBtn().addActionListener(e -> {
             List<JComboBox<String>> fields = view.getBeneficiaryFields();
             if (fields.isEmpty()) return;
 
             String[] opts = fields.stream()
-                    .map(cb -> (String) cb.getSelectedItem())
-                    .map(s -> s == null ? "<none>" : s)
+                    .map(cb -> Objects.toString(cb.getSelectedItem(), "<none>"))
                     .toArray(String[]::new);
 
             String toRemove = (String) JOptionPane.showInputDialog(
@@ -98,21 +110,22 @@ public class AdminCreateServiceController {
             if (toRemove == null) return;
 
             for (int i = 0; i < fields.size(); i++) {
-                String sel = (String) fields.get(i).getSelectedItem();
-                if (Objects.equals(sel, toRemove)) {
+                if (Objects.equals(fields.get(i).getSelectedItem(), toRemove)) {
                     view.removeBeneficiaryField(i);
                     break;
                 }
             }
         });
 
-        view.getSaveBtn().addActionListener(e -> onCreateService(onSuccessCallback));
+        view.getSaveBtn().addActionListener(e ->
+                onCreateService(onSuccessCallback)
+        );
         view.getCancelBtn().addActionListener(e -> {
             view.dispose();
             new AdminServicesController(clientModel, serverIP);
         });
 
-        // Navigation buttons
+        // navigation
         view.getServicesButton().addActionListener(e -> {
             view.dispose();
             new AdminServicesController(clientModel, serverIP);
@@ -137,35 +150,32 @@ public class AdminCreateServiceController {
 
     private void onCreateService(Runnable onSuccessCallback) {
         try {
-            // Validate required fields
             if (view.getNameField().getText().trim().isEmpty()
                     || view.getLocationField().getText().trim().isEmpty()
                     || view.getStartDateField().getText().trim().isEmpty()
                     || view.getStartTimeField().getText().trim().isEmpty()
                     || view.getEndDateField().getText().trim().isEmpty()
-                    || view.getEndTimeField().getText().trim().isEmpty()) {
+                    || view.getEndTimeField().getText().trim().isEmpty())
+            {
                 throw new IllegalArgumentException("All text fields must be filled out.");
             }
-
             if (view.getCategoryCombo().getSelectedItem() == null
                     || view.getCoordinatorCombo().getSelectedItem() == null
-                    || view.getStatusCombo().getSelectedItem() == null) {
+                    || view.getStatusCombo().getSelectedItem() == null)
+            {
                 throw new IllegalArgumentException("Category, Coordinator & Status must be selected.");
             }
 
-            // Normalize times
             String rawStart = view.getStartTimeField().getText().trim();
-            String rawEnd = view.getEndTimeField().getText().trim();
+            String rawEnd   = view.getEndTimeField().getText().trim();
             String startTime = rawStart.matches("\\d{2}:\\d{2}") ? rawStart + ":00" : rawStart;
-            String endTime = rawEnd.matches("\\d{2}:\\d{2}") ? rawEnd + ":00" : rawEnd;
+            String endTime   = rawEnd .matches("\\d{2}:\\d{2}") ? rawEnd   + ":00" : rawEnd;
 
-            // Parse combos
-            int catId = Integer.parseInt(((String) view.getCategoryCombo().getSelectedItem()).split(" – ")[0]);
-            int coordId = Integer.parseInt(((String) view.getCoordinatorCombo().getSelectedItem()).split(" – ")[0]);
-            String status = (String) view.getStatusCombo().getSelectedItem();
+            int catId   = Integer.parseInt(((String)view.getCategoryCombo().getSelectedItem()).split(" – ")[0]);
+            int coordId = Integer.parseInt(((String)view.getCoordinatorCombo().getSelectedItem()).split(" – ")[0]);
+            String status = (String)view.getStatusCombo().getSelectedItem();
 
-            // Create service record
-            int serviceId = serviceDao.createService(
+            int serviceId = serviceStub.createService(
                     view.getNameField().getText().trim(),
                     catId, coordId,
                     view.getLocationField().getText().trim(),
@@ -173,39 +183,34 @@ public class AdminCreateServiceController {
                     startTime,
                     view.getEndDateField().getText().trim(),
                     endTime,
-                    status);
+                    status
+            );
 
-            // Collect chosen beneficiaries
             List<String> chosen = view.getBeneficiaryFields().stream()
                     .map(cb -> (String) cb.getSelectedItem())
                     .filter(Objects::nonNull)
                     .filter(s -> !s.isBlank())
                     .toList();
 
-            if (chosen.isEmpty()) {
+            if (chosen.isEmpty())
                 throw new IllegalArgumentException("Please choose at least one beneficiary.");
-            }
 
-            // Add beneficiaries to DB
-            serviceDao.replaceBeneficiaries(serviceId, chosen);
+            serviceStub.replaceBeneficiaries(serviceId, chosen);
 
             JOptionPane.showMessageDialog(view,
                     "Service #" + serviceId + " created successfully.",
                     "Success", JOptionPane.INFORMATION_MESSAGE);
 
             view.dispose();
-            if (onSuccessCallback != null) {
-                onSuccessCallback.run();
-            } else {
-                new AdminServicesController(clientModel, serverIP);
-            }
+            if (onSuccessCallback != null) onSuccessCallback.run();
+            else new AdminServicesController(clientModel, serverIP);
 
         } catch (IllegalArgumentException ex) {
             JOptionPane.showMessageDialog(view,
                     ex.getMessage(),
-                    "Validation Error",
-                    JOptionPane.WARNING_MESSAGE);
-        } catch (SQLException ex) {
+                    "Validation Error", JOptionPane.WARNING_MESSAGE);
+
+        } catch (RemoteException | SQLException ex) {
             showError("Error creating service", ex);
         }
     }

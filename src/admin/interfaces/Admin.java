@@ -21,4 +21,7 @@ public interface Admin extends Remote {
     List<Service> getServicesByCategory(int categoryID) throws RemoteException;
     List<CompletionReport> getCompletionReports() throws RemoteException;
     List<Volunteers> getAllVolunteers() throws RemoteException;
+    boolean createBeneficiary(int serviceId, String name, String type) throws RemoteException;
+    Service getServiceById(int serviceId) throws RemoteException;
+
 }

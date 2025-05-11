@@ -110,7 +110,7 @@ public class AdminCreateServiceView extends JFrame {
         beneficiariesPanel = new JPanel();
         beneficiariesPanel.setLayout(new BoxLayout(beneficiariesPanel, BoxLayout.Y_AXIS));
         JScrollPane scroll = new JScrollPane(beneficiariesPanel);
-        scroll.setPreferredSize(new Dimension(400,100));
+        scroll.setPreferredSize(new Dimension(400,500));
         content.add(scroll, gbc);
 
         gbc.gridwidth=1; gbc.gridx=6;

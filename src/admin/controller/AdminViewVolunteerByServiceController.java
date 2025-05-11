@@ -1,14 +1,14 @@
 package admin.controller;
 
-import admin.model.ServiceImpl;
+import admin.interfaces.ServiceRemote;
 import admin.model.Volunteers;
 import admin.view.AdminViewVolunteerView;
 import connection.ClientModel;
 
 import javax.swing.*;
+import java.rmi.RemoteException;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -19,20 +19,29 @@ public class AdminViewVolunteerByServiceController {
     private final int serviceId;
     private final ClientModel clientModel;
     private final String serverIP;
+    private final ServiceRemote serviceStub;
 
-    public AdminViewVolunteerByServiceController(ClientModel clientModel,
-                                                 String serverIP,
-                                                 int serviceId) {
+    public AdminViewVolunteerByServiceController(
+            ClientModel clientModel,
+            String serverIP,
+            int serviceId
+    ) {
         this.clientModel = clientModel;
-        this.serverIP     = serverIP;
-        this.serviceId    = serviceId;
+        this.serverIP    = serverIP;
+        this.serviceId   = serviceId;
 
-        clientModel.connectToServer(serverIP);
+        // Lookup the remote Service stub
+        try {
+            this.serviceStub = clientModel.getServiceStub();
+        } catch (Exception e) {
+            throw new RuntimeException("Could not lookup ServiceRemote stub", e);
+        }
 
+        // Fetch volunteers via RMI
         List<Volunteers> tmp;
         try {
-            tmp = new ServiceImpl().fetchVolunteersByService(serviceId);
-        } catch (SQLException ex) {
+            tmp = serviceStub.fetchVolunteersByService(serviceId);
+        } catch (RemoteException | SQLException ex) {
             ex.printStackTrace();
             tmp = new ArrayList<>();
         }
@@ -85,20 +94,16 @@ public class AdminViewVolunteerByServiceController {
         } else {
             String regex = "(?i).*" + text + ".*";
             workingList = masterList.stream()
-                    .filter(v -> String.valueOf(v.getVolunteerID()).matches(regex) ||
-                            v.getVolunteerName().matches(regex) ||
-                            v.getContactInfo().matches(regex) ||
-                            String.valueOf(v.getAge()).matches(regex) ||
-                            v.getGender().matches(regex) ||
-                            v.getAddress().matches(regex))
+                    .filter(v ->
+                            String.valueOf(v.getVolunteerID()).matches(regex)
+                                    || v.getVolunteerName().matches(regex)
+                                    || v.getContactInfo().matches(regex)
+                                    || String.valueOf(v.getAge()).matches(regex)
+                                    || v.getGender().matches(regex)
+                                    || v.getAddress().matches(regex)
+                    )
                     .collect(Collectors.toList());
         }
         view.loadVolunteers(workingList);
-    }
-
-    /** Utility: split full name by whitespace and pick the part at `partIndex`. */
-    private String getNamePart(String fullName, int partIndex) {
-        String[] parts = fullName.trim().split("\\s+");
-        return (partIndex >= 0 && partIndex < parts.length) ? parts[partIndex] : "";
     }
 }

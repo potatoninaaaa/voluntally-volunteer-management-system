@@ -32,7 +32,6 @@ public class ClientController {
                     clientView.updateStatus("Connected!");
                     clientView.setVisible(false);
 
-                    //new LoginController(clientModel, ip);
                     new RoleSelectionController(clientModel, ip);
                 });
             } else {

@@ -3,11 +3,13 @@ package connection;
 // Admin
 import admin.interfaces.Admin;
 import admin.interfaces.AdminLogin;
+import admin.interfaces.ServiceRemote;
 import admin.model.AdminImpl;
 import admin.model.AdminLoginImpl;
 
 // Coordinators
 import admin.model.Coordinators;
+import admin.model.ServiceImpl;
 import coordinator.interfaces.Coordinator;
 import coordinator.interfaces.CoordinatorLogin;
 import coordinator.model.CoordinatorImpl;
@@ -40,7 +42,7 @@ public class ServerModel {
     }
 
     public void startServer(LogManager logs) throws RemoteException {
-        this.logs = logs; // keep it for future use if needed
+        this.logs = logs;
 
         try {
             ipAddress = InetAddress.getLocalHost().getHostAddress();
@@ -51,6 +53,7 @@ public class ServerModel {
             VolunteerLogin loginStub = new VolunteerLoginImpl(logs);
             AdminLogin adminLoginStub = new AdminLoginImpl(logs);
             Admin adminStub = new AdminImpl(logs);
+            ServiceRemote svcStub = new ServiceImpl();
             Coordinator coordStub = new CoordinatorImpl();
             CoordinatorLogin coordLoginStub = new CoordinatorLoginImpl(logs);
 
@@ -60,6 +63,7 @@ public class ServerModel {
             registry.rebind("volunteerLogin", loginStub);
             registry.rebind("adminLogin", adminLoginStub);
             registry.rebind("admin", adminStub);
+            registry.rebind("service", svcStub);
             registry.rebind("coordinator", coordStub);
             registry.rebind("coordinatorLogin", coordLoginStub);
 

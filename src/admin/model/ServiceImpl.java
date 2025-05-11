@@ -1,54 +1,153 @@
 package admin.model;
 
+import admin.interfaces.ServiceRemote;
 import connection.MySQLConnection;
 
+import java.rmi.RemoteException;
+import java.rmi.server.UnicastRemoteObject;
 import java.sql.*;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ServiceImpl {
+public class ServiceImpl extends UnicastRemoteObject implements ServiceRemote {
     private final Connection conn;
 
-    public ServiceImpl() {
+    public ServiceImpl() throws RemoteException {
+        super();
         this.conn = MySQLConnection.getConnection();
     }
 
-    public Service getServiceById(int serviceId) throws SQLException {
-        String sql = "SELECT s.serviceID, s.serviceName, s.serviceStatus, " +
-                "       s.coordinatorID, s.categoryID, cat.categoryName, " +
-                "       s.location, s.startDate, s.startTime, s.endDate, s.endTime " +
-                "FROM services s " +
-                "JOIN category cat ON s.categoryID = cat.categoryID " +
-                "WHERE s.serviceID = ?";
+    @Override
+    public List<Service> getAllServices() throws RemoteException, SQLException {
+        return fetchAllServices();
+    }
+
+    @Override
+    public Service getServiceById(int serviceId) throws RemoteException, SQLException {
+        return fetchServiceById(serviceId);
+    }
+
+    @Override
+    public int getVolunteerCount(int serviceId) throws RemoteException, SQLException {
+        return fetchVolunteerCount(serviceId);
+    }
+
+    @Override
+    public String getServiceDuration(int serviceId) throws RemoteException, SQLException {
+        Service s = fetchServiceById(serviceId);
+        return (s == null ? "" : s.getServiceDuration());
+    }
+
+    @Override
+    public List<String> getBeneficiaries(int serviceId) throws RemoteException, SQLException {
+        return fetchBeneficiaries(serviceId);
+    }
+
+    @Override
+    public List<Volunteers> fetchVolunteersByService(int serviceId)
+            throws RemoteException, SQLException {
+        return fetchVolunteersForService(serviceId);
+    }
+
+    @Override
+    public int createService(String name,
+                             int categoryID,
+                             int coordinatorID,
+                             String location,
+                             String startDate,
+                             String startTime,
+                             String endDate,
+                             String endTime,
+                             String status)
+            throws RemoteException, SQLException {
+        return createServiceJdbc(name, categoryID, coordinatorID, location,
+                startDate, startTime, endDate, endTime, status);
+    }
+
+    @Override
+    public void updateService(int serviceId,
+                              String name,
+                              int categoryID,
+                              int coordinatorID,
+                              String location,
+                              String startDate,
+                              String startTime,
+                              String endDate,
+                              String endTime,
+                              String status)
+            throws RemoteException, SQLException {
+        updateServiceJdbc(serviceId, name, categoryID, coordinatorID,
+                location, startDate, startTime, endDate, endTime, status);
+    }
+
+    @Override
+    public void replaceBeneficiaries(int serviceId, List<String> beneficiaries)
+            throws RemoteException, SQLException {
+        replaceBeneficiariesJdbc(serviceId, beneficiaries);
+    }
+
+    @Override
+    public boolean deleteServiceById(int serviceId)
+            throws RemoteException, SQLException {
+        return deleteServiceByIdJdbc(serviceId);
+    }
+
+    @Override
+    public List<String> getAllBeneficiaryNames() throws RemoteException, SQLException {
+        return getAllBeneficiaryNamesJdbc();
+    }
+
+    // === JDBC implementations (your existing logic) ===
+
+    private List<Service> fetchAllServices() throws SQLException {
+        List<Service> list = new ArrayList<>();
+        String sql = "SELECT serviceID FROM services";
+        try (PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                Service s = fetchServiceById(rs.getInt("serviceID"));
+                if (s != null) list.add(s);
+            }
+        }
+        return list;
+    }
+
+    private Service fetchServiceById(int serviceId) throws SQLException {
+        String sql = """
+            SELECT s.serviceID, s.serviceName, s.serviceStatus,
+                   s.coordinatorID, s.categoryID, cat.categoryName,
+                   s.location, s.startDate, s.startTime,
+                   s.endDate,   s.endTime
+              FROM services s
+              JOIN category cat ON s.categoryID = cat.categoryID
+             WHERE s.serviceID = ?
+        """;
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, serviceId);
             try (ResultSet rs = ps.executeQuery()) {
-                if (!rs.next())
-                    return null;
+                if (!rs.next()) return null;
 
                 Date startDate = rs.getDate("startDate");
                 Time startTime = rs.getTime("startTime");
-                Date endDate = rs.getDate("endDate");
-                Time endTime = rs.getTime("endTime");
+                Date endDate   = rs.getDate("endDate");
+                Time endTime   = rs.getTime("endTime");
 
-                // compute and set duration
-                LocalDateTime start = LocalDateTime.of(startDate.toLocalDate(), startTime.toLocalTime());
-                LocalDateTime end = LocalDateTime.of(endDate.toLocalDate(), endTime.toLocalTime());
-                Duration duration = Duration.between(start, end);
-                long days = duration.toDays();
-                long hours = duration.toHours() % 24;
-                long mins = duration.toMinutes() % 60;
-                String durationStr;
-                if (days > 0)
-                    durationStr = String.format("%d days %d hrs", days, hours);
-                else if (hours > 0)
-                    durationStr = String.format("%d hrs %d min", hours, mins);
-                else
-                    durationStr = String.format("%d min", mins);
+                // compute duration
+                LocalDateTime st = LocalDateTime.of(
+                        startDate.toLocalDate(), startTime.toLocalTime());
+                LocalDateTime en = LocalDateTime.of(
+                        endDate.toLocalDate(),   endTime.toLocalTime());
+                Duration d = Duration.between(st, en);
+                long days = d.toDays(), hrs = d.toHours() % 24, mins = d.toMinutes() % 60;
+                String durationStr = (days>0)
+                        ? String.format("%d days %d hrs", days, hrs)
+                        : (hrs>0)
+                        ? String.format("%d hrs %d min", hrs, mins)
+                        : String.format("%d min", mins);
 
-                Service svc = new Service(
+                return new Service(
                         rs.getInt("serviceID"),
                         rs.getString("serviceName"),
                         rs.getString("categoryName"),
@@ -60,18 +159,15 @@ public class ServiceImpl {
                         endDate,
                         rs.getTimestamp("endTime"),
                         rs.getString("serviceStatus"),
-                        getVolunteerCount(serviceId),
-                        durationStr);
-
-                return svc;
+                        fetchVolunteerCount(serviceId),
+                        durationStr
+                );
             }
         }
     }
 
-    public int getVolunteerCount(int serviceId) throws SQLException {
-        String sql = "SELECT COUNT(*) AS cnt " +
-                "FROM volassignment " +
-                "WHERE serviceID = ?";
+    private int fetchVolunteerCount(int serviceId) throws SQLException {
+        String sql = "SELECT COUNT(*) AS cnt FROM volassignment WHERE serviceID = ?";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, serviceId);
             try (ResultSet rs = ps.executeQuery()) {
@@ -80,12 +176,9 @@ public class ServiceImpl {
         }
     }
 
-    public List<String> getBeneficiaries(int serviceId) throws SQLException {
-        String sql = "SELECT beneficiaryName " +
-                "FROM beneficiary " +
-                "WHERE serviceID = ? " +
-                "ORDER BY beneficiaryID";
+    private List<String> fetchBeneficiaries(int serviceId) throws SQLException {
         List<String> list = new ArrayList<>();
+        String sql = "SELECT beneficiaryName FROM beneficiary WHERE serviceID=? ORDER BY beneficiaryID";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, serviceId);
             try (ResultSet rs = ps.executeQuery()) {
@@ -97,59 +190,19 @@ public class ServiceImpl {
         return list;
     }
 
-    public boolean deleteServiceById(int serviceId) throws SQLException {
-        Service svc = getServiceById(serviceId);
-        if (svc == null)
-            return false;
-        int volCount = svc.getVolunteerCount();
-        String status = svc.getServiceStatus();
-        if (volCount > 0 &&
-                !status.equalsIgnoreCase("Completed") &&
-                !status.equalsIgnoreCase("Cancelled")) {
-            throw new IllegalStateException(
-                    "Cannot delete service with active volunteers unless status is Completed or Cancelled.");
-        }
-
-        boolean oldAuto = conn.getAutoCommit();
-        conn.setAutoCommit(false);
-        try (PreparedStatement psVol = conn.prepareStatement(
-                "DELETE FROM volassignment WHERE serviceID = ?");
-                PreparedStatement psSvc = conn.prepareStatement(
-                        "DELETE FROM services WHERE serviceID = ?")) {
-
-            psVol.setInt(1, serviceId);
-            psVol.executeUpdate();
-
-            psSvc.setInt(1, serviceId);
-            int rows = psSvc.executeUpdate();
-
-            conn.commit();
-            return rows > 0;
-        } catch (SQLException e) {
-            conn.rollback();
-            throw e;
-        } finally {
-            conn.setAutoCommit(oldAuto);
-        }
-    }
-
-    public List<Volunteers> fetchVolunteersByService(int serviceId) throws SQLException {
-        String sql = "SELECT v.volunteerID,\n" +
-                "       v.volunteerName,\n" +
-                "       v.contactInfo,\n" +
-                "       v.age,\n" +
-                "       v.gender,\n" +
-                "       v.address,\n" +
-                "       v.password\n" +
-                "FROM volunteer v\n" +
-                "JOIN volassignment a ON v.volunteerID = a.volunteerID\n" +
-                "WHERE a.serviceID = ?\n" +
-                "ORDER BY v.volunteerID";
-
+    private List<Volunteers> fetchVolunteersForService(int serviceId) throws SQLException {
+        List<Volunteers> list = new ArrayList<>();
+        String sql = """
+            SELECT v.volunteerID, v.volunteerName, v.contactInfo,
+                   v.age, v.gender, v.address, v.password
+              FROM volunteer v
+              JOIN volassignment a ON v.volunteerID = a.volunteerID
+             WHERE a.serviceID = ?
+             ORDER BY v.volunteerID
+        """;
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, serviceId);
             try (ResultSet rs = ps.executeQuery()) {
-                List<Volunteers> list = new ArrayList<>();
                 while (rs.next()) {
                     list.add(new Volunteers(
                             rs.getInt("volunteerID"),
@@ -158,37 +211,38 @@ public class ServiceImpl {
                             rs.getInt("age"),
                             rs.getString("gender"),
                             rs.getString("address"),
-                            rs.getString("password")));
+                            rs.getString("password")
+                    ));
                 }
-                return list;
             }
         }
+        return list;
     }
 
-    public void updateService(
-            int serviceId,
-            String name,
-            int categoryID,
-            int coordinatorID,
-            String location,
-            String startDate, // in "YYYY-MM-DD"
-            String startTime, // in "HH:mm:ss"
-            String endDate, // in "YYYY-MM-DD"
-            String endTime, // in "HH:mm:ss"
-            String status) throws SQLException {
+    private void updateServiceJdbc(int serviceId,
+                                   String name,
+                                   int categoryID,
+                                   int coordinatorID,
+                                   String location,
+                                   String startDate,
+                                   String startTime,
+                                   String endDate,
+                                   String endTime,
+                                   String status)
+            throws SQLException {
         String sql = """
-                UPDATE services
-                   SET serviceName    = ?,
-                       categoryID     = ?,
-                       coordinatorID  = ?,
-                       location       = ?,
-                       startDate      = ?,
-                       startTime      = ?,
-                       endDate        = ?,
-                       endTime        = ?,
-                       serviceStatus  = ?
-                 WHERE serviceID     = ?
-                """;
+            UPDATE services
+               SET serviceName   = ?,
+                   categoryID    = ?,
+                   coordinatorID = ?,
+                   location      = ?,
+                   startDate     = ?,
+                   startTime     = ?,
+                   endDate       = ?,
+                   endTime       = ?,
+                   serviceStatus = ?
+             WHERE serviceID     = ?
+        """;
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, name);
             ps.setInt(2, categoryID);
@@ -204,84 +258,97 @@ public class ServiceImpl {
         }
     }
 
-    public void replaceBeneficiaries(int serviceId, List<String> beneficiaries) throws SQLException {
-        boolean oldAuto = conn.getAutoCommit();
+    private void replaceBeneficiariesJdbc(int serviceId, List<String> beneficiaries)
+            throws SQLException {
+        boolean old = conn.getAutoCommit();
         conn.setAutoCommit(false);
-        try (
-                PreparedStatement deletePs = conn.prepareStatement(
-                        "DELETE FROM beneficiary WHERE serviceID = ?");
-                PreparedStatement insertPs = conn.prepareStatement(
-                        "INSERT INTO beneficiary (serviceID, beneficiaryName, type) VALUES (?, ?, '')")) {
-            // delete old beneficiaries
-            deletePs.setInt(1, serviceId);
-            deletePs.executeUpdate();
+        try (PreparedStatement del =
+                     conn.prepareStatement("DELETE FROM beneficiary WHERE serviceID = ?");
+             PreparedStatement ins =
+                     conn.prepareStatement("INSERT INTO beneficiary (serviceID, beneficiaryName, type) VALUES (?, ?, '')")) {
 
-            // insert new beneficiaries
-            for (String name : beneficiaries) {
-                insertPs.setInt(1, serviceId);
-                insertPs.setString(2, name);
-                insertPs.addBatch();
+            del.setInt(1, serviceId);
+            del.executeUpdate();
+
+            for (String b : beneficiaries) {
+                ins.setInt(1, serviceId);
+                ins.setString(2, b);
+                ins.addBatch();
             }
-            insertPs.executeBatch();
-
+            ins.executeBatch();
             conn.commit();
-        } catch (SQLException e) {
+        } catch (SQLException ex) {
             conn.rollback();
-            throw e;
+            throw ex;
         } finally {
-            conn.setAutoCommit(oldAuto);
+            conn.setAutoCommit(old);
         }
     }
 
-    public List<String> getAllBeneficiaryNames() throws SQLException {
+    private boolean deleteServiceByIdJdbc(int serviceId) throws SQLException {
+        Service s = fetchServiceById(serviceId);
+        if (s == null) return false;
+
+        int volCount = s.getVolunteerCount();
+        String st    = s.getServiceStatus();
+        if (volCount > 0 &&
+                !st.equalsIgnoreCase("Completed") &&
+                !st.equalsIgnoreCase("Cancelled")) {
+            throw new IllegalStateException(
+                    "Cannot delete service with active volunteers unless Completed or Cancelled");
+        }
+
+        boolean old = conn.getAutoCommit();
+        conn.setAutoCommit(false);
+        try (PreparedStatement delA = conn.prepareStatement(
+                "DELETE FROM volassignment WHERE serviceID = ?");
+             PreparedStatement delS = conn.prepareStatement(
+                     "DELETE FROM services WHERE serviceID = ?")) {
+            delA.setInt(1, serviceId);
+            delA.executeUpdate();
+            delS.setInt(1, serviceId);
+            int rows = delS.executeUpdate();
+            conn.commit();
+            return rows > 0;
+        } catch (SQLException ex) {
+            conn.rollback();
+            throw ex;
+        } finally {
+            conn.setAutoCommit(old);
+        }
+    }
+
+    private List<String> getAllBeneficiaryNamesJdbc() throws SQLException {
         List<String> names = new ArrayList<>();
         String sql = "SELECT DISTINCT beneficiaryName FROM beneficiary ORDER BY beneficiaryName";
-        try (PreparedStatement ps = conn.prepareStatement(sql);
-                ResultSet rs = ps.executeQuery()) {
+        try (Statement st = conn.createStatement();
+             ResultSet rs = st.executeQuery(sql)) {
             while (rs.next()) {
-                names.add(rs.getString("beneficiaryName"));
+                names.add(rs.getString(1));
             }
         }
         return names;
     }
 
-    public List<Service> getAllServices() throws SQLException {
-        List<Service> list = new ArrayList<>();
-        // first grab all the IDs
-        String sql = "SELECT serviceID FROM services";
-        try (PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                int id = rs.getInt("serviceID");
-                Service svc = getServiceById(id);
-                if (svc != null) {
-                    list.add(svc);
-                }
-            }
-        }
-        return list;
-    }
-
-    public int createService(
-            String name,
-            int categoryID,
-            int coordinatorID,
-            String location,
-            String startDate, // in "YYYY-MM-DD"
-            String startTime, // in "HH:mm:ss"
-            String endDate,   // in "YYYY-MM-DD"
-            String endTime,   // in "HH:mm:ss"
-            String status) throws SQLException {
-
+    private int createServiceJdbc(String name,
+                                  int categoryID,
+                                  int coordinatorID,
+                                  String location,
+                                  String startDate,
+                                  String startTime,
+                                  String endDate,
+                                  String endTime,
+                                  String status)
+            throws SQLException {
         String sql = """
             INSERT INTO services (
-                serviceName, categoryID, coordinatorID, 
-                location, startDate, startTime, 
+                serviceName, categoryID, coordinatorID,
+                location, startDate, startTime,
                 endDate, endTime, serviceStatus
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """;
-
-        try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+        """;
+        try (PreparedStatement ps = conn.prepareStatement(
+                sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, name);
             ps.setInt(2, categoryID);
             ps.setInt(3, coordinatorID);
@@ -291,18 +358,10 @@ public class ServiceImpl {
             ps.setDate(7, Date.valueOf(endDate));
             ps.setTime(8, Time.valueOf(endTime));
             ps.setString(9, status);
-
-            int affectedRows = ps.executeUpdate();
-            if (affectedRows == 0) {
-                throw new SQLException("Creating service failed, no rows affected.");
-            }
-
-            try (ResultSet generatedKeys = ps.getGeneratedKeys()) {
-                if (generatedKeys.next()) {
-                    return generatedKeys.getInt(1); // Return the generated service ID
-                } else {
-                    throw new SQLException("Creating service failed, no ID obtained.");
-                }
+            ps.executeUpdate();
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) return keys.getInt(1);
+                else throw new SQLException("No ID obtained");
             }
         }
     }

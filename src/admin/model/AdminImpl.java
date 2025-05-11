@@ -3,8 +3,6 @@ package admin.model;
 import admin.interfaces.Admin;
 import connection.LogManager;
 import connection.MySQLConnection;
-import admin.model.Category;
-import volunteer.model.Volunteer;
 
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
@@ -382,4 +380,51 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
         return list;
     }
 
+    @Override
+    public boolean createBeneficiary(int serviceId, String name, String type) throws RemoteException {
+        String sqlCheck = "SELECT COUNT(*) FROM beneficiary WHERE serviceID = ? AND beneficiaryName = ?";
+        String sqlInsert = "INSERT INTO beneficiary (serviceID, beneficiaryName, type) VALUES (?, ?, ?)";
+        try (Connection conn = MySQLConnection.getConnection();
+             PreparedStatement psCheck = conn.prepareStatement(sqlCheck)) {
+
+            psCheck.setInt(1, serviceId);
+            psCheck.setString(2, name);
+            try (ResultSet rs = psCheck.executeQuery()) {
+                if (rs.next() && rs.getInt(1) > 0) {
+                    logs.logEvent("Admin", "Duplicate Beneficiary",
+                            "Attempt to create duplicate beneficiary '" + name +
+                                    "' on service " + serviceId);
+                    return false;
+                }
+            }
+
+            try (PreparedStatement psInsert = conn.prepareStatement(sqlInsert)) {
+                psInsert.setInt(1, serviceId);
+                psInsert.setString(2, name);
+                psInsert.setString(3, type);
+                psInsert.executeUpdate();
+            }
+
+            logs.logEvent("Admin", "New Beneficiary",
+                    "Created beneficiary '" + name + "' (type=" + type +
+                            ") on service " + serviceId);
+            return true;
+        } catch (SQLException e) {
+            logs.logEvent("Admin", "SQL Error Creating Beneficiary", e.getMessage());
+            throw new RemoteException("Database error creating beneficiary", e);
+        }
+    }
+
+    @Override
+    public Service getServiceById(int serviceId) throws RemoteException {
+        ServiceImpl dao = new ServiceImpl();
+        try {
+            Service svc = dao.getServiceById(serviceId);
+            logs.logEvent("Admin", "Fetched Service Details", "ServiceID=" + serviceId);
+            return svc;
+        } catch (SQLException e) {
+            logs.logEvent("Admin", "SQL Error getServiceById", e.getMessage());
+            throw new RemoteException("Database error", e);
+        }
+    }
 }

@@ -1,35 +1,44 @@
 package admin.controller;
 
+import admin.interfaces.ServiceRemote;
 import admin.model.Service;
-import admin.model.ServiceImpl;
 import admin.view.AdminServicesActionView;
 import connection.ClientModel;
 
 import javax.swing.*;
+import java.rmi.RemoteException;
 import java.sql.SQLException;
 import java.util.List;
 
 public class AdminServicesActionController {
     private final AdminServicesActionView view;
     private final ClientModel clientModel;
-    private final String serverIP;
+    private final ServiceRemote serviceStub;
     private final int serviceId;
-    private final ServiceImpl serviceDao;
+    private final String serverIP;
 
     public AdminServicesActionController(ClientModel clientModel, String serverIP, int serviceId) {
         this.clientModel = clientModel;
-        this.serverIP = serverIP;
-        this.serviceId = serviceId;
-        this.view = new AdminServicesActionView();
-        this.serviceDao = new ServiceImpl();
+        this.serverIP    = serverIP;
+        this.serviceId   = serviceId;
 
+        // Lookup the remote stub instead of new ServiceImpl()
+        try {
+            this.serviceStub = clientModel.getServiceStub();
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to lookup ServiceRemote stub", e);
+        }
+
+        this.view = new AdminServicesActionView();
         loadServiceDetails();
         setupButtonListeners();
+        view.setVisible(true);
     }
 
     private void loadServiceDetails() {
         try {
-            Service svc = serviceDao.getServiceById(serviceId);
+            // Remote call
+            Service svc = serviceStub.getServiceById(serviceId);
             if (svc == null) {
                 JOptionPane.showMessageDialog(view,
                         "Service #" + serviceId + " not found.",
@@ -37,8 +46,15 @@ public class AdminServicesActionController {
                 view.dispose();
                 return;
             }
-            List<String> beneficiaries = serviceDao.getBeneficiaries(serviceId);
 
+            List<String> beneficiaries =
+                    serviceStub.getBeneficiaries(serviceId);
+            int volCount =
+                    serviceStub.getVolunteerCount(serviceId);
+            String duration =
+                    serviceStub.getServiceDuration(serviceId);
+
+            // populate view
             view.setServiceDetails(
                     svc.getServiceID(),
                     svc.getServiceName(),
@@ -51,13 +67,15 @@ public class AdminServicesActionController {
                     svc.getEndDate().toString(),
                     svc.getEndTime().toLocalDateTime().toLocalTime().toString(),
                     beneficiaries,
-                    svc.getServiceDuration(),
-                    svc.getVolunteerCount());
-        } catch (SQLException ex) {
+                    duration,
+                    volCount
+            );
+
+        } catch (RemoteException | SQLException ex) {
             ex.printStackTrace();
             JOptionPane.showMessageDialog(view,
                     "Error loading service details:\n" + ex.getMessage(),
-                    "Database Error", JOptionPane.ERROR_MESSAGE);
+                    "Remote/DB Error", JOptionPane.ERROR_MESSAGE);
             view.dispose();
         }
     }
@@ -79,42 +97,35 @@ public class AdminServicesActionController {
             view.dispose();
             new AdminViewCompletionReportController(clientModel, serverIP, serviceId);
         });
-        // Delete service
         view.getDeleteServiceBtn().addActionListener(e -> {
             int choice = JOptionPane.showConfirmDialog(
                     view,
-                    "Delete service #" + serviceId + "? \n Note: This is irreversible and permanent.",
-                    "Confirm Deletion",
+                    "Delete service #" + serviceId + "? This is irreversible.",
+                    "Confirm Delete",
                     JOptionPane.YES_NO_OPTION,
-                    JOptionPane.WARNING_MESSAGE);
+                    JOptionPane.WARNING_MESSAGE
+            );
             if (choice == JOptionPane.YES_OPTION) {
                 deleteService();
             }
         });
-
+        // nav buttons…
         view.getServicesButton().addActionListener(e -> {
             view.dispose();
             new AdminServicesController(clientModel, serverIP);
         });
-
         view.getVolunteersButton().addActionListener(e -> {
             view.dispose();
             new AdminVolunteersController(clientModel, serverIP);
         });
-
-        // Coordinators
         view.getCoordinatorsButton().addActionListener(e -> {
             view.dispose();
             new AdminCoordinatorsController(clientModel, serverIP);
         });
-
-        // Category
         view.getCategoryButton().addActionListener(e -> {
             view.dispose();
             new AdminCategoryListController(clientModel, serverIP);
         });
-
-        // Completion Report
         view.getReportButton().addActionListener(e -> {
             view.dispose();
             new AdminCompletionReportController(clientModel, serverIP);
@@ -123,31 +134,27 @@ public class AdminServicesActionController {
 
     private void deleteService() {
         try {
-            boolean deleted = serviceDao.deleteServiceById(serviceId);
+            boolean deleted = serviceStub.deleteServiceById(serviceId);
             if (deleted) {
                 JOptionPane.showMessageDialog(view,
                         "Service deleted successfully.",
                         "Deleted", JOptionPane.INFORMATION_MESSAGE);
                 view.dispose();
-                // back to the services list
                 new AdminServicesController(clientModel, serverIP);
             } else {
-                // unlikely: service not found or zero rows
                 JOptionPane.showMessageDialog(view,
                         "Service could not be deleted.",
                         "Error", JOptionPane.ERROR_MESSAGE);
             }
-        } catch (IllegalStateException ise) {
-            // thrown when there are active volunteers or service is not Completed/Cancelled
-            JOptionPane.showMessageDialog(view,
-                    ise.getMessage(),
-                    "Cannot Delete Service",
-                    JOptionPane.WARNING_MESSAGE);
-        } catch (SQLException ex) {
+        } catch (RemoteException | SQLException ex) {
             ex.printStackTrace();
             JOptionPane.showMessageDialog(view,
                     "Error deleting service:\n" + ex.getMessage(),
-                    "Database Error", JOptionPane.ERROR_MESSAGE);
+                    "Remote/DB Error", JOptionPane.ERROR_MESSAGE);
+        } catch (IllegalStateException ise) {
+            JOptionPane.showMessageDialog(view,
+                    ise.getMessage(),
+                    "Cannot Delete Service", JOptionPane.WARNING_MESSAGE);
         }
     }
 }

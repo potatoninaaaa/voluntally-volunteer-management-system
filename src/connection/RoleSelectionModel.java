@@ -1,6 +1,5 @@
 package connection;
 
-//useless i2 pero ewan ko lagay parin for formality?? pero pede rin tong tanggalin
 public class RoleSelectionModel {
     private String selectedRole;
 
