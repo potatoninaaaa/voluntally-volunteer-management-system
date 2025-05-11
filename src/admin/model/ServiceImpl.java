@@ -99,8 +99,6 @@ public class ServiceImpl extends UnicastRemoteObject implements ServiceRemote {
         return getAllBeneficiaryNamesJdbc();
     }
 
-    // === JDBC implementations (your existing logic) ===
-
     private List<Service> fetchAllServices() throws SQLException {
         List<Service> list = new ArrayList<>();
         String sql = "SELECT serviceID FROM services";
@@ -141,11 +139,19 @@ public class ServiceImpl extends UnicastRemoteObject implements ServiceRemote {
                         endDate.toLocalDate(),   endTime.toLocalTime());
                 Duration d = Duration.between(st, en);
                 long days = d.toDays(), hrs = d.toHours() % 24, mins = d.toMinutes() % 60;
-                String durationStr = (days>0)
-                        ? String.format("%d days %d hrs", days, hrs)
-                        : (hrs>0)
-                        ? String.format("%d hrs %d min", hrs, mins)
-                        : String.format("%d min", mins);
+                String durationStr;
+                if (days > 0) {
+                    String dayLabel = days == 1 ? "day" : "days";
+                    String hrLabel  = hrs  == 1 ? "hr"  : "hrs";
+                    durationStr = String.format("%d %s %d %s", days, dayLabel, hrs, hrLabel);
+                } else if (hrs > 0) {
+                    String hrLabel  = hrs  == 1 ? "hr"  : "hrs";
+                    String minLabel = mins == 1 ? "min" : "mins";
+                    durationStr = String.format("%d %s %d %s", hrs, hrLabel, mins, minLabel);
+                } else {
+                    String minLabel = mins == 1 ? "min" : "mins";
+                    durationStr = String.format("%d %s", mins, minLabel);
+                }
 
                 return new Service(
                         rs.getInt("serviceID"),

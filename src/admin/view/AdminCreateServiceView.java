@@ -110,7 +110,7 @@ public class AdminCreateServiceView extends JFrame {
         beneficiariesPanel = new JPanel();
         beneficiariesPanel.setLayout(new BoxLayout(beneficiariesPanel, BoxLayout.Y_AXIS));
         JScrollPane scroll = new JScrollPane(beneficiariesPanel);
-        scroll.setPreferredSize(new Dimension(400,500));
+        scroll.setPreferredSize(new Dimension(400,200));
         content.add(scroll, gbc);
 
         gbc.gridwidth=1; gbc.gridx=6;
@@ -144,9 +144,11 @@ public class AdminCreateServiceView extends JFrame {
 
     public void addBeneficiaryField(List<String> masterList) {
         JComboBox<String> cb = new JComboBox<>(masterList.toArray(new String[0]));
-        cb.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
+        cb.setPreferredSize(new Dimension(300, 100));
+        JPanel wrapper = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        wrapper.add(cb);
         beneficiaryFields.add(cb);
-        beneficiariesPanel.add(cb);
+        beneficiariesPanel.add(wrapper);
         beneficiariesPanel.revalidate();
         beneficiariesPanel.repaint();
     }

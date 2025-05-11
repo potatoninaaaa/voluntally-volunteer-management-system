@@ -14,6 +14,8 @@ import java.util.Date;
 public class AdminImpl extends UnicastRemoteObject implements Admin {
     private LogManager logs;
 
+    private final ServiceImpl serviceDao = new ServiceImpl();
+
     public AdminImpl(LogManager logs) throws RemoteException {
         super();
         this.logs = logs;
@@ -425,6 +427,40 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
         } catch (SQLException e) {
             logs.logEvent("Admin", "SQL Error getServiceById", e.getMessage());
             throw new RemoteException("Database error", e);
+        }
+    }
+
+    @Override
+    public List<String> getBeneficiaries(int serviceId) throws RemoteException {
+        try {
+            return serviceDao.getBeneficiaries(serviceId);
+        } catch (SQLException e) {
+            logs.logEvent("Admin", "SQL Error Fetching Beneficiaries",
+                    "serviceId=" + serviceId + " : " + e.getMessage());
+            throw new RemoteException("Database error fetching beneficiaries", e);
+        }
+    }
+
+    @Override
+    public int getVolunteerCount(int serviceId) throws RemoteException {
+        try {
+            return serviceDao.getVolunteerCount(serviceId);
+        } catch (SQLException e) {
+            logs.logEvent("Admin", "SQL Error Fetching VolunteerCount",
+                    "serviceId=" + serviceId + " : " + e.getMessage());
+            throw new RemoteException("Database error fetching volunteer count", e);
+        }
+    }
+
+    @Override
+    public String getServiceDuration(int serviceId) throws RemoteException {
+        try {
+            Service s = serviceDao.getServiceById(serviceId);
+            return s == null ? "" : s.getServiceDuration();
+        } catch (SQLException e) {
+            logs.logEvent("Admin", "SQL Error Fetching Duration",
+                    "serviceId=" + serviceId + " : " + e.getMessage());
+            throw new RemoteException("Database error fetching service duration", e);
         }
     }
 }

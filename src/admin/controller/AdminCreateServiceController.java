@@ -19,23 +19,16 @@ public class AdminCreateServiceController {
     private final ServiceRemote serviceStub;
     private final List<String> allBens;
 
-    public AdminCreateServiceController(
-            ClientModel clientModel,
-            String serverIP,
-            Runnable onSuccessCallback
-    ) {
+    public AdminCreateServiceController(ClientModel clientModel, String serverIP, Runnable onSuccessCallback) {
         this.clientModel = clientModel;
         this.serverIP    = serverIP;
+        this.view = new AdminCreateServiceView();
 
-        // look up the remote Service stub
         try {
             this.serviceStub = clientModel.getServiceStub();
         } catch (Exception e) {
             throw new RuntimeException("Could not lookup ServiceRemote stub", e);
         }
-
-        this.view = new AdminCreateServiceView();
-        this.view.setVisible(true);
 
         // fetch master beneficiary list over RMI
         try {

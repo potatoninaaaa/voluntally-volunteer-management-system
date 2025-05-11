@@ -177,9 +177,41 @@ public class AdminEditServiceController {
             }
         });
 
-        view.getAddNewBeneficiaryBtn().addActionListener(e ->
-                new AdminCreateBeneficiaryController(clientModel, serverIP, serviceId)
-        );
+        view.getAddNewBeneficiaryBtn().addActionListener(e -> {
+            new AdminCreateBeneficiaryController(
+                    clientModel,
+                    serverIP,
+                    serviceId,
+                    () -> {  // <-- onSuccess callback using RMI
+                        SwingUtilities.invokeLater(() -> {
+                            try {
+                                // fetch updated beneficiaries from RMI stub
+                                List<String> updated = clientModel.getAdminStub().getBeneficiaries(serviceId);
+
+                                // rebuild the combo-boxes
+                                view.beneficiariesPanel.removeAll();
+                                view.beneficiaryFields.clear();
+                                for (String ben : updated) {
+                                    view.addBeneficiaryField(allBens);
+                                    JComboBox<String> cb = view.beneficiaryFields.get(view.beneficiaryFields.size() - 1);
+                                    cb.setSelectedItem(ben);
+                                }
+                                // if none, leave one empty
+                                if (updated.isEmpty()) {
+                                    view.addBeneficiaryField(allBens);
+                                }
+                                view.beneficiariesPanel.revalidate();
+                                view.beneficiariesPanel.repaint();
+                            } catch (RemoteException ex) {
+                                ex.printStackTrace();
+                                JOptionPane.showMessageDialog(view,
+                                        "Error refreshing beneficiaries:\n" + ex.getMessage(),
+                                        "Error", JOptionPane.ERROR_MESSAGE);
+                            }
+                        });
+                    }
+            );
+        });
 
         view.getSaveBtn().addActionListener(e -> onSave());
         view.getCancelBtn().addActionListener(e -> {
@@ -187,12 +219,11 @@ public class AdminEditServiceController {
             new AdminServicesController(clientModel, serverIP);
         });
 
-        // navigation buttons (same as other controllers)
-        view.getServicesButton()   .addActionListener(e -> switchToServices());
-        view.getVolunteersButton() .addActionListener(e -> switchToVolunteers());
+        view.getServicesButton().addActionListener(e -> switchToServices());
+        view.getVolunteersButton().addActionListener(e -> switchToVolunteers());
         view.getCoordinatorsButton().addActionListener(e -> switchToCoordinators());
-        view.getCategoryButton()   .addActionListener(e -> switchToCategory());
-        view.getReportButton()     .addActionListener(e -> switchToReport());
+        view.getCategoryButton().addActionListener(e -> switchToCategory());
+        view.getReportButton().addActionListener(e -> switchToReport());
     }
 
     private void onSave() {

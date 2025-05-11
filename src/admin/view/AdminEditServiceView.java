@@ -45,10 +45,10 @@ public class AdminEditServiceView extends JFrame {
 
         JPanel navPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 20, 20));
         navPanel.setOpaque(false);
-        servicesButton     = createNavButton("Services",     Color.WHITE);
-        volunteersButton   = createNavButton("Volunteers",   Color.WHITE);
-        coordinatorsButton = createNavButton("Coordinators", new Color(255, 203, 5));
-        categoryButton     = createNavButton("Category",     Color.WHITE);
+        servicesButton     = createNavButton("Services", new Color(255, 203, 5));
+        volunteersButton   = createNavButton("Volunteers", Color.WHITE);
+        coordinatorsButton = createNavButton("Coordinators", Color.WHITE);
+        categoryButton     = createNavButton("Category", Color.WHITE);
         reportButton       = createNavButton("Completion Report", Color.WHITE);
         navPanel.add(servicesButton);
         navPanel.add(volunteersButton);

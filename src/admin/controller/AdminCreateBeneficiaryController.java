@@ -11,17 +11,20 @@ import java.rmi.RemoteException;
 
 public class AdminCreateBeneficiaryController {
     private final int serviceId;
-    private Admin adminInterface;
-    private ClientModel clientModel;
-    private String serverIP;
-    private AdminCreateBeneficiaryView view;
+    private final Admin adminInterface;
+    private final ClientModel clientModel;
+    private final String serverIP;
+    private final AdminCreateBeneficiaryView view;
+    private final Runnable onSuccess;      // <-- reload callback
 
     public AdminCreateBeneficiaryController(ClientModel clientModel,
                                             String serverIP,
-                                            int serviceId) {
+                                            int serviceId,
+                                            Runnable onSuccess) {
         this.clientModel = clientModel;
         this.serverIP    = serverIP;
         this.serviceId   = serviceId;
+        this.onSuccess   = onSuccess;
         this.view        = new AdminCreateBeneficiaryView();
         clientModel.connectToServer(serverIP);
         this.adminInterface = clientModel.getAdminStub();
@@ -46,7 +49,8 @@ public class AdminCreateBeneficiaryController {
                     if (success) {
                         JOptionPane.showMessageDialog(view, "Beneficiary added successfully.",
                                 "Success", JOptionPane.INFORMATION_MESSAGE);
-                        view.clearFields();
+                        onSuccess.run();    // <-- refresh the edit view
+                        view.dispose();
                     } else {
                         JOptionPane.showMessageDialog(view,
                                 "Beneficiary name already exists. Please use a different name.", "Duplicate Error",
@@ -61,36 +65,6 @@ public class AdminCreateBeneficiaryController {
             }
         });
 
-        view.getBackButton().addActionListener(e -> {
-            view.dispose();
-        });
-    }
-
-    private void onAdd(ActionEvent e) {
-        String name = view.getBeneficiaryName();
-        String type = view.getBeneficiaryType();
-        if (name.isBlank() || type.isBlank()) {
-            JOptionPane.showMessageDialog(view,
-                    "Please fill in all fields.", "Input Error", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-
-        try {
-            boolean success = adminInterface.createBeneficiary(serviceId, name, type);
-            if (success) {
-                JOptionPane.showMessageDialog(view,
-                        "Beneficiary added successfully.", "Success", JOptionPane.INFORMATION_MESSAGE);
-                view.clearFields();
-            } else {
-                JOptionPane.showMessageDialog(view,
-                        "That beneficiary already exists for this service.", "Duplicate Error",
-                        JOptionPane.ERROR_MESSAGE);
-            }
-        } catch (RemoteException ex) {
-            ex.printStackTrace();
-            JOptionPane.showMessageDialog(view,
-                    "Error adding beneficiary: " + ex.getMessage(), "Server Error",
-                    JOptionPane.ERROR_MESSAGE);
-        }
+        view.getBackButton().addActionListener(e -> view.dispose());
     }
 }
