@@ -231,8 +231,6 @@ public class AdminServicesView extends JFrame {
         // Adjust actionPanel border for consistent spacing
         actionPanel.setBorder(BorderFactory.createEmptyBorder(20, 40, 20, 40));
 
-        // Add action listeners
-        createServiceBtn.addActionListener(e -> controller.showCreateServiceDialog());
         setVisible(true);
     }
 
