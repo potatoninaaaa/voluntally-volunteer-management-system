@@ -45,7 +45,7 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
 
     @Override
     public boolean addCoordinator(String name, String email, String password) throws RemoteException {
-        try (Connection connection = MySQLConnection.getConnection()){
+        try (Connection connection = MySQLConnection.getConnection()) {
             String sql = "{CALL CreateCoordinator(?, ?, ?)}";
             CallableStatement statement = connection.prepareCall(sql);
             statement.setString(1, name);
@@ -57,13 +57,20 @@ public class AdminImpl extends UnicastRemoteObject implements Admin {
             logs.logEvent("Admin", "New Coordinator Added", "New Coordinator added: " + name + " (" + email + ")");
             return true;
 
-
         } catch (SQLException exception) {
+            String sqlState = exception.getSQLState();
             String errorMessage = exception.getMessage();
+
             logs.logEvent("Admin", "SQL Error Adding Coordinator", errorMessage);
-            throw new RemoteException(errorMessage, exception);
+
+            if ("45000".equals(sqlState)) {
+                throw new RemoteException(errorMessage);
+            } else {
+                throw new RemoteException("Database error occurred while adding coordinator.", exception);
+            }
         }
     }
+
 
     @Override
     public List<Service> getServicesByCoordinator(int coordinatorId) throws RemoteException {

@@ -116,19 +116,8 @@ public class AdminCoordinatorsController {
         String email = addView.getEmailField().getText().trim();
         String password = new String(addView.getPasswordField().getPassword());
 
-        // Validation
         if (name.isEmpty() || email.isEmpty() || password.isEmpty()) {
             showErrorDialog(addView, "Please fill all fields", "Validation Error");
-            return;
-        }
-
-        if (!email.matches("^[\\w-.]+@([\\w-]+\\.)+[\\w-]{2,4}$")) {
-            showErrorDialog(addView, "Please enter a valid email", "Validation Error");
-            return;
-        }
-
-        if (password.length() < 8) {
-            showErrorDialog(addView, "Password must be at least 8 characters", "Validation Error");
             return;
         }
 
@@ -143,10 +132,20 @@ public class AdminCoordinatorsController {
                 showErrorDialog(addView, "Failed to add coordinator", "Error");
             }
         } catch (RemoteException ex) {
-            showErrorDialog(addView, "Connection error: " + ex.getMessage(), "Network Error");
+            String message = ex.getMessage();
+            if (message.contains("already exists")) {
+                showErrorDialog(addView, "Coordinator Email already exists.", "Duplicate Email");
+            } else if (message.contains("must end with @voluntally.ph")) {
+                showErrorDialog(addView, "Coordinator Email must end with @voluntally.ph", "Invalid Email");
+            } else if (message.contains("at least 8 characters")) {
+                showErrorDialog(addView, "Coordinator Password must be at least 8 characters.", "Weak Password");
+            } else {
+                showErrorDialog(addView, "Unexpected error: " + message, "Error");
+            }
             ex.printStackTrace();
         }
     }
+
 
     private void showErrorDialog(JFrame parent, String message, String title) {
         JOptionPane.showMessageDialog(parent, message, title, JOptionPane.ERROR_MESSAGE);

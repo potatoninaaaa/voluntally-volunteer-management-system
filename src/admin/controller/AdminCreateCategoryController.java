@@ -50,7 +50,7 @@ public class AdminCreateCategoryController {
                         adminCreateCategoryView.clearFields();
                     } else {
                         JOptionPane.showMessageDialog(adminCreateCategoryView,
-                                "Category name already exists. Please use a different name.", "Duplicate Error",
+                                "Category name already exists", "Duplicate Error",
                                 JOptionPane.ERROR_MESSAGE);
                     }
                 } catch (RemoteException ex) {
