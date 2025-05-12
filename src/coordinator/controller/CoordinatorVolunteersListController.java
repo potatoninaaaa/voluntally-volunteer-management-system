@@ -108,13 +108,26 @@ public class CoordinatorVolunteersListController {
         }
 
         try {
-            volunteers = coordinator.getVolunteersByCoordEmail(coordEmail);
+            List<Volunteer> rawList = coordinator.getVolunteersByCoordEmail(coordEmail);
+
+            // Remove duplicates based on volunteerID
+            volunteers = rawList.stream()
+                    .collect(Collectors.collectingAndThen(
+                            Collectors.toMap(
+                                    Volunteer::getVolunteerID,  // Use Volunteer ID as unique key
+                                    v -> v,
+                                    (existing, replacement) -> existing // Keep first if duplicates exist
+                            ),
+                            map -> new ArrayList<>(map.values())
+                    ));
+
             applySortAndDisplay();
         } catch (RemoteException e) {
             e.printStackTrace();
             JOptionPane.showMessageDialog(null, "Failed to load volunteers: " + e.getMessage());
         }
     }
+
 
     private void applySortAndDisplay() {
         if (volunteers == null)

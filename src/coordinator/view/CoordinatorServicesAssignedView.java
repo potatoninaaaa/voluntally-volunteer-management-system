@@ -439,9 +439,9 @@ public class CoordinatorServicesAssignedView extends JFrame {
         JButton volunteersBtn = new JButton("Volunteers");
         volunteersBtn.setBackground(buttonYellow);
         volunteersBtn.setForeground(new Color(71, 117, 76));
-        volunteersBtn.setFont(new Font("Arial", Font.BOLD, 17));
+        volunteersBtn.setFont(new Font("Arial", Font.BOLD, 15));
         volunteersBtn.setFocusPainted(false);
-        volunteersBtn.setBorder(BorderFactory.createEmptyBorder(16, 44, 16, 44));
+        volunteersBtn.setBorder(BorderFactory.createEmptyBorder(16, 60, 16, 60));
         volunteersBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         volunteersBtn.setBorder(BorderFactory.createLineBorder(buttonYellow, 2, true));
         volunteersBtn.setActionCommand(String.valueOf(index));
@@ -451,9 +451,9 @@ public class CoordinatorServicesAssignedView extends JFrame {
         JButton reportBtn = new JButton("Completion Report");
         reportBtn.setBackground(buttonYellow);
         reportBtn.setForeground(new Color(71, 117, 76));
-        reportBtn.setFont(new Font("Arial", Font.BOLD, 17));
+        reportBtn.setFont(new Font("Arial", Font.BOLD, 15));
         reportBtn.setFocusPainted(false);
-        reportBtn.setBorder(BorderFactory.createEmptyBorder(16, 44, 16, 44));
+        reportBtn.setBorder(BorderFactory.createEmptyBorder(16, 60, 16, 60));
         reportBtn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         reportBtn.setBorder(BorderFactory.createLineBorder(buttonYellow, 2, true));
         reportBtn.setActionCommand(String.valueOf(service.getServiceId()));
