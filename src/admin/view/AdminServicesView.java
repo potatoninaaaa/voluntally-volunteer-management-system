@@ -16,7 +16,7 @@ public class AdminServicesView extends JFrame {
     private JTable servicesTable;
     private DefaultTableModel tableModel;
     private JTextField searchField;
-    private JButton searchBtn, createServiceBtn, createCategoryBtn, logoutBtn;
+    public JButton searchBtn, createServiceBtn, createCategoryBtn, logoutBtn;
     private JComboBox<String> sortComboBox;
     private JButton servicesButton, volunteersButton, coordinatorsButton, categoryButton, reportButton;
 
@@ -233,8 +233,6 @@ public class AdminServicesView extends JFrame {
 
         // Add action listeners
         createServiceBtn.addActionListener(e -> controller.showCreateServiceDialog());
-        createCategoryBtn.addActionListener(e -> new AdminCreateCategoryView().setVisible(true));
-
         setVisible(true);
     }
 

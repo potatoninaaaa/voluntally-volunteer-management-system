@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class AdminServicesController {
-    private final AdminServicesView view;
+    private AdminServicesView view;
     private final ClientModel clientModel;
     private final String serverIP;
 
@@ -25,6 +25,10 @@ public class AdminServicesController {
         setupEventListeners();
         loadServices();
         setupNavigationButtons();
+        view.createCategoryBtn.addActionListener(e -> {
+            view.dispose();
+            new AdminCreateCategoryController(clientModel, serverIP);
+        });
     }
 
     private void setupEventListeners() {
