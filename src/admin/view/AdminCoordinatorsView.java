@@ -278,4 +278,8 @@ public class AdminCoordinatorsView extends JFrame {
             return label;
         }
     }
+
+    public TableRowSorter<DefaultTableModel> getSorter() {
+        return sorter;
+    }
 }

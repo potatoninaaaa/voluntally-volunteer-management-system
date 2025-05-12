@@ -9,6 +9,8 @@ import admin.view.AdminCoordinatorServicesView;
 import connection.ClientModel;
 
 import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableRowSorter;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.rmi.RemoteException;
@@ -28,6 +30,7 @@ public class AdminCoordinatorsController {
         initializeServerConnection();
         loadCoordinators();
         initController();
+        performSearch();
     }
 
     private void initializeServerConnection() {
@@ -55,55 +58,36 @@ public class AdminCoordinatorsController {
     }
 
     private void initController() {
-        setupSearchFunctionality();
         setupAddCoordinatorButton();
         setupNavigationButtons();
     }
 
-    private void setupSearchFunctionality() {
-        adminCoordinatorsView.getSearchBtn().addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                performSearch();
-            }
-        });
-    }
 
     private void performSearch() {
-        String keyword = adminCoordinatorsView.getSearchField().getText().trim().toLowerCase();
-
-        try {
-            List<Coordinators> allCoordinators = adminInterface.getCoordinators();
-
-            if (keyword.isEmpty()) {
-                // If search field is empty, show all coordinators
-                adminCoordinatorsView.loadCoordinators(allCoordinators);
-                return;
+        adminCoordinatorsView.getSearchField().getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+            private void update() {
+                String txt = adminCoordinatorsView.getSearchField().getText().trim();
+                TableRowSorter<DefaultTableModel> sorter = adminCoordinatorsView.getSorter();
+                if (sorter != null) {
+                    sorter.setRowFilter(txt.isEmpty() ? null : RowFilter.regexFilter("(?i)" + txt));
+                }
             }
 
-            // Filter coordinators by keyword
-            List<Coordinators> filtered = allCoordinators.stream()
-                    .filter(coordinator -> coordinator.getCoordinatorName().toLowerCase().contains(keyword) ||
-                            coordinator.getCoordEmail().toLowerCase().contains(keyword))
-                    .collect(java.util.stream.Collectors.toList());
-
-            if (filtered.isEmpty()) {
-                JOptionPane.showMessageDialog(adminCoordinatorsView,
-                        "No coordinators found matching: \"" + keyword + "\"",
-                        "Search Results",
-                        JOptionPane.INFORMATION_MESSAGE);
+            @Override
+            public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                update();
             }
 
-            // Show filtered list
-            adminCoordinatorsView.loadCoordinators(filtered);
+            @Override
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                update();
+            }
 
-        } catch (RemoteException e) {
-            JOptionPane.showMessageDialog(adminCoordinatorsView,
-                    "Error searching coordinators: " + e.getMessage(),
-                    "Search Error",
-                    JOptionPane.ERROR_MESSAGE);
-            e.printStackTrace();
-        }
+            @Override
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+                update();
+            }
+        });
     }
 
     private void setupAddCoordinatorButton() {
