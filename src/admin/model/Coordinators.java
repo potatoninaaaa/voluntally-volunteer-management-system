@@ -21,7 +21,6 @@ public class Coordinators implements Serializable {
         this(coordinatorID, coordinatorName, "", "");
     }
 
-
     //full constructor
     public Coordinators(int coordinatorID, String coordinatorName, String coordPassword) {
         this.coordinatorID = coordinatorID;

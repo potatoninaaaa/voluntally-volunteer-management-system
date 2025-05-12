@@ -75,7 +75,6 @@ public class AdminLoginImpl extends UnicastRemoteObject implements AdminLogin {
         }
     }
 
-    // TO IMPLEMENT LOG OUT IN GUI
     @Override
     public boolean logout(String email) throws RemoteException {
         try {

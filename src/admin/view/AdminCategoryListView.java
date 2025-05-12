@@ -7,8 +7,6 @@ import javax.swing.table.TableCellRenderer;
 import javax.swing.table.TableColumn;
 import java.awt.*;
 import java.util.List;
-import admin.controller.AdminCategoryMoreController;
-import connection.ClientModel;
 
 public class AdminCategoryListView extends JFrame {
     private JTable categoryTable;

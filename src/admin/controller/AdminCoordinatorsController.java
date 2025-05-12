@@ -62,7 +62,6 @@ public class AdminCoordinatorsController {
         setupNavigationButtons();
     }
 
-
     private void performSearch() {
         adminCoordinatorsView.getSearchField().getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
             private void update() {
@@ -145,7 +144,6 @@ public class AdminCoordinatorsController {
             ex.printStackTrace();
         }
     }
-
 
     private void showErrorDialog(JFrame parent, String message, String title) {
         JOptionPane.showMessageDialog(parent, message, title, JOptionPane.ERROR_MESSAGE);

@@ -9,8 +9,10 @@ import java.rmi.RemoteException;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 public class AdminCreateServiceController {
     private final AdminCreateServiceView view;
@@ -183,7 +185,13 @@ public class AdminCreateServiceController {
                     .distinct()
                     .toList();
 
+
+            Set<String> uniqueBeneficiaries = new HashSet<>(selectedBeneficiaries);
+
             if (selectedBeneficiaries.isEmpty()) {
+                throw new IllegalArgumentException("At least one beneficiary must be selected.");
+            }
+            if (uniqueBeneficiaries.isEmpty()) {
                 throw new IllegalArgumentException("At least one beneficiary must be selected.");
             }
 
@@ -201,7 +209,8 @@ public class AdminCreateServiceController {
                     "Service #" + serviceId + " created successfully.",
                     "Success", JOptionPane.INFORMATION_MESSAGE);
 
-            view.dispose();
+            new AdminServicesController(clientModel, serverIP);
+
             if (onSuccessCallback != null) onSuccessCallback.run();
             else new AdminServicesController(clientModel, serverIP);
 
