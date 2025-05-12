@@ -40,7 +40,11 @@ public class VolunteerServicesController {
             e.printStackTrace();
         }
 
-        String labelText = "Volunteers: " + (volunteerCount == 0 ? "No volunteers have registered yet. Be the first to join." : volunteerCount + (volunteerCount == 1 ? " person" : " persons"));
+        String labelText = "<html><b>Volunteers:</b> " +
+                (volunteerCount == 0
+                        ? "<span style='font-weight:normal;'>No volunteers have registered yet. Be the first to join.</span>"
+                        : "<span style='font-weight:normal;'>" + volunteerCount + (volunteerCount == 1 ? " person" : " persons") + "</span>") +
+                "</html>";
         volunteerServicesView.getVolunteerCountLabel().setText(labelText);
         initController();
         volunteerServicesView.setVisible(true);

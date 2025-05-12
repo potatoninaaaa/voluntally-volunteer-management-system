@@ -10,7 +10,6 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 public class VolunteerServicesView extends JDialog {
@@ -20,7 +19,7 @@ public class VolunteerServicesView extends JDialog {
 
     public VolunteerServicesView(JFrame parent, Services service, List<Beneficiary> beneficiaries) {
         super(parent, "Service Details", true);
-        setSize(700, 500);
+        setSize(700, 550);
         setLocationRelativeTo(parent);
         setLayout(new BorderLayout());
 
@@ -71,68 +70,54 @@ public class VolunteerServicesView extends JDialog {
         header.add(navButtons, BorderLayout.EAST);
         add(header, BorderLayout.NORTH);
 
-        // Body
         JPanel body = new JPanel(new BorderLayout());
         body.setBackground(Color.WHITE);
 
-        // Image
-        JLabel imageLabel = new JLabel();
-        ImageIcon originalIcon = new ImageIcon(getClass().getResource("/images/hand_logo.png"));
-        Image image = originalIcon.getImage().getScaledInstance(260, 260, Image.SCALE_SMOOTH);
-        imageLabel.setIcon(new ImageIcon(image));
-        imageLabel.setHorizontalAlignment(SwingConstants.CENTER);
-        imageLabel.setPreferredSize(new Dimension(260, 260));
-        body.add(imageLabel, BorderLayout.WEST);
-
         JPanel details = new JPanel(new GridBagLayout());
-        details.setBackground(new Color(207, 232, 207));
-        details.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(207, 232, 207)),  // you can remove or change this color
-                BorderFactory.createEmptyBorder(20, 20, 20, 20)             // balanced padding
-        ));
+        details.setBackground(new Color(200, 230, 200));
+        details.setBorder(BorderFactory.createEmptyBorder(20, 40, 20, 40));
 
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.gridx = 0;
         gbc.anchor = GridBagConstraints.WEST;
-        gbc.insets = new Insets(5, 0, 5, 0); // spacing between components
+        gbc.insets = new Insets(10, 0, 10, 0);
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.weightx = 1;
 
+        JLabel title = new JLabel("<html><b>" + service.getServiceName().toUpperCase() + "</b></html>");
+        title.setFont(new Font("SansSerif", Font.BOLD, 24));
 
-        JLabel title = new JLabel(service.getServiceName());
-        title.setFont(new Font("SansSerif", Font.BOLD, 22));
-        title.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JLabel id = new JLabel("<html><b>Service ID:</b> " + "<span style='font-weight:normal;'>" + service.getServiceID() + "</span></html>");
+        JLabel category = new JLabel("<html><b>Category:</b> " + "<span style='font-weight:normal;'>" + service.getCategoryName() + "</span></html>");
+        JLabel location = new JLabel("<html><b>Location:</b> " + "<span style='font-weight:normal;'>" + service.getLocation() + "</span></html>");
 
-        JLabel id = new JLabel("Service ID: " + service.getServiceID());
-        JLabel category = new JLabel("Category: " + service.getCategoryName());
-        JLabel location = new JLabel("Location: " + service.getLocation());
+        JLabel start = new JLabel("<html><b>Start</b><br><b>Date:</b> " + "<span style='font-weight:normal;'>" + service.getStartDate() +
+                "</span><br><b>Time:</b> " + "<span style='font-weight:normal;'>" + service.getStartTime() + "</span></html>");
 
-        JLabel start = new JLabel("<html><b>START</b><br>Date: " + service.getStartDate() + "<br>Time: " + service.getStartTime() + "</html>");
-        JLabel end = new JLabel("<html><b>END</b><br>Date: " + service.getEndDate() + "<br>Time: " + service.getEndTime() + "</html>");
+        JLabel end = new JLabel("<html><b>End</b><br><b>Date:</b> " + "<span style='font-weight:normal;'>" + service.getEndDate() +
+                "</span><br><b>Time:</b> " + "<span style='font-weight:normal;'>" + service.getEndTime() + "</span></html>");
 
-        JPanel datePanel = new JPanel(new GridLayout(1, 2, 30, 0));
-        datePanel.setBackground(new Color(207, 232, 207));
-        datePanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JPanel datePanel = new JPanel(new GridLayout(1, 2, 20, 0));
+        datePanel.setBackground(new Color(200, 230, 200));
         datePanel.add(start);
         datePanel.add(end);
 
-        // Beneficiaries
-        StringBuilder beneficiaryList = new StringBuilder("<html><b>BENEFICIARIES:</b><br>");
+        StringBuilder beneficiaryList = new StringBuilder("<html><b>Beneficiaries:</b><br>");
         for (int i = 0; i < beneficiaries.size(); i++) {
-            beneficiaryList.append((i + 1)).append(". ").append(beneficiaries.get(i).getBeneficiaryName()).append("<br>");
+            beneficiaryList.append((i + 1)).append(". ")
+                    .append("<span style='font-weight:normal;'>").append(beneficiaries.get(i).getBeneficiaryName()).append("</span><br>");
         }
         beneficiaryList.append("</html>");
         JLabel beneficiariesLabel = new JLabel(beneficiaryList.toString());
 
         String duration = calculateFormattedDuration(service.getStartDate(), service.getEndDate(), service.getStartTime(), service.getEndTime());
-        JLabel durationLabel = new JLabel("Service Duration: " + duration);
+        JLabel durationLabel = new JLabel("<html><b>Service Duration:</b> <span style='font-weight:normal;'>" + duration + "</span></html>");
 
         volunteerCountLabel = new JLabel();
 
-        agreeBox = new JCheckBox("By checking this box, you are agreeing to our terms of service.");
-        agreeBox.setBackground(new Color(207, 232, 207));
+        agreeBox = new JCheckBox("I agree to the terms and conditions of this volunteer service.");
+        agreeBox.setBackground(new Color(200, 230, 200));
 
-        // Buttons
         backButton = new JButton("Go Back");
         backButton.setBackground(new Color(204, 0, 0));
         backButton.setForeground(Color.WHITE);
@@ -142,39 +127,22 @@ public class VolunteerServicesView extends JDialog {
         volunteerButton.setForeground(Color.BLACK);
 
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 20, 0));
-        buttonPanel.setBackground(new Color(207, 232, 207));
+        buttonPanel.setBackground(new Color(200, 230, 200));
         buttonPanel.add(backButton);
         buttonPanel.add(volunteerButton);
 
-        gbc.gridy = 0;
-        details.add(title, gbc);
-
-        gbc.gridy++;
-        details.add(id, gbc);
-
-        gbc.gridy++;
-        details.add(category, gbc);
-
-        gbc.gridy++;
-        details.add(location, gbc);
-
-        gbc.gridy++;
-        details.add(datePanel, gbc);
-
-        gbc.gridy++;
-        details.add(beneficiariesLabel, gbc);
-
-        gbc.gridy++;
-        details.add(durationLabel, gbc);
-
-        gbc.gridy++;
-        details.add(volunteerCountLabel, gbc);
-
-        gbc.gridy++;
-        details.add(agreeBox, gbc);
-
-        gbc.gridy++;
-        details.add(buttonPanel, gbc);
+        int y = 0;
+        gbc.insets = new Insets(4, 0, 4, 0);
+        details.add(title, setGbcY(gbc, y++));
+        details.add(id, setGbcY(gbc, y++));
+        details.add(category, setGbcY(gbc, y++));
+        details.add(location, setGbcY(gbc, y++));
+        details.add(datePanel, setGbcY(gbc, y++));
+        details.add(beneficiariesLabel, setGbcY(gbc, y++));
+        details.add(durationLabel, setGbcY(gbc, y++));
+        details.add(volunteerCountLabel, setGbcY(gbc, y++));
+        details.add(agreeBox, setGbcY(gbc, y++));
+        details.add(buttonPanel, setGbcY(gbc, y++));
 
         JScrollPane scrollPane = new JScrollPane(details);
         scrollPane.setBorder(null);
@@ -182,6 +150,12 @@ public class VolunteerServicesView extends JDialog {
         body.add(scrollPane, BorderLayout.CENTER);
         add(body, BorderLayout.CENTER);
     }
+
+    private GridBagConstraints setGbcY(GridBagConstraints gbc, int y) {
+        gbc.gridy = y;
+        return gbc;
+    }
+
 
     public static String calculateFormattedDuration(String startDate, String endDate, String startTime, String endTime) {
         DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
