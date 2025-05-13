@@ -11,6 +11,7 @@ import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.util.List;
 import java.util.ArrayList;
+import javax.swing.plaf.basic.BasicTextFieldUI;
 
 public class CoordinatorHistoryReportView extends JFrame {
     private JPanel historyPanel;
@@ -35,6 +36,10 @@ public class CoordinatorHistoryReportView extends JFrame {
     private final Font valueFont = new Font("Arial", Font.PLAIN, 14);
     private final Color white = Color.WHITE;
 
+    private Timer spinnerTimer;
+    private int spinnerAngle = 0;
+    private Icon defaultSearchIcon;
+
     public CoordinatorHistoryReportView() {
         setTitle("VolunTally - History Report");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -52,58 +57,73 @@ public class CoordinatorHistoryReportView extends JFrame {
         mainContent.setBackground(mainBg);
         mainContent.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
 
-        JPanel titlePanel = new JPanel(new BorderLayout());
-        titlePanel.setBackground(mainBg);
+        // Remove old top area and replace with Services Assigned style search/sort bar
+        JPanel topBar = new JPanel(new GridBagLayout());
+        topBar.setBackground(mainBg);
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(0, 8, 0, 8);
+        gbc.gridy = 0;
+
+        // 'Services Completion Reports:' label
+        gbc.gridx = 0;
+        gbc.weightx = 0;
+        gbc.anchor = GridBagConstraints.WEST;
         JLabel titleLabel = new JLabel("Services Completion Reports:");
-        titleLabel.setFont(poppinsRegular.deriveFont(Font.PLAIN, 22f));
-        titleLabel.setForeground(sectionGray);
-        titlePanel.add(titleLabel, BorderLayout.WEST);
+        titleLabel.setFont(new Font("Arial", Font.PLAIN, 15));
+        titleLabel.setForeground(new Color(34, 34, 34));
+        topBar.add(titleLabel, gbc);
 
-        // Add search field
-        JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        searchPanel.setBackground(mainBg);
-
-        searchByCombo = new JComboBox<>(new String[] { "ID", "Service Name", "Location" });
-        searchByCombo.setFont(new Font("Arial", Font.PLAIN, 14));
-        searchByCombo.setPreferredSize(new Dimension(100, 32));
-
+        // Search field
+        gbc.gridx = 1;
+        gbc.weightx = 0;
+        gbc.fill = GridBagConstraints.NONE;
         searchField = new JTextField();
         searchField.setFont(new Font("Arial", Font.PLAIN, 14));
-        searchField.setPreferredSize(new Dimension(200, 32));
-        searchField.setForeground(new Color(136, 136, 136)); // #888888 for placeholder
+        searchField.setPreferredSize(new Dimension(220, 32));
+        searchField.setMaximumSize(new Dimension(220, 32));
+        searchField.setMinimumSize(new Dimension(220, 32));
+        searchField.setForeground(new Color(34, 34, 34));
+        searchField.setToolTipText("Type to search by ID, Service Name, or Location");
+        topBar.add(searchField, gbc);
 
+        // Search button
+        gbc.gridx = 2;
+        gbc.weightx = 0;
+        gbc.fill = GridBagConstraints.NONE;
         searchButton = new JButton("Search");
         searchButton.setFont(new Font("Arial", Font.BOLD, 14));
         searchButton.setBackground(headerYellow);
         searchButton.setForeground(headerGreen);
         searchButton.setFocusPainted(false);
+        topBar.add(searchButton, gbc);
 
-        searchPanel.add(searchByCombo);
-        searchPanel.add(searchField);
-        searchPanel.add(searchButton);
-        titlePanel.add(searchPanel, BorderLayout.CENTER);
+        // Spacer
+        gbc.gridx = 3;
+        gbc.weightx = 1;
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        topBar.add(Box.createRigidArea(new Dimension(10, 0)), gbc);
 
-        mainContent.add(titlePanel, BorderLayout.NORTH);
-
-        JPanel sortPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
-        sortPanel.setBackground(mainBg);
+        // 'Sort by:' label
+        gbc.gridx = 4;
+        gbc.weightx = 0;
+        gbc.fill = GridBagConstraints.NONE;
         JLabel sortLabel = new JLabel("Sort by:");
         sortLabel.setFont(new Font("Arial", Font.PLAIN, 14));
         sortLabel.setForeground(new Color(80, 80, 80));
         String[] sortOptions = {
-                "Category (A–Z)",
-                "Category (Z–A)",
-                "Start Date (Newest)",
-                "Start Date (Oldest)",
+                "Service Status (Default)",
+                "Service Status (Reverse)",
+                "End Date (Newest)",
+                "End Date (Oldest)",
                 "Service Name (A–Z)",
                 "Service Name (Z–A)"
         };
         sortCategoryCombo = new JComboBox<>(sortOptions);
         sortCategoryCombo.setFont(new Font("Arial", Font.PLAIN, 14));
-        sortCategoryCombo.setPreferredSize(new Dimension(200, 32));
+        sortCategoryCombo.setPreferredSize(new Dimension(220, 32));
         sortCategoryCombo.setBackground(Color.WHITE);
         sortCategoryCombo.setBorder(BorderFactory.createLineBorder(new Color(200, 200, 200), 1, true));
-        sortCategoryCombo.setToolTipText("Sort the list by category, date, or name");
+        sortCategoryCombo.setToolTipText("Default order: Pending, Active, Completed, Cancelled");
         sortCategoryCombo.setRenderer(new DefaultListCellRenderer() {
             @Override
             public Component getListCellRendererComponent(JList<?> list, Object value, int index, boolean isSelected,
@@ -115,8 +135,13 @@ public class CoordinatorHistoryReportView extends JFrame {
                 return label;
             }
         });
-        sortPanel.add(sortLabel);
-        sortPanel.add(sortCategoryCombo);
+        topBar.add(sortLabel, gbc);
+
+        // Sort dropdown
+        gbc.gridx = 5;
+        topBar.add(sortCategoryCombo, gbc);
+
+        mainContent.add(topBar, BorderLayout.NORTH);
 
         historyPanel = new JPanel();
         historyPanel.setLayout(new BoxLayout(historyPanel, BoxLayout.Y_AXIS));
@@ -337,7 +362,39 @@ public class CoordinatorHistoryReportView extends JFrame {
         searchField.addKeyListener(new KeyAdapter() {
             @Override
             public void keyReleased(KeyEvent e) {
-                filterAndDisplayReports(searchField.getText());
+                String searchText = searchField.getText().toLowerCase();
+                for (Component comp : historyPanel.getComponents()) {
+                    if (comp instanceof JPanel) {
+                        JPanel card = (JPanel) comp;
+                        boolean visible = false;
+                        for (Component innerComp : card.getComponents()) {
+                            if (innerComp instanceof JLabel) {
+                                JLabel label = (JLabel) innerComp;
+                                String text = label.getText().toLowerCase();
+                                if (text.contains(searchText)) {
+                                    visible = true;
+                                    break;
+                                }
+                            } else if (innerComp instanceof JPanel) {
+                                for (Component subComp : ((JPanel) innerComp).getComponents()) {
+                                    if (subComp instanceof JLabel) {
+                                        JLabel label = (JLabel) subComp;
+                                        String text = label.getText().toLowerCase();
+                                        if (text.contains(searchText)) {
+                                            visible = true;
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+                            if (visible)
+                                break;
+                        }
+                        card.setVisible(visible);
+                    }
+                }
+                historyPanel.revalidate();
+                historyPanel.repaint();
             }
         });
     }
@@ -352,6 +409,78 @@ public class CoordinatorHistoryReportView extends JFrame {
 
     public JButton getSearchButton() {
         return searchButton;
+    }
+
+    public void sortReports() {
+        if (allReports == null)
+            return;
+
+        int sortIndex = sortCategoryCombo.getSelectedIndex();
+        switch (sortIndex) {
+            case 0: // Service Name (A-Z)
+                allReports.sort((a, b) -> a.getServiceName().compareToIgnoreCase(b.getServiceName()));
+                break;
+            case 1: // Service Name (Z-A)
+                allReports.sort((a, b) -> b.getServiceName().compareToIgnoreCase(a.getServiceName()));
+                break;
+            case 2: // End Date (Newest)
+                allReports.sort((a, b) -> b.getEndDate().compareTo(a.getEndDate()));
+                break;
+            case 3: // End Date (Oldest)
+                allReports.sort((a, b) -> a.getEndDate().compareTo(b.getEndDate()));
+                break;
+            case 4: // Service ID (A-Z)
+                allReports.sort((a, b) -> Integer.compare(a.getServiceID(), b.getServiceID()));
+                break;
+            case 5: // Service ID (Z-A)
+                allReports.sort((a, b) -> Integer.compare(b.getServiceID(), a.getServiceID()));
+                break;
+        }
+
+        displayHistory(allReports);
+    }
+
+    public void setSearchLoading(boolean loading) {
+        if (loading) {
+            if (spinnerTimer == null) {
+                spinnerTimer = new Timer(50, e -> {
+                }); // No icon logic
+            }
+            spinnerTimer.start();
+            searchButton.setText("Searching...");
+        } else {
+            if (spinnerTimer != null)
+                spinnerTimer.stop();
+            searchButton.setText("Search");
+        }
+    }
+
+    // Helper class for rotating icon
+    private static class RotatingIcon implements Icon {
+        private final Icon icon;
+        private final int angle;
+
+        public RotatingIcon(Icon icon, int angle) {
+            this.icon = icon;
+            this.angle = angle;
+        }
+
+        public int getIconWidth() {
+            return icon.getIconWidth();
+        }
+
+        public int getIconHeight() {
+            return icon.getIconHeight();
+        }
+
+        public void paintIcon(Component c, Graphics g, int x, int y) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            int cx = x + icon.getIconWidth() / 2;
+            int cy = y + icon.getIconHeight() / 2;
+            g2.rotate(Math.toRadians(angle), cx, cy);
+            icon.paintIcon(c, g2, x, y);
+            g2.dispose();
+        }
     }
 
 }

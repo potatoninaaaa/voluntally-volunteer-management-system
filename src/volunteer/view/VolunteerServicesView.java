@@ -16,9 +16,11 @@ public class VolunteerServicesView extends JDialog {
     public JButton btnServices, btnManage, btnLogout, volunteerButton, backButton;
     public JCheckBox agreeBox;
     public JLabel volunteerCountLabel;
+    private Services currentService;
 
     public VolunteerServicesView(JFrame parent, Services service, List<Beneficiary> beneficiaries) {
         super(parent, "Service Details", true);
+        this.currentService = service;
         setSize(700, 550);
         setLocationRelativeTo(parent);
         setLayout(new BorderLayout());
@@ -31,7 +33,8 @@ public class VolunteerServicesView extends JDialog {
         branding.setBackground(new Color(87, 120, 82));
         branding.setLayout(new BoxLayout(branding, BoxLayout.Y_AXIS));
 
-        JLabel voluntallyTitle = new JLabel("<html><span style='color:white;'>Volun</span><span style='color:#FFD700;'>Tally</span></html>");
+        JLabel voluntallyTitle = new JLabel(
+                "<html><span style='color:white;'>Volun</span><span style='color:#FFD700;'>Tally</span></html>");
         voluntallyTitle.setFont(new Font("SansSerif", Font.BOLD, 24));
         voluntallyTitle.setForeground(new Color(255, 215, 0));
 
@@ -43,17 +46,16 @@ public class VolunteerServicesView extends JDialog {
         branding.add(slogan);
         header.add(branding, BorderLayout.WEST);
 
-
         // Navigation buttons (right side)
         JPanel navButtons = new JPanel(new FlowLayout(FlowLayout.RIGHT, 20, 0));
         navButtons.setBackground(new Color(87, 120, 82));
 
-         btnServices = new JButton("Services");
-         btnManage = new JButton("Manage");
-         btnLogout = new JButton("Logout");
+        btnServices = new JButton("Services");
+        btnManage = new JButton("Manage");
+        btnLogout = new JButton("Logout");
 
         // Shared button style
-        for (JButton btn : new JButton[]{btnServices, btnManage, btnLogout}) {
+        for (JButton btn : new JButton[] { btnServices, btnManage, btnLogout }) {
             btn.setFocusPainted(false);
             btn.setContentAreaFilled(false);
             btn.setBorderPainted(false);
@@ -87,15 +89,22 @@ public class VolunteerServicesView extends JDialog {
         JLabel title = new JLabel("<html><b>" + service.getServiceName().toUpperCase() + "</b></html>");
         title.setFont(new Font("SansSerif", Font.BOLD, 24));
 
-        JLabel id = new JLabel("<html><b>Service ID:</b> " + "<span style='font-weight:normal;'>" + service.getServiceID() + "</span></html>");
-        JLabel category = new JLabel("<html><b>Category:</b> " + "<span style='font-weight:normal;'>" + service.getCategoryName() + "</span></html>");
-        JLabel location = new JLabel("<html><b>Location:</b> " + "<span style='font-weight:normal;'>" + service.getLocation() + "</span></html>");
+        JLabel id = new JLabel("<html><b>Service ID:</b> " + "<span style='font-weight:normal;'>"
+                + service.getServiceID() + "</span></html>");
+        JLabel category = new JLabel("<html><b>Category:</b> " + "<span style='font-weight:normal;'>"
+                + service.getCategoryName() + "</span></html>");
+        JLabel location = new JLabel("<html><b>Location:</b> " + "<span style='font-weight:normal;'>"
+                + service.getLocation() + "</span></html>");
 
-        JLabel start = new JLabel("<html><b>Start</b><br><b>Date:</b> " + "<span style='font-weight:normal;'>" + service.getStartDate() +
-                "</span><br><b>Time:</b> " + "<span style='font-weight:normal;'>" + service.getStartTime() + "</span></html>");
+        JLabel start = new JLabel(
+                "<html><b>Start</b><br><b>Date:</b> " + "<span style='font-weight:normal;'>" + service.getStartDate() +
+                        "</span><br><b>Time:</b> " + "<span style='font-weight:normal;'>" + service.getStartTime()
+                        + "</span></html>");
 
-        JLabel end = new JLabel("<html><b>End</b><br><b>Date:</b> " + "<span style='font-weight:normal;'>" + service.getEndDate() +
-                "</span><br><b>Time:</b> " + "<span style='font-weight:normal;'>" + service.getEndTime() + "</span></html>");
+        JLabel end = new JLabel(
+                "<html><b>End</b><br><b>Date:</b> " + "<span style='font-weight:normal;'>" + service.getEndDate() +
+                        "</span><br><b>Time:</b> " + "<span style='font-weight:normal;'>" + service.getEndTime()
+                        + "</span></html>");
 
         JPanel datePanel = new JPanel(new GridLayout(1, 2, 20, 0));
         datePanel.setBackground(new Color(200, 230, 200));
@@ -105,13 +114,16 @@ public class VolunteerServicesView extends JDialog {
         StringBuilder beneficiaryList = new StringBuilder("<html><b>Beneficiaries:</b><br>");
         for (int i = 0; i < beneficiaries.size(); i++) {
             beneficiaryList.append((i + 1)).append(". ")
-                    .append("<span style='font-weight:normal;'>").append(beneficiaries.get(i).getBeneficiaryName()).append("</span><br>");
+                    .append("<span style='font-weight:normal;'>").append(beneficiaries.get(i).getBeneficiaryName())
+                    .append("</span><br>");
         }
         beneficiaryList.append("</html>");
         JLabel beneficiariesLabel = new JLabel(beneficiaryList.toString());
 
-        String duration = calculateFormattedDuration(service.getStartDate(), service.getEndDate(), service.getStartTime(), service.getEndTime());
-        JLabel durationLabel = new JLabel("<html><b>Service Duration:</b> <span style='font-weight:normal;'>" + duration + "</span></html>");
+        String duration = calculateFormattedDuration(service.getStartDate(), service.getEndDate(),
+                service.getStartTime(), service.getEndTime());
+        JLabel durationLabel = new JLabel(
+                "<html><b>Service Duration:</b> <span style='font-weight:normal;'>" + duration + "</span></html>");
 
         volunteerCountLabel = new JLabel();
 
@@ -156,8 +168,8 @@ public class VolunteerServicesView extends JDialog {
         return gbc;
     }
 
-
-    public static String calculateFormattedDuration(String startDate, String endDate, String startTime, String endTime) {
+    public static String calculateFormattedDuration(String startDate, String endDate, String startTime,
+            String endTime) {
         DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss"); // <- Updated here
 
@@ -177,13 +189,16 @@ public class VolunteerServicesView extends JDialog {
         long minutes = duration.toMinutes();
 
         StringBuilder sb = new StringBuilder();
-        if (days > 0) sb.append(days).append(" day").append(days > 1 ? "s" : "");
+        if (days > 0)
+            sb.append(days).append(" day").append(days > 1 ? "s" : "");
         if (hours > 0) {
-            if (sb.length() > 0) sb.append(", ");
+            if (sb.length() > 0)
+                sb.append(", ");
             sb.append(hours).append(" hour").append(hours > 1 ? "s" : "");
         }
         if (minutes > 0) {
-            if (sb.length() > 0) sb.append(", ");
+            if (sb.length() > 0)
+                sb.append(", ");
             sb.append(minutes).append(" minute").append(minutes > 1 ? "s" : "");
         }
 
@@ -202,5 +217,11 @@ public class VolunteerServicesView extends JDialog {
         return agreeBox;
     }
 
-    public JLabel getVolunteerCountLabel() {return volunteerCountLabel;}
+    public JLabel getVolunteerCountLabel() {
+        return volunteerCountLabel;
+    }
+
+    public Services getCurrentService() {
+        return currentService;
+    }
 }

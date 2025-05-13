@@ -24,7 +24,8 @@ public class VolunteerServicesController {
     private int volunteerID;
     private ClientModel model;
 
-    public VolunteerServicesController(JFrame parent, ClientModel model, String serverIP, Services service, List<Beneficiary> beneficiaries, Volunteer currentVolunteer) {
+    public VolunteerServicesController(JFrame parent, ClientModel model, String serverIP, Services service,
+            List<Beneficiary> beneficiaries, Volunteer currentVolunteer) {
         this.model = model;
         this.service = service;
         this.volunteersStub = model.getVolunteersStub();
@@ -43,7 +44,9 @@ public class VolunteerServicesController {
         String labelText = "<html><b>Volunteers:</b> " +
                 (volunteerCount == 0
                         ? "<span style='font-weight:normal;'>No volunteers have registered yet. Be the first to join.</span>"
-                        : "<span style='font-weight:normal;'>" + volunteerCount + (volunteerCount == 1 ? " person" : " persons") + "</span>") +
+                        : "<span style='font-weight:normal;'>" + volunteerCount
+                                + (volunteerCount == 1 ? " person" : " persons") + "</span>")
+                +
                 "</html>";
         volunteerServicesView.getVolunteerCountLabel().setText(labelText);
         initController();
@@ -72,8 +75,19 @@ public class VolunteerServicesController {
             return;
         }
 
+        // Get the currently displayed service from the view
+        Services currentService = volunteerServicesView.getCurrentService();
+        if (currentService == null) {
+            JOptionPane.showMessageDialog(volunteerServicesView,
+                    "Error: Service information not available.",
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+
         try {
-            boolean success = volunteersStub.volunteerToService(service.getServiceID(), currentVolunteer.getVolunteerID());
+            boolean success = volunteersStub.volunteerToService(currentService.getServiceID(),
+                    currentVolunteer.getVolunteerID());
 
             if (success) {
                 JOptionPane.showMessageDialog(volunteerServicesView,
@@ -85,18 +99,16 @@ public class VolunteerServicesController {
             } else {
                 String status = volunteersStub.getVolunteerAssignmentStatus(
                         currentVolunteer.getVolunteerID(),
-                        service.getServiceID());
+                        currentService.getServiceID());
                 String message = String.format(
                         "You have already registered for this service.%n" +
                                 "Current status: %s",
-                        status != null ? status : "Unknown"
-                );
+                        status != null ? status : "Unknown");
                 JOptionPane.showMessageDialog(
                         volunteerServicesView,
                         message,
                         "Duplicate Registration",
-                        JOptionPane.WARNING_MESSAGE
-                );
+                        JOptionPane.WARNING_MESSAGE);
             }
 
         } catch (IllegalStateException e) {

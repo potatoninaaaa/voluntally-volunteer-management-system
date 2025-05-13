@@ -28,10 +28,34 @@ public class CoordinatorServicesAssignedController {
         initializeViewListeners();
         coordinatorServicesAssignedView.setSortListener(e -> applySortAndDisplay());
 
-        coordinatorServicesAssignedView.getSearchButton()
-                .addActionListener(e -> applySearch());
-        coordinatorServicesAssignedView.getSearchField()
-                .addActionListener(e -> applySearch());
+        // Add live search as user types with loading spinner
+        javax.swing.Timer[] debounce = new javax.swing.Timer[1];
+        coordinatorServicesAssignedView.getSearchField().getDocument()
+                .addDocumentListener(new javax.swing.event.DocumentListener() {
+                    public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                        triggerSearch();
+                    }
+
+                    public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                        triggerSearch();
+                    }
+
+                    public void changedUpdate(javax.swing.event.DocumentEvent e) {
+                        triggerSearch();
+                    }
+
+                    private void triggerSearch() {
+                        coordinatorServicesAssignedView.setSearchLoading(true);
+                        if (debounce[0] != null && debounce[0].isRunning())
+                            debounce[0].stop();
+                        debounce[0] = new javax.swing.Timer(350, evt -> {
+                            applySearch();
+                            coordinatorServicesAssignedView.setSearchLoading(false);
+                        });
+                        debounce[0].setRepeats(false);
+                        debounce[0].start();
+                    }
+                });
     }
 
     public void setCoordEmail(String coordEmail) {
@@ -112,26 +136,17 @@ public class CoordinatorServicesAssignedController {
 
     private void applySearch() {
         String txt = coordinatorServicesAssignedView.getSearchField().getText().trim().toLowerCase();
-        String by = (String) coordinatorServicesAssignedView.getSearchByCombo().getSelectedItem();
         if (txt.isEmpty()) {
             applySortAndDisplay();
             return;
         }
         List<ServiceModel> filtered = services.stream()
-                .filter(svc -> {
-                    switch (by) {
-                        case "ID":
-                            return String.valueOf(svc.getServiceId()).contains(txt);
-                        case "Name":
-                            return svc.getServiceName().toLowerCase().contains(txt);
-                        case "Category":
-                            return svc.getCategoryName().toLowerCase().contains(txt);
-                        case "Location":
-                            return svc.getLocation().toLowerCase().contains(txt);
-                        default:
-                            return false;
-                    }
-                })
+                .filter(svc -> String.valueOf(svc.getServiceId()).toLowerCase().contains(txt) ||
+                        svc.getServiceName().toLowerCase().contains(txt) ||
+                        svc.getCategoryName().toLowerCase().contains(txt) ||
+                        svc.getLocation().toLowerCase().contains(txt) ||
+                        (svc.getBeneficiaries() != null
+                                && svc.getBeneficiaries().stream().anyMatch(b -> b.toLowerCase().contains(txt))))
                 .collect(Collectors.toList());
         coordinatorServicesAssignedView.displayServices(filtered);
     }

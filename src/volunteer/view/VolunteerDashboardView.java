@@ -26,6 +26,7 @@ public class VolunteerDashboardView extends JFrame {
     private JButton btnServices, btnManage, btnProfile;
     private List<JButton> volunteerButtons = new ArrayList<>();
     private List<Services> serviceList = new ArrayList<>();
+    private List<Services> displayedServices = new ArrayList<>();
     private JComboBox<String> sortCombo;
 
     public VolunteerDashboardView(Volunteers servicesOpportunities) throws RemoteException {
@@ -51,7 +52,8 @@ public class VolunteerDashboardView extends JFrame {
         JPanel branding = new JPanel();
         branding.setBackground(new Color(87, 120, 82));
         branding.setLayout(new BoxLayout(branding, BoxLayout.Y_AXIS));
-        JLabel title = new JLabel("<html><span style='color:white;'>Volun</span><span style='color:#FFD700;'>Tally</span></html>");
+        JLabel title = new JLabel(
+                "<html><span style='color:white;'>Volun</span><span style='color:#FFD700;'>Tally</span></html>");
         title.setFont(new Font("Segoe UI", Font.BOLD, 24));
         JLabel slogan = new JLabel("Every hand counts");
         slogan.setFont(new Font("Segoe UI", Font.PLAIN, 12));
@@ -65,7 +67,7 @@ public class VolunteerDashboardView extends JFrame {
         btnServices = new JButton("Services");
         btnManage = new JButton("Manage");
         btnProfile = new JButton("Profile");
-        for (JButton btn : new JButton[]{btnServices, btnManage, btnProfile}) {
+        for (JButton btn : new JButton[] { btnServices, btnManage, btnProfile }) {
             btn.setFont(new Font("Segoe UI", Font.BOLD, 14));
             btn.setFocusPainted(false);
             btn.setContentAreaFilled(false);
@@ -73,8 +75,13 @@ public class VolunteerDashboardView extends JFrame {
             btn.setForeground(Color.WHITE);
             btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
             btn.addMouseListener(new MouseAdapter() {
-                public void mouseEntered(MouseEvent e) { btn.setForeground(new Color(255, 215, 0)); }
-                public void mouseExited(MouseEvent e)  { btn.setForeground(Color.WHITE); }
+                public void mouseEntered(MouseEvent e) {
+                    btn.setForeground(new Color(255, 215, 0));
+                }
+
+                public void mouseExited(MouseEvent e) {
+                    btn.setForeground(Color.WHITE);
+                }
             });
         }
         btnServices.setForeground(new Color(255, 215, 0));
@@ -143,14 +150,18 @@ public class VolunteerDashboardView extends JFrame {
         sortPanel.setBackground(Color.WHITE);
         JLabel sortLabel = new JLabel("Sort by");
         sortLabel.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        sortCombo = new JComboBox<>(new String[]{"Ascending", "Descending"});
+        sortCombo = new JComboBox<>(new String[] { "Ascending", "Descending" });
         sortCombo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         sortCombo.addActionListener(e -> {
             boolean asc = "Ascending".equals(sortCombo.getSelectedItem());
             serviceList.sort((a, b) -> asc
                     ? a.getServiceName().compareToIgnoreCase(b.getServiceName())
                     : b.getServiceName().compareToIgnoreCase(a.getServiceName()));
-            try { renderServiceCards(serviceList); } catch (RemoteException ex) { ex.printStackTrace(); }
+            try {
+                renderServiceCards(serviceList);
+            } catch (RemoteException ex) {
+                ex.printStackTrace();
+            }
         });
         sortPanel.add(sortLabel);
         sortPanel.add(sortCombo);
@@ -176,29 +187,27 @@ public class VolunteerDashboardView extends JFrame {
         renderServiceCards(serviceList);
     }
 
-    
-
     public void renderServiceCards(List<Services> services) throws RemoteException {
         servicePanel.removeAll();
         volunteerButtons.clear();
 
         // Filter out cancelled and completed services
-        List<Services> filtered = new ArrayList<>();
+        displayedServices = new ArrayList<>();
         for (Services service : services) {
             if (!"Cancelled".equalsIgnoreCase(service.getServiceStatus()) &&
                     !"Completed".equalsIgnoreCase(service.getServiceStatus())) {
-                filtered.add(service);
+                displayedServices.add(service);
             }
         }
 
-        if (filtered.isEmpty()) {
+        if (displayedServices.isEmpty()) {
             JLabel noServicesLabel = new JLabel("No available service opportunities at the moment.");
             noServicesLabel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
             noServicesLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
             servicePanel.add(noServicesLabel);
         } else {
             boolean first = true;
-            for (Services service : filtered) {
+            for (Services service : displayedServices) {
                 if (!first) {
                     servicePanel.add(Box.createVerticalStrut(10));
                 }
@@ -224,12 +233,13 @@ public class VolunteerDashboardView extends JFrame {
                 // Add status label with appropriate color
                 JLabel statusLabel = new JLabel("Status: " + service.getServiceStatus());
                 statusLabel.setFont(new Font("Segoe UI", Font.BOLD, 13));
-                Color statusColor = "Ongoing".equalsIgnoreCase(service.getServiceStatus()) ?
-                        new Color(0, 128, 0) : // Green for ongoing
+                Color statusColor = "Ongoing".equalsIgnoreCase(service.getServiceStatus()) ? new Color(0, 128, 0) : // Green
+                                                                                                                    // for
+                                                                                                                    // ongoing
                         new Color(255, 140, 0); // Orange for upcoming
                 statusLabel.setForeground(statusColor);
 
-                for (JLabel lbl : new JLabel[]{category, location, beneficiaries}) {
+                for (JLabel lbl : new JLabel[] { category, location, beneficiaries }) {
                     lbl.setFont(new Font("Segoe UI", Font.PLAIN, 13));
                 }
 
@@ -247,8 +257,13 @@ public class VolunteerDashboardView extends JFrame {
                 volunteerBtn.setFocusPainted(false);
                 volunteerBtn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
                 volunteerBtn.addMouseListener(new MouseAdapter() {
-                    public void mouseEntered(MouseEvent e) { volunteerBtn.setForeground(new Color(87, 120, 82)); }
-                    public void mouseExited(MouseEvent e)  { volunteerBtn.setForeground(Color.BLACK); }
+                    public void mouseEntered(MouseEvent e) {
+                        volunteerBtn.setForeground(new Color(87, 120, 82));
+                    }
+
+                    public void mouseExited(MouseEvent e) {
+                        volunteerBtn.setForeground(Color.BLACK);
+                    }
                 });
 
                 card.add(textPanel, BorderLayout.CENTER);
@@ -260,7 +275,8 @@ public class VolunteerDashboardView extends JFrame {
                     @Override
                     public void mouseClicked(MouseEvent e) {
                         try {
-                            List<Beneficiary> beneficiaries = servicesOpportunities.getAllBeneficiaries(service.getServiceID());
+                            List<Beneficiary> beneficiaries = servicesOpportunities
+                                    .getAllBeneficiaries(service.getServiceID());
                             new VolunteerServicesController(VolunteerDashboardView.this, controller.getClientModel(),
                                     controller.getServerIP(), service, beneficiaries, controller.getCurrentVolunteer());
                         } catch (RemoteException ex) {
@@ -286,10 +302,14 @@ public class VolunteerDashboardView extends JFrame {
                 @Override
                 public void mouseClicked(MouseEvent e) {
                     try {
-                        Services service = serviceList.get(volunteerButtons.indexOf(comp));
-                        List<Beneficiary> beneficiaries = servicesOpportunities.getAllBeneficiaries(service.getServiceID());
-                        new VolunteerServicesController(VolunteerDashboardView.this, controller.getClientModel(),
-                                controller.getServerIP(), service, beneficiaries, controller.getCurrentVolunteer());
+                        int idx = volunteerButtons.indexOf(comp);
+                        if (idx >= 0 && idx < displayedServices.size()) {
+                            Services service = displayedServices.get(idx);
+                            List<Beneficiary> beneficiaries = servicesOpportunities
+                                    .getAllBeneficiaries(service.getServiceID());
+                            new VolunteerServicesController(VolunteerDashboardView.this, controller.getClientModel(),
+                                    controller.getServerIP(), service, beneficiaries, controller.getCurrentVolunteer());
+                        }
                     } catch (RemoteException ex) {
                         ex.printStackTrace();
                     }
@@ -326,17 +346,38 @@ public class VolunteerDashboardView extends JFrame {
         }
 
         @Override
-        public void paintBorder(Graphics g) {}
+        public void paintBorder(Graphics g) {
+        }
     }
 
     // Getters for Controller
-    public JButton getBtnServices() { return btnServices; }
-    public JButton getBtnManage() { return btnManage; }
-    public JButton getBtnProfile() { return btnProfile; }
-    public List<JButton> getVolunteerButtons() { return volunteerButtons; }
-    public List<Services> getServiceList() { return serviceList; }
-    public JComboBox<String> getSortCombo() { return sortCombo; }
-    public void setController(VolunteerDashboardController controller) { this.controller = controller; }
+    public JButton getBtnServices() {
+        return btnServices;
+    }
+
+    public JButton getBtnManage() {
+        return btnManage;
+    }
+
+    public JButton getBtnProfile() {
+        return btnProfile;
+    }
+
+    public List<JButton> getVolunteerButtons() {
+        return volunteerButtons;
+    }
+
+    public List<Services> getServiceList() {
+        return serviceList;
+    }
+
+    public JComboBox<String> getSortCombo() {
+        return sortCombo;
+    }
+
+    public void setController(VolunteerDashboardController controller) {
+        this.controller = controller;
+    }
 
     public void setServiceList(List<Services> services) {
         this.serviceList = services;

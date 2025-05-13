@@ -5,9 +5,12 @@ import coordinator.model.ServiceModel;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionListener;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.border.EmptyBorder;
+import javax.swing.plaf.basic.BasicTextFieldUI;
 
 public class CoordinatorServicesAssignedView extends JFrame {
     private JPanel servicesPanel;
@@ -30,6 +33,10 @@ public class CoordinatorServicesAssignedView extends JFrame {
     private Font poppinsBold = new Font("Arial", Font.BOLD, 22); // Use Arial as fallback
     private Font poppinsRegular = new Font("Arial", Font.PLAIN, 16);
     private Font poppinsSmall = new Font("Arial", Font.PLAIN, 13);
+
+    private Timer spinnerTimer;
+    private int spinnerAngle = 0;
+    private Icon defaultSearchIcon;
 
     public CoordinatorServicesAssignedView() {
         setTitle("VolunTally");
@@ -81,12 +88,6 @@ public class CoordinatorServicesAssignedView extends JFrame {
         searchButton.setFocusPainted(false);
         topBar.add(searchButton, gbc);
 
-        // Spacer
-        gbc.gridx = 3;
-        gbc.weightx = 1;
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-        topBar.add(Box.createRigidArea(new Dimension(10, 0)), gbc);
-
         // 'Sort by:' label
         gbc.gridx = 4;
         gbc.weightx = 0;
@@ -135,8 +136,8 @@ public class CoordinatorServicesAssignedView extends JFrame {
         scrollPane.setFocusable(true);
         servicesPanel.setFocusable(true);
         scrollPane.getVerticalScrollBar().setUnitIncrement(16); // smoother scrolling
-        // scrollPane.setPreferredSize(new Dimension(900, 500)); // optional: adjust as
-        // needed
+        scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
         mainContent.add(scrollPane, BorderLayout.CENTER);
         // Request focus so keyboard navigation works
         SwingUtilities.invokeLater(() -> scrollPane.requestFocusInWindow());
@@ -319,6 +320,7 @@ public class CoordinatorServicesAssignedView extends JFrame {
         JPanel statusPanel = new JPanel(new BorderLayout());
         statusPanel.setBackground(statusBg);
         statusPanel.setBorder(BorderFactory.createEmptyBorder(14, 0, 14, 0));
+        statusPanel.setPreferredSize(new Dimension(200, 50)); // Set fixed width
         JLabel statusLabel = new JLabel("Completed", SwingConstants.CENTER);
         statusLabel.setFont(new Font("Arial", Font.BOLD, 18));
         statusLabel.setForeground(new Color(34, 34, 34));
@@ -326,7 +328,7 @@ public class CoordinatorServicesAssignedView extends JFrame {
         gbc.gridx = 1;
         gbc.gridy = 0;
         gbc.gridwidth = 1;
-        gbc.weightx = 1;
+        gbc.weightx = 0.3; // Adjust weight to maintain symmetry
         gbc.fill = GridBagConstraints.HORIZONTAL;
         gbc.anchor = GridBagConstraints.NORTH;
         gbc.insets = new Insets(0, 0, 8, 0);
@@ -507,5 +509,90 @@ public class CoordinatorServicesAssignedView extends JFrame {
 
     public JButton getSearchButton() {
         return searchButton;
+    }
+
+    public void setSearchListener() {
+        searchField.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyReleased(KeyEvent e) {
+                String searchText = searchField.getText().toLowerCase();
+                for (Component comp : servicesPanel.getComponents()) {
+                    if (comp instanceof JPanel) {
+                        JPanel card = (JPanel) comp;
+                        boolean visible = false;
+                        for (Component innerComp : card.getComponents()) {
+                            if (innerComp instanceof JLabel) {
+                                JLabel label = (JLabel) innerComp;
+                                String text = label.getText().toLowerCase();
+                                if (text.contains(searchText)) {
+                                    visible = true;
+                                    break;
+                                }
+                            } else if (innerComp instanceof JPanel) {
+                                // Check inner panels for labels (e.g., infoPanel, rightPanel)
+                                for (Component subComp : ((JPanel) innerComp).getComponents()) {
+                                    if (subComp instanceof JLabel) {
+                                        JLabel label = (JLabel) subComp;
+                                        String text = label.getText().toLowerCase();
+                                        if (text.contains(searchText)) {
+                                            visible = true;
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+                            if (visible)
+                                break;
+                        }
+                        card.setVisible(visible);
+                    }
+                }
+                servicesPanel.revalidate();
+                servicesPanel.repaint();
+            }
+        });
+    }
+
+    public void setSearchLoading(boolean loading) {
+        if (loading) {
+            if (spinnerTimer == null) {
+                spinnerTimer = new Timer(50, e -> {
+                }); // No icon logic
+            }
+            spinnerTimer.start();
+            searchButton.setText("Searching...");
+        } else {
+            if (spinnerTimer != null)
+                spinnerTimer.stop();
+            searchButton.setText("Search");
+        }
+    }
+
+    // Helper class for rotating icon
+    private static class RotatingIcon implements Icon {
+        private final Icon icon;
+        private final int angle;
+
+        public RotatingIcon(Icon icon, int angle) {
+            this.icon = icon;
+            this.angle = angle;
+        }
+
+        public int getIconWidth() {
+            return icon.getIconWidth();
+        }
+
+        public int getIconHeight() {
+            return icon.getIconHeight();
+        }
+
+        public void paintIcon(Component c, Graphics g, int x, int y) {
+            Graphics2D g2 = (Graphics2D) g.create();
+            int cx = x + icon.getIconWidth() / 2;
+            int cy = y + icon.getIconHeight() / 2;
+            g2.rotate(Math.toRadians(angle), cx, cy);
+            icon.paintIcon(c, g2, x, y);
+            g2.dispose();
+        }
     }
 }
