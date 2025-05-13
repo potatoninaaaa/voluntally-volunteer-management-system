@@ -101,9 +101,27 @@ public class AdminCategoryListController {
     }
     private void openDetailFromSelected(int modelRow) {
         int categoryID = (int) view.getTableModel().getValueAt(modelRow, 0);
-        view.dispose();
-        new AdminCategoryMoreController(clientModel, serverIP, categoryID);
+        try {
+            // Check if this category has any services assigned
+            boolean hasServices = !clientModel.getAdminStub().getServicesByCategory(categoryID).isEmpty();
+
+            if (!hasServices) {
+                JOptionPane.showMessageDialog(view,
+                        "This category does not have any services assigned yet.",
+                        "No Services",
+                        JOptionPane.INFORMATION_MESSAGE);
+                return;
+            }
+
+            view.dispose();
+            new AdminCategoryMoreController(clientModel, serverIP, categoryID);
+        } catch (RemoteException e) {
+            JOptionPane.showMessageDialog(view,
+                    "Failed to check services:\n" + e.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
     }
+
 
     private void switchController(Class<?> controllerClass) {
         view.dispose();

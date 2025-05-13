@@ -9,7 +9,6 @@ import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.rmi.RemoteException;
-import java.sql.SQLException;
 import java.util.List;
 
 public class AdminCreateCategoryController {
@@ -51,18 +50,17 @@ public class AdminCreateCategoryController {
                 }
 
                 try {
-                    // Try to create on server
                     boolean success = adminInterface.createCategory(categoryName, description);
 
                     if (success) {
                         JOptionPane.showMessageDialog(view,
                                 "Category added successfully.",
                                 "Success", JOptionPane.INFORMATION_MESSAGE);
-                        view.clearFields();
+                        view.dispose();
+                        new AdminCategoryListController(clientModel, serverIP);
                         return;
                     }
 
-                    // Stub returned false → double-check real duplicates
                     List<Category> refreshed = adminInterface.getCategories();
                     boolean isDuplicate = refreshed.stream()
                             .anyMatch(c -> c.getCategoryName().equalsIgnoreCase(categoryName));
