@@ -1,7 +1,9 @@
 package admin.view;
 
 import javax.swing.*;
+import javax.swing.border.CompoundBorder;
 import javax.swing.border.EmptyBorder;
+import javax.swing.border.LineBorder;
 import java.awt.*;
 import java.util.List;
 
@@ -27,6 +29,107 @@ public class AdminServicesActionView extends JFrame {
         setLayout(new BorderLayout());
 
         // ── Top: Go Back + Nav Bar ──
+        initTopPanel();
+
+        // ── Left detail panel ──
+        JPanel detailPanel = createDetailPanel();
+
+        // ── Right action panel ──
+        JPanel buttonPanel = createActionPanel();
+
+        // ── Assemble main ──
+        JPanel main = new JPanel(new BorderLayout());
+        main.add(detailPanel, BorderLayout.CENTER);
+        main.add(buttonPanel, BorderLayout.EAST);
+
+        add(main, BorderLayout.CENTER);
+        setVisible(true);
+    }
+
+    private JPanel createDetailPanel() {
+        JPanel detailPanel = new JPanel(new GridBagLayout());
+        detailPanel.setBackground(new Color(230, 240, 230));
+        detailPanel.setBorder(new CompoundBorder(
+                new LineBorder(new Color(63,94,56), 2),
+                new EmptyBorder(20, 20, 20, 20)
+        ));
+
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.anchor = GridBagConstraints.WEST;
+        gbc.insets = new Insets(8,8,8,8);
+        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 2;
+
+        // Title
+        titleLabel = new JLabel("Service Title");
+        titleLabel.setFont(new Font("SansSerif", Font.BOLD, 28));
+        titleLabel.setForeground(new Color(31, 56, 33));
+        detailPanel.add(titleLabel, gbc);
+
+        // Status (larger)
+        gbc.gridy++;
+        statusLabel = new JLabel("Status: ");
+        statusLabel.setFont(new Font("SansSerif", Font.BOLD, 20));
+        statusLabel.setForeground(new Color(80, 80, 80));
+        detailPanel.add(statusLabel, gbc);
+
+        // Labels and Values
+        gbc.gridwidth = 1;
+        Font labelFont = new Font("SansSerif", Font.BOLD, 16);
+        Font valueFont = new Font("SansSerif", Font.PLAIN, 16);
+
+        String[] labels = {"Service ID:", "Coordinator ID:", "Category:", "Location:",
+                "Start Date:", "Start Time:", "End Date:", "End Time:",
+                "Service Duration:", "Volunteers:"};
+        JLabel[] valueLabels = new JLabel[labels.length];
+        for (int i = 0; i < labels.length; i++) {
+            gbc.gridy = 2 + i; gbc.gridx = 0;
+            JLabel lbl = new JLabel(labels[i]);
+            lbl.setFont(labelFont);
+            lbl.setForeground(new Color(56, 77, 54));
+            detailPanel.add(lbl, gbc);
+
+            gbc.gridx = 1;
+            valueLabels[i] = new JLabel();
+            valueLabels[i].setFont(valueFont);
+            valueLabels[i].setForeground(new Color(31, 56, 33));
+            detailPanel.add(valueLabels[i], gbc);
+        }
+        serviceIdLabel       = valueLabels[0];
+        coordinatorIdLabel   = valueLabels[1];
+        categoryLabel        = valueLabels[2];
+        locationLabel        = valueLabels[3];
+        startDateLabel       = valueLabels[4];
+        startTimeLabel       = valueLabels[5];
+        endDateLabel         = valueLabels[6];
+        endTimeLabel         = valueLabels[7];
+        durationLabel        = valueLabels[8];
+        volunteersCountLabel = valueLabels[9];
+
+        // Beneficiaries Section: back to right side, moved title above
+        gbc.gridx = 2; gbc.gridy = 2; gbc.gridwidth = 1; gbc.gridheight = 1;
+        JLabel benTitle = new JLabel("Beneficiaries:");
+        benTitle.setFont(labelFont);
+        benTitle.setForeground(new Color(56, 77, 54));
+        detailPanel.add(benTitle, gbc);
+
+        gbc.gridy = 3; gbc.gridheight = labels.length - 1;
+        beneficiariesArea = new JTextArea(labels.length, 20);
+        beneficiariesArea.setEditable(false);
+        beneficiariesArea.setLineWrap(true);
+        beneficiariesArea.setWrapStyleWord(true);
+        beneficiariesArea.setFont(valueFont);
+        beneficiariesArea.setForeground(new Color(31, 56, 33));
+        beneficiariesArea.setBackground(new Color(245, 250, 245));
+        beneficiariesArea.setBorder(new LineBorder(new Color(200, 220, 200), 1));
+        JScrollPane scroll = new JScrollPane(beneficiariesArea);
+        scroll.setBorder(null);
+        gbc.fill = GridBagConstraints.BOTH;
+        detailPanel.add(scroll, gbc);
+
+        return detailPanel;
+    }
+
+    private void initTopPanel() {
         goBackButton = new JButton("←  Go Back");
         goBackButton.setBackground(new Color(63, 94, 56));
         goBackButton.setForeground(Color.WHITE);
@@ -58,104 +161,15 @@ public class AdminServicesActionView extends JFrame {
         topPanel.add(leftTop, BorderLayout.WEST);
         topPanel.add(navPanel, BorderLayout.EAST);
         add(topPanel, BorderLayout.NORTH);
+    }
 
-        // ── Left detail panel ──
-        JPanel detailPanel = new JPanel(new GridBagLayout());
-        detailPanel.setBackground(new Color(160, 210, 150));
-        detailPanel.setBorder(new EmptyBorder(20, 20, 20, 20));
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.anchor = GridBagConstraints.WEST;
-        gbc.insets = new Insets(5,5,5,5);
-        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 2;
-
-        titleLabel = new JLabel("Service Title");
-        titleLabel.setFont(titleLabel.getFont().deriveFont(Font.BOLD, 24f));
-        detailPanel.add(titleLabel, gbc);
-
-        gbc.gridy++;
-        statusLabel = new JLabel("Status: ");
-        statusLabel.setFont(statusLabel.getFont().deriveFont(Font.ITALIC, 14f));
-        detailPanel.add(statusLabel, gbc);
-
-        gbc.gridwidth = 1;
-        gbc.gridy++; gbc.gridx = 0;
-        detailPanel.add(new JLabel("Service ID:"), gbc);
-        gbc.gridx = 1;
-        serviceIdLabel = new JLabel();
-        detailPanel.add(serviceIdLabel, gbc);
-
-        gbc.gridy++; gbc.gridx = 0;
-        detailPanel.add(new JLabel("Coordinator ID:"), gbc);
-        gbc.gridx = 1;
-        coordinatorIdLabel = new JLabel();
-        detailPanel.add(coordinatorIdLabel, gbc);
-
-        gbc.gridy++; gbc.gridx = 0;
-        detailPanel.add(new JLabel("Category:"), gbc);
-        gbc.gridx = 1;
-        categoryLabel = new JLabel();
-        detailPanel.add(categoryLabel, gbc);
-
-        gbc.gridy++; gbc.gridx = 0;
-        detailPanel.add(new JLabel("Location:"), gbc);
-        gbc.gridx = 1;
-        locationLabel = new JLabel();
-        detailPanel.add(locationLabel, gbc);
-
-        gbc.gridy++; gbc.gridx = 0;
-        detailPanel.add(new JLabel("START Date:"), gbc);
-        gbc.gridx = 1;
-        startDateLabel = new JLabel();
-        detailPanel.add(startDateLabel, gbc);
-
-        gbc.gridy++; gbc.gridx = 0;
-        detailPanel.add(new JLabel("START Time:"), gbc);
-        gbc.gridx = 1;
-        startTimeLabel = new JLabel();
-        detailPanel.add(startTimeLabel, gbc);
-
-        gbc.gridy++; gbc.gridx = 0;
-        detailPanel.add(new JLabel("END   Date:"), gbc);
-        gbc.gridx = 1;
-        endDateLabel = new JLabel();
-        detailPanel.add(endDateLabel, gbc);
-
-        gbc.gridy++; gbc.gridx = 0;
-        detailPanel.add(new JLabel("END   Time:"), gbc);
-        gbc.gridx = 1;
-        endTimeLabel = new JLabel();
-        detailPanel.add(endTimeLabel, gbc);
-
-        gbc.gridy++; gbc.gridx = 0; gbc.gridwidth = 2;
-        detailPanel.add(new JLabel("Beneficiaries:"), gbc);
-
-        gbc.gridy++;
-        beneficiariesArea = new JTextArea(4, 20);
-        beneficiariesArea.setEditable(false);
-        beneficiariesArea.setLineWrap(true);
-        beneficiariesArea.setWrapStyleWord(true);
-        beneficiariesArea.setBackground(detailPanel.getBackground());
-        detailPanel.add(new JScrollPane(beneficiariesArea), gbc);
-
-        gbc.gridy++; gbc.gridwidth = 1; gbc.gridx = 0;
-        detailPanel.add(new JLabel("Service Duration:"), gbc);
-        gbc.gridx = 1;
-        durationLabel = new JLabel();
-        detailPanel.add(durationLabel, gbc);
-
-        gbc.gridy++; gbc.gridx = 0;
-        detailPanel.add(new JLabel("Volunteers:"), gbc);
-        gbc.gridx = 1;
-        volunteersCountLabel = new JLabel();
-        detailPanel.add(volunteersCountLabel, gbc);
-
-        // ── Right action panel ──
+    private JPanel createActionPanel() {
         JPanel buttonPanel = new JPanel();
         buttonPanel.setLayout(new BoxLayout(buttonPanel, BoxLayout.Y_AXIS));
         buttonPanel.setBorder(new EmptyBorder(50, 20, 20, 20));
 
         JLabel actionsTitle = new JLabel("Admin Actions:");
-        actionsTitle.setFont(actionsTitle.getFont().deriveFont(Font.BOLD, 18f));
+        actionsTitle.setFont(new Font("SansSerif", Font.BOLD, 18));
         actionsTitle.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         viewVolunteersBtn = createActionButton("View Volunteers", new Color(63,94,56));
@@ -172,14 +186,7 @@ public class AdminServicesActionView extends JFrame {
         buttonPanel.add(deleteServiceBtn);
         buttonPanel.add(Box.createRigidArea(new Dimension(0,15)));
         buttonPanel.add(viewReportBtn);
-
-        // ── Assemble main ──
-        JPanel main = new JPanel(new BorderLayout());
-        main.add(detailPanel, BorderLayout.CENTER);
-        main.add(buttonPanel, BorderLayout.EAST);
-
-        add(main, BorderLayout.CENTER);
-        setVisible(true);
+        return buttonPanel;
     }
 
     private JButton createNavButton(String text, Color fg) {
@@ -231,7 +238,7 @@ public class AdminServicesActionView extends JFrame {
             int volunteerCount
     ) {
         titleLabel.setText(name);
-        statusLabel.setText(status);
+        statusLabel.setText("Status: " + status);
         serviceIdLabel.setText(String.valueOf(serviceId));
         coordinatorIdLabel.setText(String.valueOf(coordinatorId));
         categoryLabel.setText(category);
@@ -242,8 +249,8 @@ public class AdminServicesActionView extends JFrame {
         endTimeLabel.setText(endTime);
 
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < beneficiaries.size(); i++) {
-            sb.append(i + 1).append(". ").append(beneficiaries.get(i)).append("\n");
+        for (String ben : beneficiaries) {
+            sb.append("• ").append(ben).append("\n");
         }
         beneficiariesArea.setText(sb.toString());
 
