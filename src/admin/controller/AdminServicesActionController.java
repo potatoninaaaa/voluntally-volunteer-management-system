@@ -22,7 +22,6 @@ public class AdminServicesActionController {
         this.serverIP    = serverIP;
         this.serviceId   = serviceId;
 
-        // Lookup the remote stub instead of new ServiceImpl()
         try {
             this.serviceStub = clientModel.getServiceStub();
         } catch (Exception e) {
@@ -37,7 +36,6 @@ public class AdminServicesActionController {
 
     private void loadServiceDetails() {
         try {
-            // Remote call
             Service svc = serviceStub.getServiceById(serviceId);
             if (svc == null) {
                 JOptionPane.showMessageDialog(view,
@@ -47,14 +45,10 @@ public class AdminServicesActionController {
                 return;
             }
 
-            List<String> beneficiaries =
-                    serviceStub.getBeneficiaries(serviceId);
-            int volCount =
-                    serviceStub.getVolunteerCount(serviceId);
-            String duration =
-                    serviceStub.getServiceDuration(serviceId);
+            List<String> beneficiaries = serviceStub.getBeneficiaries(serviceId);
+            int volCount = serviceStub.getVolunteerCount(serviceId);
+            String duration = serviceStub.getServiceDuration(serviceId);
 
-            // populate view
             view.setServiceDetails(
                     svc.getServiceID(),
                     svc.getServiceName(),
@@ -93,6 +87,14 @@ public class AdminServicesActionController {
             view.dispose();
             new AdminEditServiceController(clientModel, serverIP, serviceId);
         });
+        view.getAddBeneficiaryBtn().addActionListener(e -> {
+            new AdminCreateBeneficiaryController(
+                    clientModel,
+                    serverIP,
+                    serviceId,
+                    () -> SwingUtilities.invokeLater(this::loadServiceDetails)
+            );
+        });
         view.getViewReportBtn().addActionListener(e -> {
             view.dispose();
             new AdminViewCompletionReportController(clientModel, serverIP, serviceId);
@@ -109,7 +111,7 @@ public class AdminServicesActionController {
                 deleteService();
             }
         });
-        // nav buttons…
+        // Nav bar listeners
         view.getServicesButton().addActionListener(e -> {
             view.dispose();
             new AdminServicesController(clientModel, serverIP);

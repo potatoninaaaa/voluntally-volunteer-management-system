@@ -18,7 +18,7 @@ public class AdminEditServiceView extends JFrame {
     private JFormattedTextField startDateField, endDateField, startTimeField, endTimeField;
     public JPanel beneficiariesPanel;
     public List<JComboBox<String>> beneficiaryFields = new ArrayList<>();
-    private JButton addBeneficiaryBtn, removeBeneficiaryBtn, addNewBeneficiaryBtn;
+    private JButton addBeneficiaryBtn, removeBeneficiaryBtn;
 
     public AdminEditServiceView() {
         setTitle("VolunTally - Edit Service");
@@ -111,16 +111,6 @@ public class AdminEditServiceView extends JFrame {
         removeBeneficiaryBtn.setPreferredSize(new Dimension(40, 30));
         content.add(removeBeneficiaryBtn, gbc);
 
-        gbc.gridy++;
-        gbc.gridx = 7;
-        addNewBeneficiaryBtn = new JButton("Add New Beneficiary");
-        addNewBeneficiaryBtn.setBackground(new Color(61, 102, 53));
-        addNewBeneficiaryBtn.setForeground(Color.WHITE);
-        addNewBeneficiaryBtn.setFont(new Font("SansSerif", Font.BOLD, 14));
-        addNewBeneficiaryBtn.setPreferredSize(new Dimension(200, 30));
-        addNewBeneficiaryBtn.setFocusPainted(false);
-        content.add(addNewBeneficiaryBtn, gbc);
-
         add(content, BorderLayout.CENTER);
 
         JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 20, 10));
@@ -179,7 +169,6 @@ public class AdminEditServiceView extends JFrame {
     public JFormattedTextField getEndTimeField() { return endTimeField; }
     public JButton getAddBeneficiaryBtn() { return addBeneficiaryBtn; }
     public JButton getRemoveBeneficiaryBtn() { return removeBeneficiaryBtn; }
-    public JButton getAddNewBeneficiaryBtn() { return addNewBeneficiaryBtn; }
     public JButton getSaveBtn() { return saveBtn; }
     public JButton getCancelBtn() { return cancelBtn; }
     public JButton getServicesButton() { return servicesButton; }

@@ -1,10 +1,7 @@
 package admin.controller;
 
 import admin.interfaces.ServiceRemote;
-import admin.model.Category;
-import admin.model.Coordinators;
 import admin.model.Service;
-import admin.view.AdminCreateBeneficiaryView;
 import admin.view.AdminEditServiceView;
 import connection.ClientModel;
 
@@ -29,14 +26,12 @@ public class AdminEditServiceController {
         this.serviceId   = serviceId;
         this.view        = new AdminEditServiceView();
 
-        // lookup the remote stub
         try {
             this.serviceStub = clientModel.getServiceStub();
         } catch (Exception e) {
             throw new RuntimeException("Could not lookup ServiceRemote stub", e);
         }
 
-        // fetch master beneficiary list
         try {
             this.allBens = serviceStub.getAllBeneficiaryNames();
         } catch (RemoteException | SQLException e) {
@@ -58,9 +53,7 @@ public class AdminEditServiceController {
             combo.removeAllItems();
             clientModel.getAdminStub()
                     .getCategories()
-                    .forEach(c ->
-                            combo.addItem(c.getCategoryID() + " – " + c.getCategoryName())
-                    );
+                    .forEach(c -> combo.addItem(c.getCategoryID() + " – " + c.getCategoryName()));
         } catch (Exception e) {
             showError("Failed to load categories", e);
         }
@@ -72,9 +65,7 @@ public class AdminEditServiceController {
             combo.removeAllItems();
             clientModel.getAdminStub()
                     .getCoordinators()
-                    .forEach(c ->
-                            combo.addItem(c.getCoordinatorID() + " – " + c.getCoordinatorName())
-                    );
+                    .forEach(c -> combo.addItem(c.getCoordinatorID() + " – " + c.getCoordinatorName()));
         } catch (Exception e) {
             showError("Failed to load coordinators", e);
         }
@@ -99,23 +90,18 @@ public class AdminEditServiceController {
                 return;
             }
 
-            // populate text fields
             view.getServiceIdField().setText(String.valueOf(svc.getServiceID()));
             view.getNameField().setText(svc.getServiceName());
             view.getLocationField().setText(svc.getLocation());
             view.getStartDateField().setText(svc.getStartDate().toString());
-            view.getStartTimeField().setText(
-                    svc.getStartTime().toLocalDateTime().toLocalTime().toString());
+            view.getStartTimeField().setText(svc.getStartTime().toLocalDateTime().toLocalTime().toString());
             view.getEndDateField().setText(svc.getEndDate().toString());
-            view.getEndTimeField().setText(
-                    svc.getEndTime().toLocalDateTime().toLocalTime().toString());
+            view.getEndTimeField().setText(svc.getEndTime().toLocalDateTime().toLocalTime().toString());
 
-            // select combos
-            selectComboItem(view.getCategoryCombo(),   svc.getCategoryID());
-            selectComboItem(view.getCoordinatorCombo(),svc.getCoordinatorID());
+            selectComboItem(view.getCategoryCombo(), svc.getCategoryID());
+            selectComboItem(view.getCoordinatorCombo(), svc.getCoordinatorID());
             view.getStatusCombo().setSelectedItem(svc.getServiceStatus());
 
-            // load existing beneficiaries
             List<String> existing = serviceStub.getBeneficiaries(serviceId);
             view.getBeneficiariesPanel().removeAll();
             view.getBeneficiaryFields().clear();
@@ -126,7 +112,7 @@ public class AdminEditServiceController {
                 for (String ben : existing) {
                     view.addBeneficiaryField(allBens);
                     JComboBox<String> cb = view.getBeneficiaryFields()
-                            .get(view.getBeneficiaryFields().size()-1);
+                            .get(view.getBeneficiaryFields().size() - 1);
                     cb.setSelectedItem(ben);
                 }
             }
@@ -177,42 +163,6 @@ public class AdminEditServiceController {
             }
         });
 
-        view.getAddNewBeneficiaryBtn().addActionListener(e -> {
-            new AdminCreateBeneficiaryController(
-                    clientModel,
-                    serverIP,
-                    serviceId,
-                    () -> {  // <-- onSuccess callback using RMI
-                        SwingUtilities.invokeLater(() -> {
-                            try {
-                                // fetch updated beneficiaries from RMI stub
-                                List<String> updated = clientModel.getAdminStub().getBeneficiaries(serviceId);
-
-                                // rebuild the combo-boxes
-                                view.beneficiariesPanel.removeAll();
-                                view.beneficiaryFields.clear();
-                                for (String ben : updated) {
-                                    view.addBeneficiaryField(allBens);
-                                    JComboBox<String> cb = view.beneficiaryFields.get(view.beneficiaryFields.size() - 1);
-                                    cb.setSelectedItem(ben);
-                                }
-                                // if none, leave one empty
-                                if (updated.isEmpty()) {
-                                    view.addBeneficiaryField(allBens);
-                                }
-                                view.beneficiariesPanel.revalidate();
-                                view.beneficiariesPanel.repaint();
-                            } catch (RemoteException ex) {
-                                ex.printStackTrace();
-                                JOptionPane.showMessageDialog(view,
-                                        "Error refreshing beneficiaries:\n" + ex.getMessage(),
-                                        "Error", JOptionPane.ERROR_MESSAGE);
-                            }
-                        });
-                    }
-            );
-        });
-
         view.getSaveBtn().addActionListener(e -> onSave());
         view.getCancelBtn().addActionListener(e -> {
             view.dispose();
@@ -228,7 +178,6 @@ public class AdminEditServiceController {
 
     private void onSave() {
         try {
-            // validation
             if (view.getNameField().getText().trim().isEmpty()
                     || view.getLocationField().getText().trim().isEmpty()
                     || view.getStartDateField().getText().trim().isEmpty()
@@ -242,24 +191,19 @@ public class AdminEditServiceController {
                     || view.getStatusCombo().getSelectedItem() == null)
                 throw new IllegalArgumentException("Category, Coordinator & Status must be selected.");
 
-            // normalize times
             String rawStart = view.getStartTimeField().getText().trim();
             String rawEnd   = view.getEndTimeField().getText().trim();
             String startTime = rawStart.matches("\\d{2}:\\d{2}") ? rawStart + ":00" : rawStart;
             String endTime   = rawEnd  .matches("\\d{2}:\\d{2}") ? rawEnd   + ":00" : rawEnd;
 
-            // parse combos
             int catId   = Integer.parseInt(((String)view.getCategoryCombo().getSelectedItem()).split(" – ")[0]);
             int coordId = Integer.parseInt(((String)view.getCoordinatorCombo().getSelectedItem()).split(" – ")[0]);
             String status = (String)view.getStatusCombo().getSelectedItem();
 
-            // check volunteers if setting Active
             int volCount = serviceStub.getVolunteerCount(serviceId);
             if ("Active".equalsIgnoreCase(status) && volCount == 0)
-                throw new IllegalArgumentException(
-                        "Cannot set status to Active because no volunteers are registered.");
+                throw new IllegalArgumentException("Cannot set status to Active because no volunteers are registered.");
 
-            // collect beneficiaries
             List<String> chosen = view.getBeneficiaryFields().stream()
                     .map(cb -> (String)cb.getSelectedItem())
                     .filter(Objects::nonNull)
@@ -271,7 +215,6 @@ public class AdminEditServiceController {
             if (chosen.size() != new HashSet<>(chosen).size())
                 throw new IllegalArgumentException("Each beneficiary must be unique.");
 
-            // update via RMI
             serviceStub.updateService(
                     serviceId,
                     view.getNameField().getText().trim(),

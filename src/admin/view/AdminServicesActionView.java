@@ -17,7 +17,7 @@ public class AdminServicesActionView extends JFrame {
     private JLabel durationLabel, volunteersCountLabel;
 
     // Right panel buttons
-    private JButton viewVolunteersBtn, editServiceBtn, deleteServiceBtn, viewReportBtn;
+    private JButton viewVolunteersBtn, addBeneficiaryBtn, editServiceBtn, deleteServiceBtn, viewReportBtn;
     // Nav bar buttons
     private JButton servicesButton, volunteersButton, coordinatorsButton, categoryButton, reportButton;
 
@@ -105,7 +105,7 @@ public class AdminServicesActionView extends JFrame {
         durationLabel        = valueLabels[8];
         volunteersCountLabel = valueLabels[9];
 
-        // Beneficiaries Section: back to right side, moved title above
+        // Beneficiaries Section: right side, title above
         gbc.gridx = 2; gbc.gridy = 2; gbc.gridwidth = 1; gbc.gridheight = 1;
         JLabel benTitle = new JLabel("Beneficiaries:");
         benTitle.setFont(labelFont);
@@ -172,14 +172,18 @@ public class AdminServicesActionView extends JFrame {
         actionsTitle.setFont(new Font("SansSerif", Font.BOLD, 18));
         actionsTitle.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        viewVolunteersBtn = createActionButton("View Volunteers", new Color(63,94,56));
-        editServiceBtn    = createActionButton("Edit Service Details", new Color(255,203,5));
-        deleteServiceBtn  = createActionButton("Delete Service", new Color(192, 0, 0));
-        viewReportBtn     = createActionButton("View Completion Report", new Color(63,94,56));
+        // Action buttons
+        viewVolunteersBtn    = createActionButton("View Volunteers", new Color(63,94,56));
+        addBeneficiaryBtn    = createActionButton("Create Beneficiary", new Color(2, 62, 138));
+        editServiceBtn       = createActionButton("Edit Service Details", new Color(255,203,5));
+        deleteServiceBtn     = createActionButton("Delete Service", new Color(192, 0, 0));
+        viewReportBtn        = createActionButton("View Completion Report", new Color(63,94,56));
 
         buttonPanel.add(actionsTitle);
         buttonPanel.add(Box.createRigidArea(new Dimension(0,20)));
         buttonPanel.add(viewVolunteersBtn);
+        buttonPanel.add(Box.createRigidArea(new Dimension(0,15)));
+        buttonPanel.add(addBeneficiaryBtn);
         buttonPanel.add(Box.createRigidArea(new Dimension(0,15)));
         buttonPanel.add(editServiceBtn);
         buttonPanel.add(Box.createRigidArea(new Dimension(0,15)));
@@ -214,6 +218,7 @@ public class AdminServicesActionView extends JFrame {
     // ── Getters for controller ──
     public JButton getGoBackButton()             { return goBackButton; }
     public JButton getViewVolunteersBtn()        { return viewVolunteersBtn; }
+    public JButton getAddBeneficiaryBtn()        { return addBeneficiaryBtn; }
     public JButton getEditServiceBtn()           { return editServiceBtn; }
     public JButton getDeleteServiceBtn()         { return deleteServiceBtn; }
     public JButton getViewReportBtn()            { return viewReportBtn; }
