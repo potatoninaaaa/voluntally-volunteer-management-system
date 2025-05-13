@@ -25,10 +25,6 @@ public class AdminServicesController {
         setupEventListeners();
         loadServices();
         setupNavigationButtons();
-        view.createCategoryBtn.addActionListener(e -> {
-            view.dispose();
-            new AdminCreateCategoryController(clientModel, serverIP);
-        });
     }
 
     private void setupEventListeners() {

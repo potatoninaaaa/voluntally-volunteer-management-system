@@ -7,18 +7,18 @@ import connection.ClientModel;
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableRowSorter;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.rmi.RemoteException;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class AdminCategoryListController {
     private final ClientModel clientModel;
     private final String serverIP;
     private final AdminCategoryListView view;
-    private final TableRowSorter<javax.swing.table.DefaultTableModel> sorter;
+    private final TableRowSorter<DefaultTableModel> sorter;
 
     public AdminCategoryListController(ClientModel clientModel, String serverIP) {
         this.clientModel = clientModel;
@@ -35,12 +35,16 @@ public class AdminCategoryListController {
     private void loadCategories() {
         try {
             List<Category> cats = clientModel.getAdminStub().getCategories();
-            List<Object[]> rows = cats.stream()
-                    .map(c -> new Object[] { c.getCategoryID(),
-                            c.getCategoryName(),
-                            c.getDescription() })
-                    .collect(Collectors.toList());
-            view.setCategoryData(rows);
+            DefaultTableModel model = view.getTableModel();
+            model.setRowCount(0);
+            for (Category c : cats) {
+                model.addRow(new Object[]{
+                        c.getCategoryID(),
+                        c.getCategoryName(),
+                        c.getDescription(),
+                        "View Details"
+                });
+            }
         } catch (RemoteException e) {
             JOptionPane.showMessageDialog(view,
                     "Failed to load categories:\n" + e.getMessage(),
@@ -49,71 +53,68 @@ public class AdminCategoryListController {
     }
 
     private void initListeners() {
-        view.getServicesButton().addActionListener(e -> {
-            view.dispose();
-            new AdminServicesController(clientModel, serverIP);
-        });
-        view.getVolunteersButton().addActionListener(e -> {
-            view.dispose();
-            new AdminVolunteersController(clientModel, serverIP);
-        });
-        view.getCoordinatorsButton().addActionListener(e -> {
-            view.dispose();
-            new AdminCoordinatorsController(clientModel, serverIP);
-        });
-        view.getCategoryButton().addActionListener(e -> {
-            view.dispose();
-            new AdminCategoryListController(clientModel, serverIP);
-        });
-        view.getReportButton().addActionListener(e -> {
-            view.dispose();
-            new AdminCompletionReportController(clientModel, serverIP);
-        });
+        // Navigation
+        view.getServicesButton().addActionListener(e -> switchController(AdminServicesController.class));
+        view.getVolunteersButton().addActionListener(e -> switchController(AdminVolunteersController.class));
+        view.getCoordinatorsButton().addActionListener(e -> switchController(AdminCoordinatorsController.class));
+        view.getCategoryButton().addActionListener(e -> switchController(AdminCategoryListController.class));
+        view.getReportButton().addActionListener(e -> switchController(AdminCompletionReportController.class));
 
+        // Search filtering
         view.getSearchField().getDocument().addDocumentListener(new DocumentListener() {
             void update() {
-                String txt = view.getSearchField().getText();
+                String text = view.getSearchField().getText();
                 sorter.setRowFilter(
-                        txt.trim().isEmpty()
+                        text.trim().isEmpty()
                                 ? null
-                                : RowFilter.regexFilter("(?i)" + txt));
+                                : RowFilter.regexFilter("(?i)" + text)
+                );
             }
-
-            public void insertUpdate(DocumentEvent e) {
-                update();
-            }
-
-            public void removeUpdate(DocumentEvent e) {
-                update();
-            }
-
-            public void changedUpdate(DocumentEvent e) {
-                update();
-            }
+            public void insertUpdate(DocumentEvent e) { update(); }
+            public void removeUpdate(DocumentEvent e) { update(); }
+            public void changedUpdate(DocumentEvent e) { update(); }
         });
 
+        // Double-click row
         view.getCategoryTable().addMouseListener(new MouseAdapter() {
             public void mouseClicked(MouseEvent e) {
                 if (e.getClickCount() == 2) {
-                    int viewRow = view.getCategoryTable().getSelectedRow();
-                    if (viewRow >= 0) {
-                        int modelRow = view.getCategoryTable()
-                                .convertRowIndexToModel(viewRow);
-                        int categoryID = (int) view.getTableModel()
-                                .getValueAt(modelRow, 0);
-                        view.dispose();
-                        new AdminCategoryMoreController(
-                                clientModel, serverIP, categoryID);
-                    }
+                    openDetailFromSelected();
                 }
             }
         });
+        // Button in Actions column
+        view.setViewDetailsListener(rowIndex -> openDetailFromSelected(rowIndex));
 
-        view.setViewDetailsListener(rowIndex -> {
-            int modelRow = view.getCategoryTable().convertRowIndexToModel(rowIndex);
-            int categoryID = (int) view.getTableModel().getValueAt(modelRow, 0);
+        // Create Category button
+        view.getCreateCategoryBtn().addActionListener(e -> {
             view.dispose();
-            new AdminCategoryMoreController(clientModel, serverIP, categoryID);
+            new AdminCreateCategoryController(clientModel, serverIP);
+            loadCategories();
         });
+    }
+
+    private void openDetailFromSelected() {
+        int viewRow = view.getCategoryTable().getSelectedRow();
+        if (viewRow < 0) return;
+        openDetailFromSelected(view.getCategoryTable().convertRowIndexToModel(viewRow));
+    }
+    private void openDetailFromSelected(int modelRow) {
+        int categoryID = (int) view.getTableModel().getValueAt(modelRow, 0);
+        view.dispose();
+        new AdminCategoryMoreController(clientModel, serverIP, categoryID);
+    }
+
+    private void switchController(Class<?> controllerClass) {
+        view.dispose();
+        try {
+            controllerClass.getConstructor(ClientModel.class, String.class)
+                    .newInstance(clientModel, serverIP);
+        } catch (Exception e) {
+            e.printStackTrace();
+            JOptionPane.showMessageDialog(view,
+                    "Failed to navigate:\n" + e.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
     }
 }

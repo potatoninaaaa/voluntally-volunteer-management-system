@@ -16,7 +16,7 @@ public class AdminServicesView extends JFrame {
     private JTable servicesTable;
     private DefaultTableModel tableModel;
     private JTextField searchField;
-    public JButton searchBtn, createServiceBtn, createCategoryBtn, logoutBtn;
+    public JButton searchBtn, createServiceBtn, logoutBtn;
     private JComboBox<String> sortComboBox;
     private JButton servicesButton, volunteersButton, coordinatorsButton, categoryButton, reportButton;
 
@@ -118,13 +118,6 @@ public class AdminServicesView extends JFrame {
         createServiceBtn.setFocusPainted(false);
         createServiceBtn.setBorder(BorderFactory.createEmptyBorder(8, 18, 8, 18));
 
-        createCategoryBtn = new JButton("Create Category");
-        createCategoryBtn.setBackground(new Color(63, 94, 56));
-        createCategoryBtn.setForeground(Color.WHITE);
-        createCategoryBtn.setFont(new Font("SansSerif", Font.BOLD, 15));
-        createCategoryBtn.setFocusPainted(false);
-        createCategoryBtn.setBorder(BorderFactory.createEmptyBorder(8, 18, 8, 18));
-
         logoutBtn = new JButton("Logout");
         logoutBtn.setBackground(new Color(192, 57, 43));
         logoutBtn.setForeground(Color.WHITE);
@@ -135,7 +128,6 @@ public class AdminServicesView extends JFrame {
         rightPanel.add(searchField);
         rightPanel.add(searchBtn);
         rightPanel.add(createServiceBtn);
-        rightPanel.add(createCategoryBtn);
         rightPanel.add(logoutBtn);
 
         actionPanel.add(leftPanel, BorderLayout.WEST);

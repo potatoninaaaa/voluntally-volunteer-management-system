@@ -6,7 +6,6 @@ import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableCellRenderer;
 import javax.swing.table.TableColumn;
 import java.awt.*;
-import java.util.List;
 
 public class AdminCategoryListView extends JFrame {
     private JTable categoryTable;
@@ -14,10 +13,9 @@ public class AdminCategoryListView extends JFrame {
     private JComboBox<String> sortCombo;
     private JTextField searchField;
     // Nav buttons
-    private JButton servicesButton, volunteersButton,
-            coordinatorsButton, categoryButton, reportButton;
+    private JButton servicesButton, volunteersButton, coordinatorsButton, categoryButton, reportButton;
+    private JButton createCategoryBtn;
 
-    // Add this interface for row-based action
     public interface ViewDetailsListener {
         void onViewDetails(int rowIndex);
     }
@@ -26,7 +24,10 @@ public class AdminCategoryListView extends JFrame {
 
     public void setViewDetailsListener(ViewDetailsListener listener) {
         this.viewDetailsListener = listener;
+        categoryTable.putClientProperty("viewDetailsListener", listener);
     }
+
+    public JButton getCreateCategoryBtn() { return createCategoryBtn; }
 
     public AdminCategoryListView() {
         setTitle("VolunTally - Categories");
@@ -117,15 +118,24 @@ public class AdminCategoryListView extends JFrame {
         }
         sortSearchPanel.add(searchBtn);
 
+        // Create Category Button
+        createCategoryBtn = new JButton("Create Category");
+        createCategoryBtn.setBackground(new Color(63, 94, 56));
+        createCategoryBtn.setForeground(Color.WHITE);
+        createCategoryBtn.setFont(new Font("SansSerif", Font.BOLD, 14));
+        createCategoryBtn.setPreferredSize(new Dimension(160, 35));
+        createCategoryBtn.setFocusPainted(false);
+        sortSearchPanel.add(createCategoryBtn);
+
         sectionPanel.add(sortSearchPanel, BorderLayout.SOUTH);
         mainPanel.add(sectionPanel, BorderLayout.NORTH);
 
-        // Table
+        // Table setup... (unchanged)
         String[] cols = { "Category ID", "Category Name", "Description", "Actions" };
         tableModel = new DefaultTableModel(cols, 0) {
             @Override
             public boolean isCellEditable(int row, int col) {
-                return col == 3; // Only 'Actions' column is editable for button
+                return col == 3;
             }
         };
         categoryTable = new JTable(tableModel) {
@@ -149,7 +159,6 @@ public class AdminCategoryListView extends JFrame {
         categoryTable.setGridColor(Color.WHITE);
         categoryTable.setShowGrid(true);
 
-        // Actions column with button
         TableColumn actionCol = categoryTable.getColumnModel().getColumn(3);
         actionCol.setCellRenderer(new ButtonRenderer());
         actionCol.setCellEditor(new ButtonEditor(new JCheckBox()));
@@ -177,94 +186,77 @@ public class AdminCategoryListView extends JFrame {
         return btn;
     }
 
-    public JTable getCategoryTable() {
-        return categoryTable;
-    }
-
-    public DefaultTableModel getTableModel() {
-        return tableModel;
-    }
-
-    public JComboBox<String> getSortComboBox() {
-        return sortCombo;
-    }
-
-    public JTextField getSearchField() {
-        return searchField;
-    }
-
-    public JButton getServicesButton() {
-        return servicesButton;
-    }
-
-    public JButton getVolunteersButton() {
-        return volunteersButton;
-    }
-
-    public JButton getCoordinatorsButton() {
-        return coordinatorsButton;
-    }
-
-    public JButton getCategoryButton() {
-        return categoryButton;
-    }
-
-    public JButton getReportButton() {
-        return reportButton;
-    }
-
-    public void setCategoryData(List<Object[]> rows) {
-        tableModel.setRowCount(0);
-        for (Object[] row : rows) {
-            Object[] newRow = new Object[row.length + 1];
-            System.arraycopy(row, 0, newRow, 0, row.length);
-            newRow[row.length] = "View Details";
-            tableModel.addRow(newRow);
-        }
-    }
-
-    // ButtonRenderer for 'View Details' button
-    class ButtonRenderer extends JButton implements TableCellRenderer {
+    // ── inner ButtonRenderer ──
+    private class ButtonRenderer extends JButton implements TableCellRenderer {
         public ButtonRenderer() {
             setOpaque(true);
+            setFont(new Font("SansSerif", Font.BOLD, 14));
             setBackground(new Color(255, 203, 5));
             setForeground(new Color(63, 94, 56));
-            setFont(new Font("SansSerif", Font.BOLD, 14));
-            setBorder(BorderFactory.createLineBorder(new Color(255, 203, 5), 1, true));
-            setFocusPainted(false);
-            setText("View Details");
         }
 
+        @Override
         public Component getTableCellRendererComponent(JTable table, Object value,
-                boolean isSelected, boolean hasFocus, int row, int column) {
+                                                       boolean isSelected, boolean hasFocus,
+                                                       int row, int column) {
+            setText(value == null ? "" : value.toString());
             return this;
         }
     }
 
-    // ButtonEditor for 'View Details' button
-    class ButtonEditor extends DefaultCellEditor {
-        private JButton button;
-        private int selectedRow = -1;
+    // ── inner ButtonEditor ──
+    private class ButtonEditor extends DefaultCellEditor {
+        private final JButton button;
+        private String       label;
+        private boolean      isPushed;
+        private int          row;
 
         public ButtonEditor(JCheckBox checkBox) {
             super(checkBox);
-            button = new JButton("View Details");
+            button = new JButton();
+            button.setOpaque(true);
+            button.setFont(new Font("SansSerif", Font.BOLD, 14));
             button.setBackground(new Color(255, 203, 5));
             button.setForeground(new Color(63, 94, 56));
-            button.setFont(new Font("SansSerif", Font.BOLD, 14));
-            button.setBorder(BorderFactory.createLineBorder(new Color(255, 203, 5), 1, true));
-            button.setFocusPainted(false);
-            button.addActionListener(e -> {
-                if (selectedRow != -1 && viewDetailsListener != null) {
-                    viewDetailsListener.onViewDetails(selectedRow);
-                }
-            });
+            button.addActionListener(e -> fireEditingStopped());
         }
 
+        @Override
         public Component getTableCellEditorComponent(JTable table, Object value,
-                boolean isSelected, int row, int column) {
-            selectedRow = row;
+                                                     boolean isSelected, int row, int column) {
+            this.row = row;
+            this.label = value == null ? "" : value.toString();
+            button.setText(label);
+            isPushed = true;
             return button;
         }
+
+        @Override
+        public Object getCellEditorValue() {
+            if (isPushed) {
+                Object o = categoryTable.getClientProperty("viewDetailsListener");
+                if (o instanceof ViewDetailsListener l) {
+                    l.onViewDetails(row);
+                }
+            }
+            isPushed = false;
+            return label;
+        }
+
+        @Override
+        public boolean stopCellEditing() {
+            isPushed = false;
+            return super.stopCellEditing();
+        }
     }
+
+    public JTable getCategoryTable() { return categoryTable; }
+    public DefaultTableModel getTableModel() { return tableModel; }
+    public JComboBox<String> getSortComboBox() { return sortCombo; }
+    public JTextField getSearchField() { return searchField; }
+    public JButton getServicesButton() { return servicesButton; }
+    public JButton getVolunteersButton() { return volunteersButton; }
+    public JButton getCoordinatorsButton() { return coordinatorsButton; }
+    public JButton getCategoryButton() { return categoryButton; }
+    public JButton getReportButton() { return reportButton; }
 }
